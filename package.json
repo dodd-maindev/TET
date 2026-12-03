@@ -1,0 +1,17 @@
+{
+  "name": "tet",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

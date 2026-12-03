@@ -1,0 +1,107 @@
+import * as THREE from "three";
+import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
+import { DinnerFeastConfig } from "../../domain/DinnerFeastConfig.js";
+
+/**
+ * Diegetic 3D Tet dinner mini-game: control 3D bamboo chopsticks over the feast table to serve family.
+ */
+export class ChopstickDinnerActivity {
+  /** Initializes chopstick 3D raycasting state and dish/bowl definitions. */
+  constructor() {
+    this.isActive = false; this.isFinishing = false;
+    this.raycaster = new THREE.Raycaster(); this.mouse = new THREE.Vector2();
+    this.tablePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.82);
+    this.heldDish = null; this.servedSet = new Set(); this.bowlTags = new Map();
+    this.dishes = DinnerFeastConfig.getDishes(); this.bowls = DinnerFeastConfig.getBowls();
+  }
+
+  /** Starts the 3D chopstick dinner activity around the steaming family table. */
+  start({ interiorScene, camera, playerCtrl, indoorNpcs, hudBanner, subtitleSetter, onComplete }) {
+    if (this.isActive) return;
+    this.isActive = true; this.isFinishing = false; this.heldDish = null; this.servedSet.clear(); this.bowlTags.clear();
+    this.scene = interiorScene; this.camera = camera; this.playerCtrl = playerCtrl;
+    this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
+    if (document.pointerLockElement) document.exitPointerLock?.();
+
+    const pz = playerCtrl.vrm?.scene.position.z ?? 3.2;
+    const obstacleBox = pz > 2.85 ? [7.40, 8.00, 2.80, 3.32] : [6.05, 9.35, 0.55, 2.50];
+    playerCtrl.setPosture("sit", [7.70, 0, 3.05], Math.PI, obstacleBox);
+    const seats = [[8.15, 0.78, 0, []], [9.12, 1.80, -Math.PI / 2, [[4.3, 0.0], [9.55, 0.2]]], [6.28, 1.80, Math.PI / 2, [[4.3, 0.4]]], [7.25, 0.78, 0, []]];
+    indoorNpcs.forEach((n, i) => { if (seats[i]) n.assignTask(seats[i][0], seats[i][1], seats[i][2], true, seats[i][3]); });
+
+    this.propGroup = new THREE.Group();
+    const { chopsticks, morsel } = DinnerFeastConfig.createChopsticks();
+    this.chopsticks = chopsticks; this.morsel = morsel; this.propGroup.add(this.chopsticks);
+    for (const b of this.bowls) {
+      const tag = NameplateSpriteFactory.create(b.label);
+      tag.scale.set(0.52, 0.13, 1); tag.position.set(b.x, 0.98, b.z);
+      this.propGroup.add(tag); this.bowlTags.set(b.id, tag);
+    }
+    this.propGroup.visible = false; interiorScene.add(this.propGroup);
+    this.hud.show("🥢 Cả nhà đang bước vào quây quần bên mâm cơm tối…", 0);
+    this.moveFn = (e) => this.handlePointerMove(e); this.clickFn = () => this.handleClick();
+    window.addEventListener("mousemove", this.moveFn); window.addEventListener("mousedown", this.clickFn);
+  }
+
+  /** Projects mouse cursor onto the 3D tabletop plane to move the bamboo chopsticks smoothly. */
+  handlePointerMove(e) {
+    this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    this.raycaster.setFromCamera(this.mouse, this.camera);
+    const hit = new THREE.Vector3();
+    if (this.raycaster.ray.intersectPlane(this.tablePlane, hit)) {
+      this.chopsticks.position.set(Math.max(6.75, Math.min(8.65, hit.x)), 0.83, Math.max(1.12, Math.min(2.45, hit.z)));
+    }
+  }
+
+  /** Picks up a 3D dish morsel or places it into a family member's bowl with clear progress tracking. */
+  handleClick() {
+    if (this.isFinishing || !this.propGroup?.visible) return;
+    const cx = this.chopsticks.position.x, cz = this.chopsticks.position.z;
+    this.chopsticks.position.y = 0.77;
+    if (!this.heldDish) {
+      const dish = this.dishes.find((d) => Math.hypot(cx - d.x, cz - d.z) < 0.28);
+      if (dish) {
+        this.heldDish = dish; this.morsel.material.color.setHex(dish.color); this.morsel.visible = true;
+        const left = this.bowls.filter((b) => !this.servedSet.has(b.id)).map((b) => b.label).join(", ");
+        this.hud.show(`🥢 Đang gắp ${dish.name} — Click mời: ${left}`, (this.servedSet.size / 4) * 100);
+      }
+      return;
+    }
+    const bowl = this.bowls.find((b) => Math.hypot(cx - b.x, cz - b.z) < 0.30);
+    if (!bowl) return;
+    const piece = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshStandardMaterial({ color: this.heldDish.color }));
+    piece.position.set(bowl.x, 0.81, bowl.z); this.propGroup.add(piece);
+    this.heldDish = null; this.morsel.visible = false; this.servedSet.add(bowl.id);
+    const tag = this.bowlTags.get(bowl.id); if (tag) NameplateSpriteFactory.updateSpriteText(tag, `✓ ${bowl.label}`);
+    const npc = this.npcs[bowl.npcIdx];
+    if (npc) { npc.setTalking(true); setTimeout(() => npc.setTalking(false), 2400); }
+    this.setSub(bowl.line);
+    if (this.servedSet.size >= 4) {
+      this.isFinishing = true; this.hud.show("✨ Cả nhà đã dùng bữa cơm Tết ấm cúng (4/4)!", 100);
+      setTimeout(() => this.finish(), 1600);
+    } else {
+      const left = this.bowls.filter((b) => !this.servedSet.has(b.id)).map((b) => b.label).join(", ");
+      this.hud.show(`🥢 Đã mời ${this.servedSet.size}/4 — còn: ${left}`, (this.servedSet.size / 4) * 100);
+    }
+  }
+
+  /** Smoothly frames the family walking in & sitting around the 3D Tet dinner table. */
+  update(dt, camera) {
+    if (!this.isActive) return;
+    if (!this.propGroup.visible && this.npcs.every((n) => n.isSeated) && this.playerCtrl.posture === "sit") {
+      this.propGroup.visible = true; this.hud.show("🥢 Cả nhà đã đông đủ — Click chọn món ăn rồi gắp mời Ông, Bà, Bố, Mẹ (0/4)", 0);
+    }
+    camera.position.lerp(new THREE.Vector3(7.70, 2.46, 4.42), Math.min(1, dt * 3.8)); camera.lookAt(7.70, 0.94, 1.55);
+    this.chopsticks.position.y += (0.83 - this.chopsticks.position.y) * Math.min(1, dt * 12);
+  }
+
+  /** Cleans up 3D chopsticks, lets family stand comfortably, and advances to the sleep quest. */
+  finish() {
+    if (!this.isActive) return;
+    this.isActive = false; this.isFinishing = false;
+    window.removeEventListener("mousemove", this.moveFn); window.removeEventListener("mousedown", this.clickFn);
+    if (this.propGroup) this.scene.remove(this.propGroup);
+    this.npcs?.forEach((n) => n.standFromTable());
+    this.setSub(""); this.hud.hide(); this.playerCtrl.standUp(); this.onComplete?.();
+  }
+}

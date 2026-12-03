@@ -1,0 +1,93 @@
+import { VillageZoneDefinition } from "../domain/VillageZoneDefinition.js";
+import { FamilyHomeDefinition } from "../domain/FamilyHomeDefinition.js";
+import { MinimapRenderer } from "./MinimapRenderer.js";
+
+/**
+ * Connects the interactive Minimap canvas and HUD buttons to VillageMapApplication.
+ */
+export class MinimapPresenter {
+  /** Initializes minimap DOM bindings and data collections. */
+  constructor(application) {
+    this.application = application;
+    this.canvas = document.getElementById("minimap-canvas");
+    this.tooltip = document.getElementById("minimap-tooltip");
+    this.activeLabel = document.getElementById("active-zone-label");
+    this.overviewBtn = document.getElementById("overview-button");
+    this.atmosphereBtn = document.getElementById("atmosphere-toggle-button");
+    this.collapseBtn = document.getElementById("collapse-minimap-button");
+    this.minimapBody = document.getElementById("minimap-body");
+    this.renderer = new MinimapRenderer(this.canvas);
+    this.zones = VillageZoneDefinition.getAllZones();
+    this.homes = FamilyHomeDefinition.getAllHomes();
+    this.hoveredItem = null;
+    this.selectedId = null;
+  }
+
+  /** Registers mouse hover, click-to-fly, atmosphere toggle, and collapse listeners. */
+  initialize() {
+    this.canvas.addEventListener("mousemove", (e) => this.handlePointerMove(e));
+    this.canvas.addEventListener("mouseleave", () => { this.hoveredItem = null; this.tooltip.classList.add("hidden"); });
+    this.canvas.addEventListener("click", () => this.handleClick());
+    this.overviewBtn.addEventListener("click", () => {
+      this.application.focusOverview(); this.selectedId = null;
+      this.overviewBtn.classList.add("active"); this.activeLabel.textContent = "Toàn cảnh toàn làng";
+    });
+    this.atmosphereBtn.addEventListener("click", () => {
+      const isNight = this.application.toggleAtmosphere();
+      this.atmosphereBtn.textContent = isNight ? "🏮" : "☀️";
+      this.atmosphereBtn.classList.toggle("active", isNight); this.refreshBackdrop();
+    });
+    this.collapseBtn.addEventListener("click", () => {
+      this.collapseBtn.textContent = this.minimapBody.classList.toggle("collapsed") ? "+" : "−";
+    });
+  }
+
+  /** Finds the closest zone or family home pin under the cursor and updates tooltip. */
+  handlePointerMove(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    const mx = event.clientX - rect.left;
+    const my = event.clientY - rect.top;
+    const candidates = [
+      ...this.zones.map((z) => ({ id: z.id, title: `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
+      ...this.homes.map((h) => ({ id: h.id, title: h.title, x: h.x, z: h.z, home: h })),
+    ];
+    let hit = null;
+    for (const c of candidates) {
+      const [px, py] = this.renderer.worldToCanvas(c.x, c.z);
+      if (Math.hypot(mx - px, my - py) < 11) { hit = { ...c, px, py }; break; }
+    }
+    this.hoveredItem = hit;
+    if (hit) {
+      this.tooltip.textContent = hit.title;
+      this.tooltip.style.left = `${hit.px}px`;
+      this.tooltip.style.top = `${hit.py}px`;
+      this.tooltip.classList.remove("hidden");
+    } else {
+      this.tooltip.classList.add("hidden");
+    }
+  }
+
+  /** Flies the 3D camera to the clicked zone or family homestead. */
+  handleClick() {
+    if (!this.hoveredItem) return;
+    this.selectedId = this.hoveredItem.id;
+    this.overviewBtn.classList.remove("active");
+    this.activeLabel.textContent = this.hoveredItem.title;
+    if (this.hoveredItem.zone) {
+      this.application.focusZone(this.hoveredItem.zone);
+    } else if (this.hoveredItem.home) {
+      const h = this.hoveredItem.home;
+      this.application.focusZone({ target: [h.x, 1.5, h.z], cameraOffset: [h.x, 14, h.z - 18] });
+    }
+  }
+
+  /** Captures and applies the real 3D orthographic aerial view as the minimap backdrop. */
+  refreshBackdrop() { this.renderer.setBackdropCanvas(this.application.captureMinimapSnapshot()); }
+  /** Re-renders the minimap with the live player position marker, quest route, and camera view. */
+  updateCamera(cameraPos, cameraTarget, playerPose, questTarget) {
+    this.renderer.render({
+      zones: this.zones, homes: this.homes, hoveredId: this.hoveredItem?.id || null,
+      selectedId: this.selectedId, cameraPos, cameraTarget, playerPose, questTarget,
+    });
+  }
+}

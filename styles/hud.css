@@ -1,0 +1,81 @@
+.minimap-panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: 204px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(24, 12, 12, 0.84);
+  border: 1px solid rgba(245, 194, 72, 0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 20;
+}
+
+.minimap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.minimap-header p {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fde68a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+.minimap-actions {
+  display: flex;
+  gap: 3px;
+}
+
+.pill-button {
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(127, 29, 29, 0.72);
+  color: #fef3c7;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pill-button:hover { background: rgba(185, 28, 28, 0.9); }
+.pill-button.active { background: linear-gradient(135deg, #d97706, #b45309); border-color: #fde68a; }
+
+.minimap-body { position: relative; }
+.minimap-body.collapsed { display: none; }
+
+#minimap-canvas {
+  width: 192px;
+  height: 192px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 119, 6, 0.55);
+  cursor: pointer;
+  display: block;
+}
+
+.minimap-tooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(20, 10, 10, 0.94);
+  border: 1px solid #fbbf24;
+  color: #fef3c7;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -125%);
+}
+
+.minimap-tooltip.hidden { display: none; }

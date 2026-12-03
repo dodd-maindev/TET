@@ -1,0 +1,97 @@
+import * as THREE from "three";
+import { BusModelFactory } from "../../infrastructure/intro/BusModelFactory.js";
+import { BusStopSceneBuilder } from "../../infrastructure/intro/BusStopSceneBuilder.js";
+import { WiredEarphonePropFactory } from "../../infrastructure/intro/WiredEarphonePropFactory.js";
+import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
+import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
+import { MixamoVrmRetargeter } from "../../infrastructure/MixamoVrmRetargeter.js";
+import { VrmCutscenePoseController } from "./VrmCutscenePoseController.js";
+import { IntroCutsceneTimeline } from "./IntroCutsceneTimeline.js";
+import { IntroSoundEffects } from "../../infrastructure/intro/IntroSoundEffects.js";
+
+/**
+ * Orchestrates the self-playing 3D bus-ride intro scene, MP3 audio, and transition to the village.
+ */
+export class IntroCutsceneController {
+  /** Initializes the intro scene, camera, audio element, and overlay presenter. */
+  constructor(renderer, overlayPresenter, onComplete) {
+    this.renderer = renderer; this.overlay = overlayPresenter; this.onComplete = onComplete;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 360);
+    this.timeline = new IntroCutsceneTimeline();
+    this.sfx = new IntroSoundEffects();
+    this.audio = new Audio("/music/Di-De-Tro-Ve-Soobin-Hoang-Son.mp3");
+    this.audio.volume = 0.85;
+    this.isActive = true; this.isPlaying = false; this.elapsed = 0;
+    this.mixer = null; this.actions = new Map(); this.currentClip = null;
+    this.nameplate = null; this.playerName = "Người Con Xa Quê";
+  }
+
+  /** Builds the sunset bus stop, bus, props, and loads the VRM character + walk/idle clips. */
+  async initialize() {
+    const { scrollingProps, busStopGroup, arrivalGateGroup, cityGround, paddyGround, paddyTex, horizonBackdrop, skyAtmosphere } = BusStopSceneBuilder.build(this.scene);
+    const { busGroup, doorMesh, wheels } = BusModelFactory.createBus(); busGroup.position.set(1.8, 0, -185); this.scene.add(busGroup);
+    const suitcase = WiredEarphonePropFactory.createSuitcase(); suitcase.position.set(5.9, 0.16, 1.55); this.scene.add(suitcase);
+
+    const vrm = await new VrmCharacterLoader().load("/models/player_home.vrm");
+    vrm.scene.scale.setScalar(1.05); this.nameplate = NameplateSpriteFactory.create(this.playerName);
+    vrm.scene.add(this.nameplate); this.scene.add(vrm.scene);
+
+    const { phone, screenRenderer } = WiredEarphonePropFactory.createSmartphone(); this.scene.add(phone);
+    const earphones = WiredEarphonePropFactory.createWiredEarphones(); vrm.humanoid?.getNormalizedBoneNode("head")?.add(earphones);
+
+    this.mixer = new THREE.AnimationMixer(vrm.scene);
+    const retargeter = new MixamoVrmRetargeter();
+    for (const [name, url] of [["Idle", "/animations/Standing Idle.fbx"], ["Walk", "/animations/Walking.fbx"]]) {
+      try { this.actions.set(name, this.mixer.clipAction(await retargeter.loadClip(url, vrm, name))); }
+      catch (err) { console.warn(`Intro skip ${name}:`, err.message); }
+    }
+
+    this.ctx = {
+      busGroup, doorMesh, wheels, scrollingProps, busStopGroup, arrivalGateGroup, cityGround, paddyGround, paddyTex, horizonBackdrop, skyAtmosphere,
+      vrm, poseCtrl: new VrmCutscenePoseController(vrm),
+      phone, screenRenderer, earphones, suitcase, camera: this.camera, overlay: this.overlay, sfx: this.sfx, audio: this.audio,
+      playClip: (n) => this.playClip(n),
+      stopMixer: () => { if (this.currentClip) { this.currentClip.stop(); this.currentClip = null; } },
+      onStartMusic: () => this.audio.play().catch(() => {}),
+      onFinish: () => this.finishIntro(),
+    };
+    this.renderer.compile(this.scene, this.camera);
+  }
+
+  /** Updates the floating nameplate text on the intro VRM character. */
+  setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; if (this.nameplate) NameplateSpriteFactory.updateSpriteText(this.nameplate, this.playerName); }
+  /** Starts the intro playback after the user clicks the Start button (unlocking audio). */
+  startPlayback() { this.isPlaying = true; this.overlay.hideTitleScreen(); this.audio.load(); this.sfx.updateEngine(0, 0, 0); }
+  /** Skips immediately into the Tet Village at the Village Gate. */
+  skipIntro() { this.audio.pause(); this.finishIntro(); }
+  /** Ends the intro cutscene, stops intro music, and hands control to the Tet Village game. */
+  finishIntro() {
+    if (!this.isActive) return;
+    this.isActive = false; this.audio.pause(); this.audio.currentTime = 0;
+    this.sfx.stopAll(); this.overlay.hideAll(); this.onComplete();
+  }
+  /** Plays a looping Mixamo clip during the bus-stop waiting and boarding beats. */
+  playClip(name) {
+    const next = this.actions.get(name);
+    if (!next || next === this.currentClip) return;
+    next.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+    if (this.currentClip) this.currentClip.crossFadeTo(next, 0.2, true);
+    this.currentClip = next;
+  }
+  /** Updates timeline, animations, VRM physics, and renders the intro frame. */
+  updateAndRender(dt) {
+    if (!this.isActive || !this.ctx) return;
+    if (this.isPlaying) this.elapsed += dt;
+    this.timeline.update(this.elapsed, dt, this.ctx, this.isPlaying);
+    if (this.nameplate) this.nameplate.visible = this.elapsed < 30 || this.elapsed >= 144;
+    if (this.currentClip) this.mixer.update(dt);
+    if (((this.elapsed >= 19 && this.elapsed < 23.5) || (this.elapsed >= 144 && this.elapsed < 151)) && this.ctx.suitcase.visible) {
+      this.ctx.poseCtrl.applySuitcasePullPose(this.ctx.suitcase, this.ctx.vrm.scene.position.y);
+    }
+    this.ctx.vrm.update(dt);
+    this.renderer.render(this.scene, this.camera);
+  }
+  /** Updates intro camera aspect ratio on window resize. */
+  handleResize(width, height) { this.camera.aspect = width / height; this.camera.updateProjectionMatrix(); }
+}

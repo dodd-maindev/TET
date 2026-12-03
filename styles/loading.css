@@ -1,0 +1,65 @@
+/* Smooth Vietnamese Tet loading & scene-transition overlay */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(circle at 50% 42%, #3b130a 0%, #140705 72%, #090403 100%);
+  color: #fef3c7;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+  pointer-events: auto;
+}
+
+.loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid rgba(251, 191, 36, 0.22);
+  border-top-color: #fbbf24;
+  border-right-color: #ef4444;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+  animation: tet-spin 0.95s linear infinite;
+}
+
+.loading-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fde68a;
+}
+
+.loading-subtitle {
+  font-size: 13px;
+  color: #fca5a5;
+  opacity: 0.92;
+}
+
+.loading-bar-track {
+  width: 220px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.14);
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  width: 35%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dc2626, #fbbf24);
+  transition: width 0.35s ease;
+}
+
+@keyframes tet-spin {
+  to { transform: rotate(360deg); }
+}

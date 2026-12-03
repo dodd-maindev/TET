@@ -1,0 +1,96 @@
+import * as THREE from "three";
+import { VrmCharacterLoader } from "../infrastructure/VrmCharacterLoader.js";
+import { NameplateSpriteFactory } from "../infrastructure/NameplateSpriteFactory.js";
+import { PlayerPostureHelper } from "./PlayerPostureHelper.js";
+import { PlayerInputHandler } from "./PlayerInputHandler.js";
+import { PlayerCameraRig } from "./PlayerCameraRig.js";
+import { PlayerAnimationStateMachine } from "./PlayerAnimationStateMachine.js";
+
+/**
+ * Controls smooth accelerated WASD movement, Mixamo seat transitions, turning, and VRM state updates.
+ */
+export class PlayerCharacterController {
+  /** Initializes input handler, velocity smoothing, VRM loader, collision, and camera rig. */
+  constructor(scene, environment, collisionSystem) {
+    this.scene = scene; this.collisionSystem = collisionSystem;
+    this.cameraRig = new PlayerCameraRig(environment); this.vrmLoader = new VrmCharacterLoader();
+    this.vrm = null; this.animState = null; this.nameplate = null; this.playerName = "Người Con Xa Quê";
+    this.isIndoor = false; this.posture = "stand"; this.seatPlan = null; this.cameraLockedByActivity = false;
+    this.velocity = new THREE.Vector3(); this.elapsed = 0; this.isTalking = false;
+    this.input = new PlayerInputHandler({
+      onMoveKey: () => {
+        if (!this.cameraLockedByActivity && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
+        if (this.cameraRig.mode === "free") this.cameraRig.setMode("third", this.vrm?.scene);
+      },
+      onOverviewHold: (hold) => this.cameraRig.setOverviewHold(hold),
+      onToggleTalk: () => { this.isTalking = !this.isTalking; },
+      onJump: () => this.handleJumpInput(),
+    });
+  }
+
+  /** Locks jump direction from live WASD input and triggers contextual standing/forward jump. */
+  handleJumpInput() {
+    if (this.posture !== "stand") return;
+    const inputDir = this.getInputDirection();
+    this.jumpDir = inputDir.lengthSq() > 0 ? inputDir.normalize()
+      : new THREE.Vector3(Math.sin(this.vrm?.scene.rotation.y || 0), 0, Math.cos(this.vrm?.scene.rotation.y || 0));
+    this.animState?.triggerJump(inputDir.lengthSq() > 0 || this.velocity.length() > 0.35);
+  }
+
+  /** Loads public/models/player_home.vrm grounded at y=0 and initializes Mixamo animations. */
+  async initialize() {
+    try {
+      this.vrm = await this.vrmLoader.load("/models/player_home.vrm");
+      this.vrm.scene.position.set(-4, 0, -66); this.vrm.scene.scale.setScalar(1.05);
+      this.nameplate = NameplateSpriteFactory.create(this.playerName);
+      this.vrm.scene.add(this.nameplate); this.scene.add(this.vrm.scene);
+      this.animState = new PlayerAnimationStateMachine(this.vrm);
+      await this.animState.loadDefaultClips();
+      this.cameraRig.environment.renderer.compile(this.scene, this.cameraRig.camera);
+      this.cameraRig.setMode("third", this.vrm.scene);
+    } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
+  }
+
+  /** Updates the floating nameplate text displayed above the character's head. */
+  setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; if (this.nameplate) NameplateSpriteFactory.updateSpriteText(this.nameplate, this.playerName); }
+  /** Returns current world XZ coordinates and facing yaw for the live minimap marker. */
+  getPlayerPose() { return this.vrm ? { x: this.vrm.scene.position.x, z: this.vrm.scene.position.z, yaw: this.vrm.scene.rotation.y } : null; }
+  /** Smoothly walks up to a seat and plays Sitting.fbx (or enters lying pose) without teleporting. */
+  setPosture(posture, coords, yaw, detour = null) { PlayerPostureHelper.beginPosture(this, posture, coords, yaw, detour); }
+  /** Smoothly plays Sitting.fbx in reverse to stand up, or resets immediately if coords are provided. */
+  standUp(nx, nz) { PlayerPostureHelper.beginStandUp(this, nx, nz); }
+  /** Releases camera follow, computes input direction, and rotates smoothly toward target. */
+  releaseCameraFollow() { this.cameraRig.setMode("free", this.vrm?.scene); }
+  getInputDirection() { const { fwd, strafe } = this.input.getAxes(); return this.cameraRig.computeMoveVector(fwd, strafe); }
+  turnToward(dir, rate, dt) {
+    const tYaw = Math.atan2(dir.x, dir.z);
+    this.vrm.scene.rotation.y += Math.atan2(Math.sin(tYaw - this.vrm.scene.rotation.y), Math.cos(tYaw - this.vrm.scene.rotation.y)) * Math.min(1, dt * rate);
+  }
+
+  /** Updates accelerated movement, smooth seat transitions, OBB collision, animations, and VRM physics. */
+  update(dt) {
+    if (!this.vrm) return;
+    this.elapsed += dt;
+    if (this.posture !== "stand") {
+      PlayerPostureHelper.updatePosture(this, dt);
+      if (!this.cameraLockedByActivity) this.cameraRig.update(this.vrm.scene.position, 0, dt, this.vrm.scene);
+      if (this.posture === "lie") this.vrm.expressionManager?.setValue("blink", 0.86);
+      else VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalking);
+      if (this.posture === "lie") this.vrm.update(dt);
+      return;
+    }
+    const { isSprinting } = this.input.getAxes(), jumpState = this.animState?.getJumpMotionState() || { isJumping: false, airborneFactor: 0 };
+    if (jumpState.isJumping) {
+      if (this.jumpDir) this.turnToward(this.jumpDir, 16, dt);
+      if (jumpState.airborneFactor > 0) this.velocity.copy(this.jumpDir || new THREE.Vector3()).multiplyScalar(4.5); else this.velocity.set(0, 0, 0);
+    } else {
+      const desiredDir = this.getInputDirection(), targetVel = desiredDir.lengthSq() > 0 ? desiredDir.normalize().multiplyScalar(isSprinting ? 4.6 : 2.25) : new THREE.Vector3();
+      this.velocity.lerp(targetVel, Math.min(1, dt * (targetVel.lengthSq() > 0 ? 7.5 : 10.0)));
+    }
+    const speed = this.velocity.length(), p = this.vrm.scene.position;
+    if (speed > 0.08) { p.addScaledVector(this.velocity, dt); if (!this.isIndoor) this.collisionSystem?.resolvePosition(p, 0.36); if (!jumpState.isJumping) this.turnToward(this.velocity, 10, dt); }
+    if (!this.isIndoor) p.y += ((this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0) - p.y) * Math.min(1, dt * 18);
+    this.animState?.update(dt, speed, isSprinting); this.cameraRig.update(p, speed, dt, this.vrm.scene);
+    VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalking);
+  }
+}

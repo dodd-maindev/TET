@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Làng Tết Việt Nam 3D | 23 Tháng Chạp - Mùng 7 Tết</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <link rel="stylesheet" href="./styles/intro.css" />
+  <link rel="stylesheet" href="./styles/cursor.css" />
+  <link rel="stylesheet" href="./styles/loading.css" />
+  <link rel="stylesheet" href="./styles/dialogue.css" />
+  <link rel="stylesheet" href="./styles/quest.css" />
+  <link rel="stylesheet" href="./styles/minigame.css" />
+</head>
+<body>
+  <div id="viewport-container"></div>
+  <div id="game-reticle" class="game-reticle"></div>
+
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-emblem"></div>
+    <p id="loading-title" class="loading-title">Đang chuẩn bị chuyến xe về quê...</p>
+    <p id="loading-subtitle" class="loading-subtitle">Tải khung cảnh chiều 22 Tháng Chạp</p>
+    <div class="loading-bar-track"><div id="loading-bar-fill" class="loading-bar-fill"></div></div>
+  </div>
+
+  <div id="intro-overlay" class="intro-overlay">
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+    <button id="skip-intro-button" class="skip-intro-button">Bỏ qua Intro &raquo;</button>
+    <div id="music-toast" class="music-toast hidden">🎵 Đang phát: <strong>Đi Để Trở Về</strong> · Soobin Hoàng Sơn</div>
+    <div id="intro-subtitle" class="intro-subtitle"></div>
+    <div id="intro-fade" class="intro-fade"></div>
+    <div id="intro-title-screen" class="intro-title-screen">
+      <span class="date-badge">Chiều 22 Tháng Chạp · Chuyến Xe Về Quê</span>
+      <h2>Đi Để Trở Về</h2>
+      <p>Đeo tai nghe lên và bắt chuyến xe cuối chiều trở về Làng Tết đón năm mới cùng đại gia đình.</p>
+      <input id="player-name-input" class="player-name-input" type="text" maxlength="20" placeholder="Nhập tên nhân vật của bạn..." autocomplete="off" />
+      <button id="start-intro-button" class="start-intro-button">▶ Bắt đầu hành trình về quê</button>
+    </div>
+  </div>
+
+  <aside id="minimap-panel" class="minimap-panel">
+    <header class="minimap-header">
+      <p id="active-zone-label">Toàn cảnh Làng Tết</p>
+      <div class="minimap-actions">
+        <button id="atmosphere-toggle-button" class="pill-button" title="Nắng Xuân / Đêm Giao Thừa">☀️</button>
+        <button id="overview-button" class="pill-button" title="Toàn cảnh Làng (Hoặc giữ phím V)">🗺️</button>
+        <button id="collapse-minimap-button" class="pill-button" title="Thu gọn">−</button>
+      </div>
+    </header>
+
+    <div id="minimap-body" class="minimap-body">
+      <canvas id="minimap-canvas" width="192" height="192"></canvas>
+      <div id="minimap-tooltip" class="minimap-tooltip hidden"></div>
+    </div>
+  </aside>
+
+  <aside id="quest-panel" class="quest-panel hidden">
+    <button id="quest-toggle-button" class="quest-toggle-btn" title="Thu gọn / Mở rộng">›</button>
+    <div class="quest-header">
+      <div class="quest-date-wrap">
+        <span class="quest-cal-icon">📅</span>
+        <div>
+          <div id="quest-day" class="quest-day">Tối 22 Tháng Chạp</div>
+          <div id="quest-time" class="quest-time">19:30</div>
+        </div>
+      </div>
+      <span id="quest-distance" class="quest-distance">🧭 0m</span>
+    </div>
+    <div id="quest-body" class="quest-body">
+      <p id="quest-title" class="quest-title">◆ Đường Về Nhà</p>
+      <ul id="quest-sublist" class="quest-sublist"></ul>
+      <p id="quest-objective" class="quest-objective"></p>
+    </div>
+  </aside>
+  <div id="quest-toast" class="quest-toast"></div>
+
+  <button id="door-prompt-button" class="door-prompt-button hidden">
+    <span class="interact-key">E</span><span id="door-prompt-text">Vào nhà</span>
+  </button>
+
+  <div id="interact-prompt" class="interact-prompt hidden">
+    <span class="interact-key">F</span><span id="interact-prompt-text">Trò chuyện</span>
+  </div>
+
+  <section id="dialogue-box" class="dialogue-box hidden">
+    <span id="dialogue-speaker" class="dialogue-speaker">Mẹ</span>
+    <p id="dialogue-text" class="dialogue-text"></p>
+    <div id="dialogue-choices" class="dialogue-choices"></div>
+    <button id="dialogue-next-button" class="dialogue-next-btn">Tiếp tục ▶</button>
+  </section>
+
+  <div id="minigame-modal" class="minigame-modal hidden">
+    <div id="minigame-card" class="minigame-card"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

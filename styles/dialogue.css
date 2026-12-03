@@ -1,0 +1,98 @@
+/* Vietnamese Tet NPC interaction prompt & reunion dialogue box */
+.interact-prompt {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(24, 10, 10, 0.88);
+  border: 1.5px solid #fbbf24;
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 35;
+  pointer-events: none;
+}
+.interact-prompt.hidden { display: none; }
+.door-prompt-button {
+  position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%);
+  padding: 9px 20px; border-radius: 999px; background: linear-gradient(135deg, rgba(153, 27, 27, 0.94), rgba(180, 83, 9, 0.92));
+  border: 1.5px solid #fde047; color: #fffbeb; font-size: 13px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48); z-index: 36; pointer-events: auto;
+}
+.door-prompt-button:hover { filter: brightness(1.12); transform: translateX(-50%) scale(1.03); }
+.door-prompt-button.hidden { display: none; }
+.interact-key {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #dc2626, #d97706);
+  color: #fffbeb;
+  font-weight: 700;
+}
+
+.dialogue-box {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 92vw);
+  padding: 18px 22px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(36, 14, 12, 0.94), rgba(18, 8, 8, 0.96));
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  color: #fef3c7;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dialogue-box.hidden { display: none; }
+
+.dialogue-speaker {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b91c1c, #d97706);
+  border: 1px solid #fde68a;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffbeb;
+}
+
+.dialogue-text {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #fef9c3;
+  min-height: 46px;
+}
+
+.dialogue-choices { display: flex; flex-direction: column; gap: 8px; }
+.dialogue-choice-btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(127, 29, 29, 0.55);
+  color: #fef3c7;
+  font-size: 14px;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+.dialogue-choice-btn:hover { background: rgba(185, 28, 28, 0.85); border-color: #fde047; }
+
+.dialogue-next-btn {
+  align-self: flex-end;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  background: rgba(217, 119, 6, 0.85);
+  color: #fffbeb;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dialogue-next-btn:hover { background: #f59e0b; }

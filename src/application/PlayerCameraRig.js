@@ -1,0 +1,94 @@
+import * as THREE from "three";
+
+/**
+ * Third-Person Pointer-Lock camera rig with mouse-wheel zoom and Hold-V full-village overview.
+ */
+export class PlayerCameraRig {
+  /** Initializes Third-Person orbit state, wheel zoom limits, and Hold-V overview blend. */
+  constructor(environment) {
+    this.environment = environment;
+    this.camera = environment.camera;
+    this.camera.rotation.order = "YXZ";
+    this.mode = "third"; // "third" | "free"
+    this.yaw = Math.PI;
+    this.pitch = -0.14;
+    this.currentDistance = 5.8;
+    this.targetDistance = 5.8;
+    this.isHoldingOverview = false;
+    this.overviewBlend = 0;
+    this.roomBounds = null;
+    this.overviewPos = new THREE.Vector3(-8, 86, -112);
+    this.overviewLook = new THREE.Vector3(0, 1, 0);
+
+    const dom = environment.renderer.domElement;
+    dom.addEventListener("contextmenu", (e) => e.preventDefault());
+    dom.addEventListener("mousedown", (e) => {
+      if (e.button !== 2 || this.mode === "free") return;
+      if (document.pointerLockElement === dom) document.exitPointerLock?.();
+      else dom.requestPointerLock?.();
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (this.mode === "free" || document.pointerLockElement !== dom) return;
+      this.yaw -= e.movementX * 0.0024;
+      this.pitch = Math.max(-1.05, Math.min(0.65, this.pitch - e.movementY * 0.0022));
+    });
+    window.addEventListener("wheel", (e) => {
+      if (this.mode !== "third" || this.isHoldingOverview) return;
+      this.targetDistance = Math.max(2.2, Math.min(12.5, this.targetDistance + e.deltaY * 0.0045));
+    }, { passive: true });
+  }
+
+  /** Sets active camera mode ("third" or "free" for minimap pin inspection). */
+  setMode(mode, vrmScene) {
+    this.mode = mode;
+    this.environment.controls.enabled = mode === "free";
+    if (mode === "free" && document.pointerLockElement) document.exitPointerLock?.();
+    if (vrmScene) vrmScene.visible = true;
+  }
+
+  /** Toggles smooth bird's-eye full-village overview while the user holds the V key. */
+  setOverviewHold(isHolding) {
+    if (isHolding && this.mode === "free") this.setMode("third");
+    this.isHoldingOverview = isHolding;
+  }
+
+  /** Computes ground-plane movement vector strictly from the Third-Person camera yaw. */
+  computeMoveVector(fwd, strafe) {
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).normalize();
+    const right = new THREE.Vector3().crossVectors(forward, THREE.Object3D.DEFAULT_UP).normalize();
+    return forward.multiplyScalar(fwd).addScaledVector(right, strafe);
+  }
+
+  /** Smoothly updates Third-Person zoom orbit and Hold-V village overview interpolation. */
+  update(playerPos, _speed, dt, vrmScene) {
+    if (vrmScene) vrmScene.visible = true;
+    if (this.mode === "free") return;
+
+    this.currentDistance += (this.targetDistance - this.currentDistance) * Math.min(1, dt * 10);
+    const targetBlend = this.isHoldingOverview ? 1 : 0;
+    this.overviewBlend += (targetBlend - this.overviewBlend) * Math.min(1, dt * 6.5);
+
+    const pivot = new THREE.Vector3(playerPos.x, playerPos.y + 1.38, playerPos.z);
+    const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(this.pitch, this.yaw, 0, "YXZ"));
+    const thirdPos = pivot.clone().addScaledVector(dir, -this.currentDistance);
+    thirdPos.y = Math.max(playerPos.y + 0.45, thirdPos.y);
+    if (this.roomBounds) {
+      thirdPos.x = Math.max(this.roomBounds.minX, Math.min(this.roomBounds.maxX, thirdPos.x));
+      thirdPos.z = Math.max(this.roomBounds.minZ, Math.min(this.roomBounds.maxZ, thirdPos.z));
+      thirdPos.y = Math.min(this.roomBounds.maxY, thirdPos.y);
+    }
+    const thirdLook = pivot.clone().addScaledVector(dir, 5);
+
+    const b = this.overviewBlend;
+    if (b < 0.002) {
+      this.camera.position.copy(thirdPos);
+      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      this.environment.controls.target.copy(thirdLook);
+    } else {
+      this.camera.position.lerpVectors(thirdPos, this.overviewPos, b);
+      const lookTarget = new THREE.Vector3().lerpVectors(thirdLook, this.overviewLook, b);
+      this.camera.lookAt(lookTarget);
+      this.environment.controls.target.copy(lookTarget);
+    }
+  }
+}

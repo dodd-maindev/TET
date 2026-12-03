@@ -1,0 +1,105 @@
+import * as THREE from "three";
+import { StylizedNpcAvatarFactory } from "../../infrastructure/npc/StylizedNpcAvatarFactory.js";
+import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
+import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
+
+/**
+ * Controls an individual Tet Village NPC with busy chores, brief greeting, and multi-waypoint walking.
+ */
+export class NpcCharacterAgent {
+  /** Spawns a stylized NPC (auto-upgrading to VRM if optionalUrl exists) with nameplate and prop. */
+  constructor({ id, name, role, propType = null, homePos, greetPos, optionalVrmUrl, scene }) {
+    this.id = id; this.name = name; this.role = role;
+    this.homePos = new THREE.Vector3(...homePos); this.greetPos = new THREE.Vector3(...greetPos);
+    this.taskPath = []; this.taskYaw = 0; this.seatOnArrive = false;
+    this.state = "busy"; this.isSeated = false; this.isTalkingFlag = false;
+    this.elapsed = Math.random() * 6; this.vrm = null;
+
+    this.group = new THREE.Group(); this.group.position.copy(this.homePos);
+    const { root, limbs } = StylizedNpcAvatarFactory.create(role, propType);
+    this.stylizedRoot = root; this.limbs = limbs; this.group.add(root);
+    this.nameplate = NameplateSpriteFactory.create(name);
+    this.nameplate.position.y = role === "dad" ? 2.02 : 1.88; this.group.add(this.nameplate); scene.add(this.group);
+    if (optionalVrmUrl) this.tryUpgradeToVrm(optionalVrmUrl);
+  }
+
+  /** Silently upgrades the stylized avatar to a VRoid .vrm model if present in public/models/. */
+  async tryUpgradeToVrm(url) {
+    try {
+      const res = await fetch(url, { method: "HEAD" });
+      if (!res.ok || !res.headers.get("content-type")?.includes("octet")) return;
+      this.vrm = await new VrmCharacterLoader().load(url);
+      this.vrm.scene.scale.setScalar(this.role === "dad" ? 1.08 : 1.0);
+      this.stylizedRoot.visible = false; this.group.add(this.vrm.scene);
+    } catch (_) {}
+  }
+
+  /** Triggers the brief joyful homecoming wave when the player first arrives. */
+  triggerReunionGreeting() { if (this.state === "busy") this.state = "greeting"; }
+  /** Commands the NPC to walk along obstacle-free waypoints to a chore or seat without waving. */
+  assignTask(x, z, yaw, seatOnArrive = false, via = []) { this.standFromTable(); this.taskPath = [...via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)), new THREE.Vector3(x, 0, z)]; this.taskYaw = yaw; this.seatOnArrive = seatOnArrive; this.state = "walking_task"; }
+  /** Commands the NPC to walk into the house doorway, seat/stand at furniture, or toggle talking. */
+  walkIntoDoor(x, z) { this.doorTarget = new THREE.Vector3(x, 0.1, z); this.state = "walking_indoor"; }
+  sitAtTable(x, z, yaw) { this.isSeated = true; this.group.position.set(x, 0, z); this.group.rotation.y = yaw; this.stylizedRoot.position.y = -0.24; this.nameplate.position.y = this.role === "dad" ? 1.76 : 1.64; }
+  standFromTable() { this.isSeated = false; this.stylizedRoot.position.y = 0; this.nameplate.position.y = this.role === "dad" ? 2.02 : 1.88; }
+  setTalking(isTalking) { this.isTalkingFlag = isTalking; if (!this.isSeated && this.state !== "walking_indoor" && this.state !== "walking_task" && this.state !== "busy") this.state = isTalking ? "talking" : "idle_happy"; }
+
+  /** Updates NPC locomotion, multi-waypoint arrival, limb animations, and optional VRM physics. */
+  update(dt, playerPos) {
+    this.elapsed += dt;
+    if (this.isSeated) { this.animateLimbs(false); if (this.vrm) VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalkingFlag); return; }
+    let isWalking = false;
+    if (this.state === "walking_indoor" && this.doorTarget) {
+      const d = new THREE.Vector3().subVectors(this.doorTarget, this.group.position); d.y = 0;
+      if (d.length() > 0.3) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(1.85 * dt, d.length())); this.turnToward(d.x, d.z, dt * 8); }
+      else { this.state = "indoor"; this.group.visible = false; return; }
+    } else if (this.state === "walking_task" && this.taskPath.length > 0) {
+      const target = this.taskPath[0], d = new THREE.Vector3().subVectors(target, this.group.position); d.y = 0;
+      if (d.length() > 0.14) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(2.2 * dt, d.length())); this.turnToward(d.x, d.z, dt * 9); }
+      else {
+        this.taskPath.shift();
+        if (this.taskPath.length === 0) {
+          if (this.seatOnArrive) { this.sitAtTable(target.x, target.z, this.taskYaw); return; }
+          this.group.rotation.y = this.taskYaw; this.state = "busy";
+        }
+      }
+    } else if (this.state === "greeting") {
+      const d = new THREE.Vector3().subVectors(this.greetPos, this.group.position); d.y = 0;
+      if (d.length() > 0.15) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(2.1 * dt, d.length())); this.turnToward(d.x, d.z, dt * 8); }
+      else if (playerPos) this.turnToward(playerPos.x - this.group.position.x, playerPos.z - this.group.position.z, dt * 7);
+    } else if (this.isTalkingFlag && playerPos) {
+      this.turnToward(playerPos.x - this.group.position.x, playerPos.z - this.group.position.z, dt * 6);
+    }
+    this.animateLimbs(isWalking);
+    if (this.vrm) VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalkingFlag);
+  }
+
+  /** Smoothly rotates the NPC along the shortest angle toward (dx, dz). */
+  turnToward(dx, dz, step) {
+    const t = Math.atan2(dx, dz);
+    this.group.rotation.y += Math.atan2(Math.sin(t - this.group.rotation.y), Math.cos(t - this.group.rotation.y)) * Math.min(1, step);
+  }
+
+  /** Animates seated tea/dining, busy Tet chores, walking swing, brief greeting wave, and talking mouth. */
+  animateLimbs(isWalking) {
+    const t = this.elapsed, { head, leftArm, rightArm, leftLeg, rightLeg, prop, faceMat, faceTextures } = this.limbs;
+    if (faceMat && faceTextures) faceMat.map = this.isTalkingFlag && Math.sin(t * 14) > 0.1 ? faceTextures.talk : faceTextures.smile;
+    prop.visible = !this.isSeated && this.state === "busy";
+    if (this.isSeated) {
+      leftLeg.rotation.x = -1.45; rightLeg.rotation.x = -1.45; leftArm.rotation.set(-0.62, 0, 0.1);
+      rightArm.rotation.set(-0.68 + (this.isTalkingFlag ? Math.sin(t * 6) * 0.16 : Math.sin(t * 1.5) * 0.05), 0, -0.1);
+      head.rotation.set(0.06 + Math.sin(t * 2.0) * 0.04, Math.sin(t * 0.8) * 0.12, 0); return;
+    }
+    if (isWalking) {
+      const sw = Math.sin(t * 7.5) * 0.55; leftLeg.rotation.x = sw; rightLeg.rotation.x = -sw; leftArm.rotation.x = -sw * 0.7;
+      rightArm.rotation.set(this.state === "greeting" ? -2.3 : sw * 0.7, 0, this.state === "greeting" ? -0.35 + Math.sin(t * 9) * 0.25 : 0);
+    } else if (this.state === "busy") {
+      leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.set(-0.48 + Math.sin(t * 3.0) * 0.2, 0, 0.14);
+      rightArm.rotation.set(-0.62 + Math.sin(t * 3.0 + 0.8) * 0.28, 0, -0.14); head.rotation.set(0.14, Math.sin(t * 1.2) * 0.22, 0);
+    } else {
+      leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.set(-0.1, 0, 0.08);
+      rightArm.rotation.set(this.state === "greeting" ? -2.45 : -0.25, 0, this.state === "greeting" ? -0.32 + Math.sin(t * 8) * 0.28 : -0.08);
+      head.rotation.set(Math.sin(t * 2.2) * 0.05, 0, 0);
+    }
+  }
+}
