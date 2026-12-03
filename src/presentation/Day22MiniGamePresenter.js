@@ -12,6 +12,7 @@ export class Day22MiniGamePresenter {
     this.musicToast = document.getElementById("music-toast");
     this.subtitleEl = document.getElementById("intro-subtitle");
     this.fadeEl = document.getElementById("intro-fade");
+    this.letterboxBars = this.introOverlay?.querySelectorAll(".letterbox") || [];
     this.questPanel = document.getElementById("quest-panel");
     this.minimapPanel = document.getElementById("minimap-panel");
   }
@@ -37,17 +38,23 @@ export class Day22MiniGamePresenter {
     this.titleScreen?.classList.add("hidden");
     if (this.skipBtn) this.skipBtn.style.display = enabled ? "none" : "";
     this.musicToast?.classList.add("hidden");
+    if (this.fadeEl) this.fadeEl.style.opacity = "0";
+    this.letterboxBars.forEach((b) => { b.style.display = enabled ? "" : "none"; });
     this.introOverlay.classList.toggle("hidden", !enabled);
     if (this.questPanel) this.questPanel.classList.toggle("hidden", enabled);
     if (this.minimapPanel) this.minimapPanel.style.display = enabled ? "none" : "flex";
   }
 
   /** Sets cinematic subtitle text at the bottom of the 3D viewport. */
+  /** Sets subtitle text at the bottom without forcing cinema letterbox bars during gameplay. */
   setSubtitle(text) {
     if (!this.subtitleEl) return;
     if (text && this.introOverlay?.classList.contains("hidden")) {
       this.titleScreen?.classList.add("hidden");
+      this.musicToast?.classList.add("hidden");
+      if (this.fadeEl) this.fadeEl.style.opacity = "0";
       if (this.skipBtn) this.skipBtn.style.display = "none";
+      this.letterboxBars.forEach((b) => { b.style.display = "none"; });
       this.introOverlay.classList.remove("hidden");
     } else if (!text && this.minimapPanel?.style.display !== "none") {
       this.introOverlay?.classList.add("hidden");

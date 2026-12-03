@@ -22,7 +22,7 @@ export class ChopstickDinnerActivity {
     this.scene = interiorScene; this.camera = camera; this.playerCtrl = playerCtrl;
     this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
-
+    if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     const pz = playerCtrl.vrm?.scene.position.z ?? 3.2;
     const obstacleBox = pz > 2.85 ? [7.40, 8.00, 2.80, 3.32] : [6.05, 9.35, 0.55, 2.50];
     playerCtrl.setPosture("sit", [7.70, 0, 3.05], Math.PI, obstacleBox);
@@ -101,7 +101,7 @@ export class ChopstickDinnerActivity {
     this.isActive = false; this.isFinishing = false;
     window.removeEventListener("mousemove", this.moveFn); window.removeEventListener("mousedown", this.clickFn);
     if (this.propGroup) this.scene.remove(this.propGroup);
-    this.npcs?.forEach((n) => n.standFromTable());
+    this.npcs?.forEach((n) => n.standFromTable()); if (this.playerCtrl?.nameplate) this.playerCtrl.nameplate.visible = true;
     this.setSub(""); this.hud.hide(); this.playerCtrl.standUp(); this.onComplete?.();
   }
 }

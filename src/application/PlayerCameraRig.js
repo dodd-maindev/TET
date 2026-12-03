@@ -17,13 +17,14 @@ export class PlayerCameraRig {
     this.isHoldingOverview = false;
     this.overviewBlend = 0;
     this.roomBounds = null;
+    this.allowPointerLock = true;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
 
     const dom = environment.renderer.domElement;
     dom.addEventListener("contextmenu", (e) => e.preventDefault());
     dom.addEventListener("mousedown", (e) => {
-      if (e.button !== 2 || this.mode === "free") return;
+      if (e.button !== 2 || this.mode === "free" || !this.allowPointerLock) return;
       if (document.pointerLockElement === dom) document.exitPointerLock?.();
       else dom.requestPointerLock?.();
     });

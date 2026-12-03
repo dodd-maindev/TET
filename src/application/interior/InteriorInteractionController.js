@@ -31,6 +31,9 @@ export class InteriorInteractionController {
 
   /** Updates active 3D activities/cutscenes or refreshes nearby [F] interaction prompt. */
   update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue) {
+    const lockCursor = this.isBusyWith3dActivity() || dialogue.isOpen;
+    if (playerCtrl?.cameraRig) playerCtrl.cameraRig.allowPointerLock = !lockCursor;
+    if (lockCursor && document.pointerLockElement) document.exitPointerLock?.();
     if (this.isBusyWith3dActivity()) {
       this.sinkActivity.update(dt, camera); this.dinnerActivity.update(dt, camera); this.bedroomCutscene.update(dt, camera);
       return;
