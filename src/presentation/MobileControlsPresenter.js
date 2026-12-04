@@ -19,7 +19,7 @@ export class MobileControlsPresenter {
     this.mountControls();
     this.bindJoystick();
     this.bindActionButtons();
-    new TouchCameraLookController(application, () => this.joyTouchId);
+    new TouchCameraLookController(application, (id) => id === this.joyTouchId || id === this.sprintTouchId);
   }
 
   /** Makes the [F] interact prompt pill directly tappable on touch screens and desktop. */
