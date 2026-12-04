@@ -1,4 +1,8 @@
 /* Mobile & Touch Controls + Compact Sketched HUD Layout */
+* { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+button, canvas, .dialogue-box, .minimap-panel, .quest-panel, .tet-hud-layer, .interact-prompt {
+  user-select: none; -webkit-user-select: none; outline: none;
+}
 #viewport-container canvas { touch-action: none; }
 
 /* Keep Minimap & Quest Panel comfortably compact even on mid-size screens */
