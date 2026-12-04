@@ -35,7 +35,13 @@ export class MinimapPresenter {
   initialize() {
     this.canvas.addEventListener("mousemove", (e) => this.handlePointerMove(e));
     this.canvas.addEventListener("mouseleave", () => { this.hoveredItem = null; this.tooltip.classList.add("hidden"); });
-    this.canvas.addEventListener("click", () => this.handleClick());
+    this.canvas.addEventListener("click", (e) => { this.handlePointerMove(e); this.handleClick(); });
+    this.canvas.addEventListener("touchstart", (e) => {
+      if (!e.changedTouches.length) return;
+      e.preventDefault(); e.stopPropagation();
+      this.handlePointerMove(e.changedTouches[0]);
+      this.handleClick();
+    }, { passive: false });
     this.overviewBtn.addEventListener("click", () => {
       this.application.focusOverview(); this.selectedId = null;
       this.overviewBtn.classList.add("active"); this.activeLabel.textContent = i18n.t("minimap.title");
@@ -50,19 +56,21 @@ export class MinimapPresenter {
     });
   }
 
-  /** Finds the closest zone or family home pin under the cursor and updates tooltip. */
+  /** Finds the closest zone or family home pin under the cursor (works with any CSS scale) and updates tooltip. */
   handlePointerMove(event) {
     const rect = this.canvas.getBoundingClientRect();
-    const mx = event.clientX - rect.left;
-    const my = event.clientY - rect.top;
+    if (!rect.width || !rect.height) return;
+    const mx = ((event.clientX - rect.left) / rect.width) * this.canvas.width;
+    const my = ((event.clientY - rect.top) / rect.height) * this.canvas.height;
     const candidates = [
       ...this.zones.map((z) => ({ id: z.id, title: i18n.isEn() ? (ZONE_EN[z.id] || z.title) : `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
       ...this.homes.map((h) => ({ id: h.id, title: i18n.isEn() ? h.id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : h.title, x: h.x, z: h.z, home: h })),
     ];
-    let hit = null;
+    let hit = null, bestD = 16;
     for (const c of candidates) {
       const [px, py] = this.renderer.worldToCanvas(c.x, c.z);
-      if (Math.hypot(mx - px, my - py) < 11) { hit = { ...c, px, py }; break; }
+      const d = Math.hypot(mx - px, my - py);
+      if (d < bestD) { bestD = d; hit = { ...c, px, py }; }
     }
     this.hoveredItem = hit;
     if (hit) {
