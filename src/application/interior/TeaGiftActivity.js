@@ -1,148 +1,114 @@
 import * as THREE from "three";
 import { TeaGiftPropsFactory } from "../../infrastructure/interior/TeaGiftPropsFactory.js";
+import { TeaPouringController } from "./TeaPouringController.js";
 import { Day22TeaGiftDialogue } from "../../domain/day22/Day22TeaGiftDialogue.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
- * Interactive 3D Tet tea & gift ceremony: hold & drag the teapot over each cup to pour tea,
- * return the teapot to its center coaster, then click each specific gift box for Grandpa & Grandma.
+ * Interactive 3D Tet tea & gift ceremony: delegates teapot drag-pouring to TeaPouringController,
+ * then lets the player present two specific Tet gift boxes to Grandpa & Grandma.
  */
 export class TeaGiftActivity {
-  /** Initializes 3D raycaster, tabletop drag plane, and ceremony state. */
+  /** Initializes 3D raycaster, pouring controller, and scratch vectors. */
   constructor() {
     this.isActive = false; this.raycaster = new THREE.Raycaster(); this.mouse = new THREE.Vector2();
-    this.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.86);
+    this.pourCtrl = new TeaPouringController(); this.camPos = new THREE.Vector3(); this.giftPos = new THREE.Vector3();
   }
 
-  /** Starts the interactive drag-to-pour tea & two-gift ceremony at the living-room tea table. */
+  /** Starts the interactive tea & two-gift ceremony at the living-room tea table. */
   start({ interiorScene, camera, playerCtrl, indoorNpcs, dialogue, hudBanner, onComplete }) {
     if (this.isActive) return;
-    this.isActive = true; this.isReady = false; this.hasFinishedTea = false; this.isDraggingPot = false;
+    this.isActive = true; this.isReady = false; this.hasFinishedTea = false;
     this.givenGrandpa = false; this.givenGrandma = false; this.hoveredKey = null;
-    this.dragTarget = new THREE.Vector3(0.0, 0.70, -0.68);
     this.camera = camera; this.playerCtrl = playerCtrl; this.dialogue = dialogue; this.hud = hudBanner; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
 
     const rightBusy = indoorNpcs.some((n) => Math.hypot(n.group.position.x - 1.56, n.group.position.z - 0.02) < 0.78);
-    if (rightBusy) playerCtrl.setPosture("sit", [-1.56, 0, 0.02], Math.PI / 2, [-2.02, -1.34, -1.53, 0.33]);
-    else playerCtrl.setPosture("sit", [1.56, 0, 0.02], -Math.PI / 2, [1.34, 2.02, -1.53, 0.33]);
-    indoorNpcs[1]?.assignTask(1.52, -1.18, -Math.PI / 2, true, [[1.12, -2.15], [1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
-    indoorNpcs[2]?.assignTask(-1.52, -1.18, Math.PI / 2, true, [[-1.12, -2.15], [-1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
+    playerCtrl.setPosture("sit", rightBusy ? [-1.56, 0, 0.02] : [1.56, 0, 0.02], rightBusy ? Math.PI / 2 : -Math.PI / 2, rightBusy ? [-2.02, -1.34, -1.53, 0.33] : [1.34, 2.02, -1.53, 0.33]);
+    const isAtTeaSofa = (n) => n?.isSeated && Math.abs(n.group.position.x) > 1.0 && Math.abs(n.group.position.x) < 2.2 && n.group.position.z > -1.75 && n.group.position.z < 0.45;
+    if (indoorNpcs[1] && !isAtTeaSofa(indoorNpcs[1])) indoorNpcs[1].assignTask(1.52, -1.18, -Math.PI / 2, true, [[1.12, -2.15], [1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
+    if (indoorNpcs[2] && !isAtTeaSofa(indoorNpcs[2])) indoorNpcs[2].assignTask(-1.52, -1.18, Math.PI / 2, true, [[-1.12, -2.15], [-1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
 
     this.props = TeaGiftPropsFactory.build(interiorScene);
-    this.hud.show("🍵 Đang ngồi xuống bàn trà cùng Ông Bà…", 5);
+    this.hud.show(i18n.pick("🍵 Đang ngồi xuống bàn trà cùng Ông Bà…", "🍵 Sitting at the tea table with Grandpa & Grandma…"), 5);
     this.downFn = (e) => this.handlePointerDown(e); this.moveFn = (e) => this.handlePointerMove(e); this.upFn = () => this.handlePointerUp();
     window.addEventListener("mousedown", this.downFn); window.addEventListener("mousemove", this.moveFn); window.addEventListener("mouseup", this.upFn);
   }
 
-  /** Raycasts mouse pointer against active interactive 3D items (teapot or gift boxes). */
+  /** Raycasts mouse pointer against active interactive 3D items (closest hit wins). */
   pickItem(e) {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.mouse, this.camera);
-    const list = !this.hasFinishedTea ? [["teapot", this.props.teapot]] : [
-      ...(!this.givenGrandpa ? [["grandpa", this.props.grandpaGift]] : []),
-      ...(!this.givenGrandma ? [["grandma", this.props.grandmaGift]] : []),
-    ];
-    for (const [k, obj] of list) if (this.raycaster.intersectObject(obj, true).length > 0) return k;
-    return null;
+    const list = !this.hasFinishedTea ? [["teapot", this.props.teapot]] : [...(!this.givenGrandpa ? [["grandpa", this.props.grandpaGift]] : []), ...(!this.givenGrandma ? [["grandma", this.props.grandmaGift]] : [])];
+    let bestKey = null, bestDist = Infinity;
+    for (const [k, obj] of list) {
+      const hits = this.raycaster.intersectObject(obj, true).filter((h) => !h.object.isSprite);
+      if (hits.length > 0 && hits[0].distance < bestDist) { bestDist = hits[0].distance; bestKey = k; }
+    }
+    return bestKey;
   }
 
-  /** Grabs the 3D teapot for drag-pouring or clicks a specific Tet gift box to present it. */
+  /** Grabs the teapot or clicks a specific Tet gift box to present it. */
   handlePointerDown(e) {
     if (!this.isActive || !this.isReady || this.dialogue?.isOpen) return;
     const hit = this.pickItem(e), name = this.playerCtrl.playerName || "con";
-    if (hit === "teapot" && !this.hasFinishedTea) {
-      this.isDraggingPot = true; this.props.teaTag.visible = false;
-      this.props.cups.forEach((c) => { if (c.fill < 1) c.ring.visible = true; });
-      return;
-    }
-    if (hit === "grandpa" && !this.givenGrandpa) {
-      this.givenGrandpa = true; this.props.grandpaGift.userData.tag.visible = false;
-      this.hud.show("🎁 Đang biếu hộp trà Shan Tuyết & áo ấm cho Ông…", this.givenGrandma ? 95 : 70);
-      setTimeout(() => this.dialogue.startDialogue(Day22TeaGiftDialogue.getGrandpaGiftLines(name), () => this.afterGiftDialogue()), 650);
-    } else if (hit === "grandma" && !this.givenGrandma) {
-      this.givenGrandma = true; this.props.grandmaGift.userData.tag.visible = false;
-      this.hud.show("🎀 Đang biếu hộp khăn lụa đào & mứt sen cho Bà…", this.givenGrandpa ? 95 : 70);
-      setTimeout(() => this.dialogue.startDialogue(Day22TeaGiftDialogue.getGrandmaGiftLines(name), () => this.afterGiftDialogue()), 650);
-    }
+    if (hit === "teapot" && !this.hasFinishedTea) { this.pourCtrl.grab(this.props); return; }
+    if (hit === "grandpa" && !this.givenGrandpa) this.presentGift("grandpa", Day22TeaGiftDialogue.getGrandpaGiftLines(name), i18n.pick("🎁 Đang biếu hộp trà Shan Tuyết & áo ấm cho Ông…", "🎁 Presenting Shan Tuyet tea & warm sweater to Grandpa…"));
+    else if (hit === "grandma" && !this.givenGrandma) this.presentGift("grandma", Day22TeaGiftDialogue.getGrandmaGiftLines(name), i18n.pick("🎀 Đang biếu hộp khăn lụa đào & mứt sen cho Bà…", "🎀 Presenting silk scarf & lotus jam to Grandma…"));
   }
 
-  /** Moves the held 3D teapot across the tabletop plane or updates hover highlights. */
+  /** Presents one gift box and plays its corresponding dialogue before advancing. */
+  presentGift(who, lines, bannerText) {
+    if (who === "grandpa") { this.givenGrandpa = true; this.props.grandpaGift.userData.tag.visible = false; }
+    else { this.givenGrandma = true; this.props.grandmaGift.userData.tag.visible = false; }
+    this.hud.show(bannerText, this.givenGrandpa && this.givenGrandma ? 95 : 70);
+    setTimeout(() => this.dialogue.startDialogue(lines, () => this.afterGiftDialogue()), 650);
+  }
+
+  /** Moves the held teapot or updates hover highlights on gift boxes. */
   handlePointerMove(e) {
     if (!this.isActive || !this.isReady || this.dialogue?.isOpen) return;
-    if (this.isDraggingPot) {
+    if (this.pourCtrl.isDragging) {
       this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-      this.raycaster.setFromCamera(this.mouse, this.camera);
-      const pt = new THREE.Vector3();
-      if (this.raycaster.ray.intersectPlane(this.dragPlane, pt)) {
-        this.dragTarget.set(Math.max(-0.55, Math.min(0.55, pt.x)), 0.86, Math.max(-1.05, Math.min(-0.28, pt.z)));
-      }
-      return;
+      this.raycaster.setFromCamera(this.mouse, this.camera); this.pourCtrl.drag(this.raycaster); return;
     }
     this.hoveredKey = this.pickItem(e);
   }
 
-  /** Releases the teapot; completes tea pouring ONLY when all 4 cups are full AND pot is returned to center coaster. */
+  /** Releases the teapot and advances to gift presentation once all 4 cups are full and pot is on coaster. */
   handlePointerUp() {
-    if (!this.isDraggingPot) return;
-    this.isDraggingPot = false; this.props.pourStream.visible = false;
-    const allFull = this.props.cups.every((c) => c.fill >= 1);
-    const nearCoaster = Math.hypot(this.props.teapot.position.x, this.props.teapot.position.z + 0.68) < 0.26;
-    if (allFull && nearCoaster) {
+    const res = this.pourCtrl.release(this.props);
+    if (!res) return;
+    if (res.allFull && res.nearCoaster) {
       this.hasFinishedTea = true; this.props.coaster.visible = false;
-      this.hud.show("🍵 Đã đặt ấm trà ngay ngắn — cùng mời Ông Bà thưởng trà!", 45);
+      this.hud.show(i18n.pick("🍵 Đã đặt ấm trà ngay ngắn — cùng mời Ông Bà thưởng trà!", "🍵 Teapot neatly placed — enjoy hot tea with Grandparents!"), 45);
       setTimeout(() => this.dialogue.startDialogue(Day22TeaGiftDialogue.getTeaIntroLines(this.playerCtrl.playerName), () => {
         this.props.grandpaGift.userData.tag.visible = true; this.props.grandmaGift.userData.tag.visible = true;
-        this.hud.show("🎁 Click chọn đúng từng hộp quà trên bàn để biếu Ông và Bà (0/2)", 50);
+        this.hud.show(i18n.pick("🎁 Click chọn đúng từng hộp quà trên bàn để biếu Ông và Bà (0/2)", "🎁 Click each gift box on the table to present to Grandpa & Grandma (0/2)"), 50);
       }), 450);
-    } else if (allFull) {
-      this.hud.show("✨ Đã rót đầy 4 chén! Giữ ấm trà đặt về vòng vàng giữa bàn rồi thả chuột", 40);
-    } else {
-      const done = this.props.cups.filter((c) => c.fill >= 1).length;
-      this.hud.show(`🍵 Giữ chuột vào Ấm Trà và di qua các chén còn trống (${done}/4)`, 10 + done * 7);
-    }
+    } else this.hud.show(res.allFull ? i18n.pick("✨ Đã rót đầy 4 chén! Giữ ấm trà đặt về vòng vàng giữa khay rồi thả chuột", "✨ All 4 cups full! Drag the teapot back to the gold center coaster") : i18n.pick(`🍵 Giữ chuột vào Ấm Trà và di lại gần từng chén trống (${res.filledCount}/4)`, `🍵 Hold & drag the teapot over empty cups (${res.filledCount}/4)`), res.allFull ? 40 : 10 + res.filledCount * 7);
   }
 
   /** Prompts for the remaining gift box or plays Grandpa's final incense reminder once BOTH gifts are given. */
   afterGiftDialogue() {
-    if (this.givenGrandpa && this.givenGrandma) {
-      this.dialogue.startDialogue(Day22TeaGiftDialogue.getClosingIncenseReminder(this.playerCtrl.playerName), () => this.finish()); return;
-    }
-    this.hud.show(!this.givenGrandpa ? "🎁 Click vào Hộp Quà Ông (hộp gỗ) để biếu Ông (1/2)" : "🎀 Click vào Hộp Quà Bà (hộp đỏ) để biếu Bà (1/2)", 75);
+    if (this.givenGrandpa && this.givenGrandma) { this.dialogue.startDialogue(Day22TeaGiftDialogue.getClosingIncenseReminder(this.playerCtrl.playerName), () => this.finish()); return; }
+    this.hud.show(!this.givenGrandpa ? i18n.pick("🎁 Click vào Hộp Quà Ông (hộp gỗ) để biếu Ông (1/2)", "🎁 Click Grandpa's Gift Box (wood) to present it (1/2)") : i18n.pick("🎀 Click vào Hộp Quà Bà (hộp đỏ) để biếu Bà (1/2)", "🎀 Click Grandma's Gift Box (crimson) to present it (1/2)"), 75);
   }
 
-  /** Updates drag movement, spout-over-cup pouring stream, rising tea liquid, gift glide, and camera. */
+  /** Updates tea pouring, gift box glide, and close-up tabletop camera framing. */
   update(dt, camera) {
     if (!this.isActive) return;
     const p = this.props;
-    if (!this.isReady && this.playerCtrl.posture === "sit") { this.isReady = true; this.hud.show("🍵 Nhấn GIỮ chuột vào Ấm Trà rồi di qua từng chén để rót (0/4)", 10); }
-    let pouring = false;
-    if (this.isDraggingPot) {
-      p.teapot.position.lerp(this.dragTarget, Math.min(1, dt * 16));
-      const spoutX = p.teapot.position.x - 0.11, spoutZ = p.teapot.position.z;
-      const cup = p.cups.find((c) => c.fill < 1 && Math.hypot(spoutX - c.x, spoutZ - c.z) < 0.21);
-      if (cup) {
-        pouring = true; cup.fill = Math.min(1, cup.fill + dt * 1.15);
-        cup.liq.visible = true; cup.liq.scale.y = Math.max(0.05, cup.fill); cup.liq.position.y = 0.624 + cup.fill * 0.022;
-        if (cup.fill >= 1) {
-          cup.ring.visible = false;
-          const cnt = p.cups.filter((c) => c.fill >= 1).length;
-          this.hud.show(cnt >= 4 ? "✨ Đã rót đầy 4 chén! Kéo ấm đặt về vòng vàng giữa bàn rồi thả chuột" : `🍵 Đang rót trà nóng… (${cnt}/4 chén)`, 10 + cnt * 8);
-        }
-      }
-      const allFull = p.cups.every((c) => c.fill >= 1);
-      p.coasterMat.opacity = allFull ? 0.65 + Math.sin(performance.now() * 0.008) * 0.3 : 0.22;
-    } else {
-      const restY = this.hasFinishedTea ? 0.70 : 0.70;
-      p.teapot.position.lerp(new THREE.Vector3(this.hasFinishedTea ? 0.0 : p.teapot.position.x, restY, this.hasFinishedTea ? -0.68 : p.teapot.position.z), Math.min(1, dt * 10));
-    }
-    p.pourStream.visible = pouring;
-    p.teapot.rotation.z += ((pouring ? 0.56 : 0) - p.teapot.rotation.z) * Math.min(1, dt * 12);
-    p.grandpaGift.scale.setScalar(this.hoveredKey === "grandpa" ? 1.10 : 1.0);
-    p.grandmaGift.scale.setScalar(this.hoveredKey === "grandma" ? 1.10 : 1.0);
-    if (this.givenGrandpa) p.grandpaGift.position.lerp(new THREE.Vector3(-0.56, 0.70, -0.34), Math.min(1, dt * 3.4));
-    if (this.givenGrandma) p.grandmaGift.position.lerp(new THREE.Vector3(0.56, 0.70, -0.34), Math.min(1, dt * 3.4));
-    camera.position.lerp(new THREE.Vector3(0.10, 2.08, 2.25), Math.min(1, dt * 3.5)); camera.lookAt(0.0, 0.88, -0.72);
+    if (!this.isReady && this.playerCtrl.posture === "sit") { this.isReady = true; this.hud.show(i18n.pick("🍵 Nhấn GIỮ chuột vào Ấm Trà rồi di qua từng chén để rót (0/4)", "🍵 HOLD & drag the teapot over each cup to pour hot tea (0/4)"), 10); }
+    this.pourCtrl.update(dt, p, this.hasFinishedTea, this.hud);
+    p.grandpaGift.scale.setScalar(this.hoveredKey === "grandpa" ? 1.09 : 1.0);
+    p.grandmaGift.scale.setScalar(this.hoveredKey === "grandma" ? 1.09 : 1.0);
+    if (this.givenGrandpa) p.grandpaGift.position.lerp(this.giftPos.set(-0.62, 0.70, -0.34), Math.min(1, dt * 3.4));
+    if (this.givenGrandma) p.grandmaGift.position.lerp(this.giftPos.set(0.62, 0.70, -0.34), Math.min(1, dt * 3.4));
+    this.camPos.set(this.hasFinishedTea ? 0.08 : 0.04, this.hasFinishedTea ? 1.92 : 1.56, this.hasFinishedTea ? 1.72 : 0.88);
+    camera.position.lerp(this.camPos, Math.min(1, dt * 3.5));
+    camera.lookAt(0.0, this.hasFinishedTea ? 0.78 : 0.70, this.hasFinishedTea ? -0.58 : -0.67);
   }
 
   /** Cleans up pointer listeners, stands up smoothly, and completes the quest. */

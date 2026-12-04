@@ -1,6 +1,13 @@
 import { VillageZoneDefinition } from "../domain/VillageZoneDefinition.js";
 import { FamilyHomeDefinition } from "../domain/FamilyHomeDefinition.js";
 import { MinimapRenderer } from "./MinimapRenderer.js";
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+
+const ZONE_EN = {
+  "spring-garden": "Spring Garden · Blossoms", "village-gate": "Village Gate · Arrival", "village-shrine": "Pagoda · Shrine",
+  "tet-market": "Tet Market · Shopping", "character-home": "Family Home · Center", "communal-house": "Communal House · Festival",
+  "bamboo-grove": "Bamboo Grove · Nature", "carp-pond": "Carp Pond · Release Carp", "river-dock": "River Dock · Boats",
+};
 
 /**
  * Connects the interactive Minimap canvas and HUD buttons to VillageMapApplication.
@@ -31,8 +38,9 @@ export class MinimapPresenter {
     this.canvas.addEventListener("click", () => this.handleClick());
     this.overviewBtn.addEventListener("click", () => {
       this.application.focusOverview(); this.selectedId = null;
-      this.overviewBtn.classList.add("active"); this.activeLabel.textContent = "Toàn cảnh toàn làng";
+      this.overviewBtn.classList.add("active"); this.activeLabel.textContent = i18n.t("minimap.title");
     });
+    i18n.onChange(() => { if (!this.selectedId) this.activeLabel.textContent = i18n.t("minimap.title"); });
     this.atmosphereBtn.addEventListener("click", () => {
       const isNight = this.application.toggleAtmosphere();
       this.atmosphereBtn.classList.toggle("active", isNight); this.refreshBackdrop();
@@ -48,8 +56,8 @@ export class MinimapPresenter {
     const mx = event.clientX - rect.left;
     const my = event.clientY - rect.top;
     const candidates = [
-      ...this.zones.map((z) => ({ id: z.id, title: `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
-      ...this.homes.map((h) => ({ id: h.id, title: h.title, x: h.x, z: h.z, home: h })),
+      ...this.zones.map((z) => ({ id: z.id, title: i18n.isEn() ? (ZONE_EN[z.id] || z.title) : `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
+      ...this.homes.map((h) => ({ id: h.id, title: i18n.isEn() ? h.id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : h.title, x: h.x, z: h.z, home: h })),
     ];
     let hit = null;
     for (const c of candidates) {

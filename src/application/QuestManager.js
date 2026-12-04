@@ -1,5 +1,6 @@
 import { QuestDefinition } from "../domain/QuestDefinition.js";
 import { QuestWaypointBeacon } from "../infrastructure/QuestWaypointBeacon.js";
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Orchestrates active Tet quest progression, 3D waypoint guidance beacon, and distance tracking.
@@ -12,6 +13,7 @@ export class QuestManager {
     this.presenter = panelPresenter;
     this.beacon = new QuestWaypointBeacon(scene);
     this.syncActiveQuest();
+    i18n.onChange(() => { this.quests = QuestDefinition.getInitialQuests(); this.syncActiveQuest(); });
   }
 
   /** Returns the currently active quest object or null if all quests are complete. */
@@ -40,9 +42,9 @@ export class QuestManager {
     this.syncActiveQuest();
   }
 
-  /** Animates the 3D beacon, updates distance HUD, and checks proximity-based quest completion. */
+  /** Animates the ground dashed trail, updates distance HUD, and checks proximity-based quest completion. */
   update(dt, playerPose, isIndoor = false) {
-    this.beacon.update(dt);
+    this.beacon.update(dt, isIndoor ? null : playerPose);
     const active = this.getActiveQuest();
     if (!active || !playerPose) { this.presenter.setDistance(null, isIndoor); return; }
     if (isIndoor) { this.presenter.setDistance(0, true); return; }

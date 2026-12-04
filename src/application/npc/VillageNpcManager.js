@@ -1,5 +1,6 @@
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
 import { ReunionDialogueScript } from "../../domain/day22/ReunionDialogueScript.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Orchestrates Tet Village NPCs, outdoor courtyard seats, and interactive F-key actions.
@@ -45,7 +46,7 @@ export class VillageNpcManager {
     if (!playerPose) return;
     if (this.dialogue.isOpen) { for (const n of this.npcs) if (n.group.visible) n.update(dt, playerPose); return; }
     if (this.playerCtrl && this.playerCtrl.posture !== "stand") {
-      this.dialogue.setPrompt(this.playerCtrl.posture === "busy_3d" ? null : "Đứng dậy (Nhấn F hoặc WASD)");
+      this.dialogue.setPrompt(this.playerCtrl.posture === "busy_3d" ? null : i18n.pick("Đứng dậy (Nhấn F hoặc WASD)", "Stand up (Press F or WASD)"));
       return;
     }
 
@@ -71,7 +72,7 @@ export class VillageNpcManager {
     for (const s of this.outdoorSeats) {
       if (Math.hypot(playerPose.x - s.x, playerPose.z - s.z) < 2.1) { this.nearestSeat = s; break; }
     }
-    this.dialogue.setPrompt(this.nearestSeat ? this.nearestSeat.label : null);
+    this.dialogue.setPrompt(this.nearestSeat ? i18n.pick(this.nearestSeat.label, "Sit on courtyard stone stool") : null);
   }
 
   /** Starts either the first emotional homecoming reunion or casual family chat. */

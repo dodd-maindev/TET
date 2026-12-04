@@ -6,6 +6,7 @@ import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
 import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Manages entering and exiting every village house with room-clamped camera and indoor cooking parents.
@@ -37,6 +38,9 @@ export class HouseInteriorController {
     npcManager?.dialogue?.onSpeakerChange((speaker) => {
       for (const n of this.indoorNpcs) n.setTalking(Boolean(speaker && n.name === speaker));
       if (this.playerController) this.playerController.isTalking = Boolean(speaker && (speaker === this.playerController.playerName || speaker === "con" || speaker === "Bạn"));
+      if (!speaker && !this.interactions.isBusyWith3dActivity()) {
+        if (this.playerController?.cameraRig) { this.playerController.cameraRig.allowPointerLock = true; this.playerController.cameraRig.requestLock(); }
+      }
     });
   }
   /** Returns true when the player is currently inside a house interior scene. */
@@ -60,7 +64,7 @@ export class HouseInteriorController {
       for (const npc of this.indoorNpcs) npc.update(dt, playerPose);
       this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue);
       this.isNearExitDoor = !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
-      this.setDoorPrompt(this.isNearExitDoor ? `Ra ngoài sân (${this.activePortal.title})` : null);
+      this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${this.activePortal.title})` : null);
       this.renderer.render(this.interiorScene, this.camera);
       return;
     }
@@ -69,7 +73,7 @@ export class HouseInteriorController {
       const d = Math.hypot(playerPose.x - portal.doorX, playerPose.z - portal.doorZ);
       if (d < best) { best = d; closest = portal; }
     }
-    this.nearbyPortal = closest; this.setDoorPrompt(closest ? `Vào ${closest.title}` : null);
+    this.nearbyPortal = closest; this.setDoorPrompt(closest ? `${i18n.t("hud.enterHouse")} ${closest.title}` : null);
   }
 
   /** Shows or hides the clickable [E] house-door action button. */
@@ -96,9 +100,10 @@ export class HouseInteriorController {
         doors.leftPivot.rotation.y = sOpen * 1.35; doors.rightPivot.rotation.y = -sOpen * 1.35;
         if (t > 0.40) {
           const w = (t - 0.40) / 0.60, sw = w * w * (3 - 2 * w);
+          const prevY = vrm.scene.position.y;
           vrm.scene.position.lerpVectors(startPos, targetPos, sw);
           const groundY = this.playerController.collisionSystem?.getGroundHeight(vrm.scene.position.x, vrm.scene.position.z) ?? startPos.y;
-          vrm.scene.position.y = Math.max(startPos.y, groundY);
+          vrm.scene.position.y = prevY + (Math.max(startPos.y, groundY) - prevY) * 0.28;
           this.playerController.animState?.update(0.016, 1.4, false);
         }
         if (t < 1) requestAnimationFrame(tick); else resolve();
@@ -113,7 +118,10 @@ export class HouseInteriorController {
     this.isTransitioning = true; this.setDoorPrompt(null);
     this.npcManager?.dialogue.setPrompt(null);
     await this.playDoorEntryAnimation(portal);
-    await this.loadingScreen.runTransition(`Đang vào ${portal.title}...`, "Không gian 3 gian ấm cúng đón xuân", async () => {
+    await this.loadingScreen.runTransition(
+      i18n.pick(`Đang vào ${portal.title}...`, `Entering ${portal.title}...`),
+      i18n.pick("Không gian 3 gian ấm cúng đón xuân", "Stepping into the warm 3-bay Tet home"),
+      async () => {
       const doors = this.villageScene.userData.homeDoors;
       if (doors) { doors.leftPivot.rotation.y = 0; doors.rightPivot.rotation.y = 0; }
       this.interiorScene = new THREE.Scene(); this.indoorNpcs = [];
@@ -152,7 +160,10 @@ export class HouseInteriorController {
   /** Smoothly returns the player outside to the exact doorstep of the house they entered. */
   async exitHouse() {
     this.isTransitioning = true; this.setDoorPrompt(null); const portal = this.activePortal;
-    await this.loadingScreen.runTransition("Đang bước ra sân...", "Trở lại Làng Tết", async () => {
+    await this.loadingScreen.runTransition(
+      i18n.pick("Đang bước ra sân...", "Stepping outside..."),
+      i18n.pick("Trở lại Làng Tết", "Returning to Tet Village"),
+      async () => {
       const vrmScene = this.playerController.vrm.scene; this.interiorScene.remove(vrmScene);
       this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
       SceneDisposalHelper.disposeScene(this.interiorScene, vrmScene);

@@ -1,5 +1,9 @@
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+
+const SPEAKER_EN = { "Bà": "Grandma", "Ông": "Grandpa", "Mẹ": "Mom", "Bố": "Dad", "Ba": "Dad" };
+
 /**
- * Manages the Tet NPC interaction prompt pill and multi-line interactive dialogue overlay.
+ * Manages the Tet NPC interaction prompt pill and live-translatable multi-line interactive dialogue overlay.
  */
 export class DialogueOverlayPresenter {
   /** Binds dialogue DOM elements and keyboard advance listener. */
@@ -17,6 +21,7 @@ export class DialogueOverlayPresenter {
     this.speakerListeners = new Set();
 
     this.nextBtn?.addEventListener("click", () => this.advance());
+    i18n.onChange(() => { if (this.isOpen) this.renderCurrentLine(); });
     window.addEventListener("keydown", (e) => {
       if (!this.isOpen) return;
       if ((e.key === "Enter" || e.key === " ") && this.choicesEl.childElementCount === 0) {
@@ -51,12 +56,13 @@ export class DialogueOverlayPresenter {
   /** Notifies all registered speaker listeners about the currently speaking character. */
   emitSpeaker(speaker) { for (const fn of this.speakerListeners) fn(speaker); }
 
-  /** Displays the active dialogue entry and optional reply choice buttons. */
+  /** Displays the active dialogue entry (live-translated VI/EN) and optional reply choice buttons. */
   renderCurrentLine() {
     const line = this.queue[0];
     if (!line) { this.close(); return; }
-    this.speakerEl.textContent = line.speaker;
-    this.textEl.textContent = line.text;
+    const en = i18n.isEn();
+    this.speakerEl.textContent = en ? (SPEAKER_EN[line.speaker] || line.speaker) : line.speaker;
+    this.textEl.textContent = en && line.enText ? line.enText : line.text;
     this.emitSpeaker(line.speaker);
     this.choicesEl.innerHTML = "";
 
@@ -65,10 +71,10 @@ export class DialogueOverlayPresenter {
       for (const choice of line.choices) {
         const btn = document.createElement("button");
         btn.className = "dialogue-choice-btn";
-        btn.textContent = `💬 ${choice.label}`;
+        btn.textContent = `💬 ${en && choice.enLabel ? choice.enLabel : choice.label}`;
         btn.addEventListener("click", () => {
           this.queue.shift();
-          if (choice.replyText) this.queue.unshift({ speaker: choice.replySpeaker, text: choice.replyText });
+          if (choice.replyText) this.queue.unshift({ speaker: choice.replySpeaker, text: choice.replyText, enText: choice.enReplyText });
           this.renderCurrentLine();
         });
         this.choicesEl.appendChild(btn);

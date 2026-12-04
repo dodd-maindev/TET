@@ -33,10 +33,12 @@ export class VillageCollisionSystem {
 
       worldBox.copy(localBox).applyMatrix4(obj.matrixWorld);
       worldBox.getSize(worldSize);
-      if (worldBox.max.y >= 0 && worldBox.max.y <= 0.65 && worldSize.y <= 0.65 && (worldSize.x >= 2.0 || worldSize.z >= 2.0)) {
+      if (worldBox.max.y >= 0 && worldBox.max.y <= 0.72 && worldSize.y <= 0.62 && (worldSize.x >= 2.0 || worldSize.z >= 2.0)) {
         this.walkableMeshes.push(obj);
       }
       if (obj.geometry.type === "PlaneGeometry") return;
+      // Wide low house verandas/plinths/steps (<= 0.72m top) are walkable platforms, not blocking walls
+      if (worldBox.max.y <= 0.72 && worldSize.y <= 0.62 && (worldSize.x >= 3.0 || worldSize.z >= 3.0)) return;
       if (worldBox.max.y <= 0.35 || worldBox.min.y >= 1.55) return;
       if (worldSize.y < 0.32 || worldSize.x > 30 || worldSize.z > 30) return;
 

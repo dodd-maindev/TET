@@ -21,6 +21,7 @@ export class PlayerCameraRig {
     this.occluderMeshes = [];
     this.raycaster = new THREE.Raycaster();
     this.allowPointerLock = true;
+    this.pendingAutoLock = false;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
     this._pivot = new THREE.Vector3(); this._dir = new THREE.Vector3(); this._negDir = new THREE.Vector3();
@@ -30,9 +31,22 @@ export class PlayerCameraRig {
     const dom = environment.renderer.domElement;
     dom.addEventListener("contextmenu", (e) => e.preventDefault());
     dom.addEventListener("mousedown", (e) => {
-      if (e.button !== 2 || this.mode === "free" || !this.allowPointerLock) return;
-      if (document.pointerLockElement === dom) document.exitPointerLock?.();
-      else dom.requestPointerLock?.();
+      if (this.mode === "free" || !this.allowPointerLock) return;
+      if (e.button === 2) {
+        this.pendingAutoLock = false;
+        if (document.pointerLockElement === dom) document.exitPointerLock?.();
+        else dom.requestPointerLock?.()?.catch?.(() => {});
+      } else if (e.button === 0 && this.pendingAutoLock && document.pointerLockElement !== dom) {
+        this.pendingAutoLock = false;
+        dom.requestPointerLock?.()?.catch?.(() => {});
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (!this.pendingAutoLock || this.mode === "free" || !this.allowPointerLock || document.pointerLockElement === dom) return;
+      if (["w", "a", "s", "d"].includes(e.key.toLowerCase())) {
+        this.pendingAutoLock = false;
+        dom.requestPointerLock?.()?.catch?.(() => {});
+      }
     });
     window.addEventListener("mousemove", (e) => {
       if (this.mode === "free" || document.pointerLockElement !== dom) return;
@@ -43,6 +57,18 @@ export class PlayerCameraRig {
       if (this.mode !== "third" || this.isHoldingOverview) return;
       this.targetDistance = Math.max(2.2, Math.min(12.5, this.targetDistance + e.deltaY * 0.0045));
     }, { passive: true });
+  }
+
+  /** Re-engages center-reticle pointer lock immediately (or on next canvas/WASD input if outside a gesture). */
+  requestLock() {
+    const dom = this.environment.renderer.domElement;
+    if (this.mode === "free" || !this.allowPointerLock || document.pointerLockElement === dom) return;
+    this.pendingAutoLock = true;
+    try {
+      const res = dom.requestPointerLock?.();
+      if (res && typeof res.then === "function") res.then(() => { this.pendingAutoLock = false; }).catch(() => {});
+      else if (document.pointerLockElement === dom) this.pendingAutoLock = false;
+    } catch { /* wait for next user gesture */ }
   }
 
   /** Sets active camera mode ("third" or "free" for minimap pin inspection). */

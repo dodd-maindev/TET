@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const PALM_POS = new THREE.Vector3();
 const FINGERS = ["Index", "Middle", "Ring", "Little"];
@@ -41,7 +42,7 @@ export class AltarIncenseActivity {
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d"; playerCtrl.animState?.playClip("Walk", false, 0.9);
-    this.hud.show("🙏 Đang tiến lại trước bàn thờ gia tiên…", 0);
+    this.hud.show(i18n.pick("🙏 Đang tiến lại trước bàn thờ gia tiên…", "🙏 Approaching the ancestral altar…"), 0);
   }
 
   /** Updates walk-up, 3 full rhythmic bows (0->1->0 x3), and high-arc planting above the censer rim. */
@@ -71,8 +72,9 @@ export class AltarIncenseActivity {
       b("leftLowerArm", 0, -1.35, 0); b("rightLowerArm", 0, 1.35, 0);
       b("rightHand", 0, 0, 0.25); this.applyHandGrip(b, 1, 1);
       this.incenseBundle.rotation.set(-0.14 - 0.28 * bow, 0, 0);
-      this.hud.show(`🙏 Thành kính vái gia tiên (${Math.min(3, Math.floor((t / 5.4) * 3) + 1)}/3 vái)…`, (t / 8.0) * 100);
-      this.setSub("Cậu chắp tay thành kính vái ba vái, báo cáo ông bà tổ tiên con đã về ăn Tết…");
+      const bowNum = Math.min(3, Math.floor((t / 5.4) * 3) + 1);
+      this.hud.show(i18n.pick(`🙏 Thành kính vái gia tiên (${bowNum}/3 vái)…`, `🙏 Bowing respectfully to ancestors (${bowNum}/3)…`), (t / 8.0) * 100);
+      this.setSub(i18n.pick("Cậu chắp tay thành kính vái ba vái, báo cáo ông bà tổ tiên con đã về ăn Tết…", "Bowing three times with clasped hands, letting the ancestors know you are home for Tet…"));
     } else if (t < 8.0) {
       // Lift hand ABOVE censer rim (y ~ 1.65 > 1.52), lower straight down to plant, then withdraw cleanly
       const reach = Math.min(1, (t - 5.4) / 1.35), withdraw = Math.max(0, (t - 6.95) / 1.0);
@@ -84,8 +86,8 @@ export class AltarIncenseActivity {
       b("rightLowerArm", 0, 1.35 * (1 - ext * 0.88), 0);
       planted = t >= 6.8; this.applyHandGrip(b, planted ? 0.15 : 1, 0);
       this.incenseBundle.rotation.set(-0.1 * (1 - reach), 0, 0);
-      this.hud.show("🕯️ Cắm 3 nén hương lên lư đồng bàn thờ…", (t / 8.0) * 100);
-      this.setSub("Khói trầm lan nhẹ ấm áp khắp gian nhà đón năm mới bình an.");
+      this.hud.show(i18n.pick("🕯️ Cắm 3 nén hương lên lư đồng bàn thờ…", "🕯️ Placing 3 incense sticks into the bronze censer…"), (t / 8.0) * 100);
+      this.setSub(i18n.pick("Khói trầm lan nhẹ ấm áp khắp gian nhà đón năm mới bình an.", "Warm incense smoke drifts softly through the home, welcoming a peaceful New Year."));
     } else { this.finish(); return; }
 
     vrm.update(dt); vrm.scene.updateMatrixWorld(true);

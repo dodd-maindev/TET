@@ -20,30 +20,34 @@
 
   <div id="loading-screen" class="loading-screen">
     <div class="loading-emblem"></div>
-    <p id="loading-title" class="loading-title">Đang chuẩn bị chuyến xe về quê...</p>
-    <p id="loading-subtitle" class="loading-subtitle">Tải khung cảnh chiều 22 Tháng Chạp</p>
+    <p id="loading-title" class="loading-title" data-i18n="loading.bootTitle">Đang chuẩn bị chuyến xe về quê...</p>
+    <p id="loading-subtitle" class="loading-subtitle" data-i18n="loading.bootSub">Tải khung cảnh chiều 22 Tháng Chạp</p>
     <div class="loading-bar-track"><div id="loading-bar-fill" class="loading-bar-fill"></div></div>
   </div>
 
   <div id="intro-overlay" class="intro-overlay">
     <div class="letterbox top"></div>
     <div class="letterbox bottom"></div>
-    <button id="skip-intro-button" class="skip-intro-button">Bỏ qua Intro &raquo;</button>
+    <button id="skip-intro-button" class="skip-intro-button" data-i18n="intro.skip">Bỏ qua Intro &raquo;</button>
     <div id="music-toast" class="music-toast hidden">🎵 Đang phát: <strong>Đi Để Trở Về</strong> · Soobin Hoàng Sơn</div>
     <div id="intro-subtitle" class="intro-subtitle"></div>
     <div id="intro-fade" class="intro-fade"></div>
     <div id="intro-title-screen" class="intro-title-screen">
-      <span class="date-badge">Chiều 22 Tháng Chạp · Chuyến Xe Về Quê</span>
-      <h2>Đi Để Trở Về</h2>
-      <p>Đeo tai nghe lên và bắt chuyến xe cuối chiều trở về Làng Tết đón năm mới cùng đại gia đình.</p>
-      <input id="player-name-input" class="player-name-input" type="text" maxlength="20" placeholder="Nhập tên nhân vật của bạn..." autocomplete="off" />
-      <button id="start-intro-button" class="start-intro-button">▶ Bắt đầu hành trình về quê</button>
+      <div class="lang-switch-bar" role="group" aria-label="Language">
+        <button type="button" class="lang-pill active" data-lang-btn="vi">Tiếng Việt</button>
+        <button type="button" class="lang-pill" data-lang-btn="en">English</button>
+      </div>
+      <span class="date-badge" data-i18n="intro.badge">Chiều 22 Tháng Chạp · Chuyến Xe Về Quê</span>
+      <h2 data-i18n="intro.title">Đi Để Trở Về</h2>
+      <p data-i18n="intro.desc">Đeo tai nghe lên và bắt chuyến xe cuối chiều trở về Làng Tết đón năm mới cùng đại gia đình.</p>
+      <input id="player-name-input" class="player-name-input" type="text" maxlength="20" data-i18n-placeholder="intro.placeholder" placeholder="Nhập tên nhân vật của bạn..." autocomplete="off" />
+      <button id="start-intro-button" class="start-intro-button" data-i18n="intro.start">▶ Bắt đầu hành trình về quê</button>
     </div>
   </div>
 
   <aside id="minimap-panel" class="minimap-panel">
     <header class="minimap-header">
-      <p id="active-zone-label">Toàn cảnh Làng Tết</p>
+      <p id="active-zone-label" data-i18n="minimap.title">Toàn cảnh Làng Tết</p>
       <div class="minimap-actions">
         <button id="atmosphere-toggle-button" class="pill-button" title="Nắng Xuân / Đêm Giao Thừa"><img class="mini-icon-art" src="/images/ui/icon-daynight.png" alt="Ngày Đêm" /></button>
         <button id="overview-button" class="pill-button" title="Toàn cảnh Làng (Hoặc giữ phím V)"><img class="mini-icon-art" src="/images/ui/icon-compass.png" alt="Toàn cảnh" /></button>
@@ -90,7 +94,7 @@
     <span id="dialogue-speaker" class="dialogue-speaker">Mẹ</span>
     <p id="dialogue-text" class="dialogue-text"></p>
     <div id="dialogue-choices" class="dialogue-choices"></div>
-    <button id="dialogue-next-button" class="dialogue-next-btn">Tiếp tục ▶</button>
+    <button id="dialogue-next-button" class="dialogue-next-btn" data-i18n="dialogue.next">Tiếp tục ▶</button>
   </section>
 
   <div id="minigame-modal" class="minigame-modal hidden">
@@ -101,14 +105,14 @@
     <img class="tet-blossom-corner left" src="/images/ui/tet-blossom-corner.png" alt="" />
     <img class="tet-blossom-corner right" src="/images/ui/tet-blossom-corner.png" alt="" />
     <div class="tet-key-hints">
-      <div class="tet-hint-pill"><span class="tet-kbd">W</span><span class="tet-kbd">A</span><span class="tet-kbd">S</span><span class="tet-kbd">D</span> Di chuyển · <span class="tet-kbd">Shift</span> Chạy</div>
-      <div class="tet-hint-pill"><span class="tet-kbd">Chuột phải</span> Quan sát · <span class="tet-kbd">V</span> Toàn cảnh</div>
+      <div class="tet-hint-pill"><span class="tet-kbd">W</span><span class="tet-kbd">A</span><span class="tet-kbd">S</span><span class="tet-kbd">D</span> <span data-i18n="hud.move">Di chuyển</span> · <span class="tet-kbd">Shift</span> <span data-i18n="hud.run">Chạy</span></div>
+      <div class="tet-hint-pill"><span class="tet-kbd" data-i18n="hud.rmb">Chuột phải</span> <span data-i18n="hud.look">Quan sát</span> · <span class="tet-kbd">V</span> <span data-i18n="hud.overview">Toàn cảnh</span></div>
     </div>
     <div class="tet-action-bar">
-      <button id="hud-bag-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-bag.png" alt="Ba lô" /><span class="tet-circle-label">Ba lô</span></button>
-      <button id="hud-quest-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-quest.png" alt="Nhiệm vụ" /><span class="tet-circle-label">Nhiệm vụ</span></button>
-      <button id="hud-settings-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-settings.png" alt="Cài đặt" /><span class="tet-circle-label">Cài đặt</span></button>
-      <button id="hud-menu-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-overview.png" alt="Toàn cảnh" /><span class="tet-circle-label">Toàn cảnh</span></button>
+      <button id="hud-bag-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-bag.png" alt="Bag" /><span class="tet-circle-label" data-i18n="hud.bag">Ba lô</span></button>
+      <button id="hud-quest-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-quest.png" alt="Quests" /><span class="tet-circle-label" data-i18n="hud.quest">Nhiệm vụ</span></button>
+      <button id="hud-settings-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-settings.png" alt="Settings" /><span class="tet-circle-label" data-i18n="hud.settings">Cài đặt</span></button>
+      <button id="hud-menu-btn" class="tet-circle-btn"><img class="tet-circle-art" src="/images/ui/icon-overview.png" alt="Overview" /><span class="tet-circle-label" data-i18n="hud.overview">Toàn cảnh</span></button>
     </div>
     <div id="tet-quick-drawer" class="tet-quick-drawer hidden"></div>
   </div>

@@ -1,5 +1,7 @@
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+
 /**
- * Controls the Vietnamese Tet bottom HUD bar (Bag, Quest Toggle, Audio Settings, Overview) and blossom frame.
+ * Controls the Vietnamese Tet bottom HUD bar (Bag, Quest Toggle, Audio/Language Settings, Overview).
  */
 export class TetHudBarPresenter {
   /** Binds bottom HUD bar controls and quick drawer panel to gameplay systems. */
@@ -54,23 +56,34 @@ export class TetHudBarPresenter {
 
   /** Renders the player's Tet inventory items inside the quick drawer. */
   renderBag() {
-    const grid = this.items.map((it) => `<div class="tet-bag-item">${it.icon} ${it.name} ×${it.qty}</div>`).join("");
+    const items = i18n.isEn()
+      ? [{ icon: "🧳", name: "Tet Suitcase", qty: "1" }, { icon: "🎁", name: "Grandparents' Gifts", qty: "2" }, { icon: "🧧", name: "Red Envelopes", qty: "5" }, { icon: "📱", name: "Smartphone", qty: "1" }]
+      : this.items;
+    const grid = items.map((it) => `<div class="tet-bag-item">${it.icon} ${it.name} ×${it.qty}</div>`).join("");
     this.drawer.innerHTML = `
-      <div class="tet-drawer-title"><span>🎒 Ba lô hành trang Tết</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
+      <div class="tet-drawer-title"><span>🎒 ${i18n.t("hud.bagTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
       <div class="tet-bag-grid">${grid}</div>
     `;
     document.getElementById("drawer-x")?.addEventListener("click", () => this.closeDrawer());
   }
 
-  /** Renders live music volume and mute settings bound directly to VillageMusicController. */
+  /** Renders live music volume and VI/EN language settings inside the quick drawer. */
   renderSettings() {
     const vol = Math.round((this.villageMusic?.audio?.volume ?? 0.5) * 100);
     this.drawer.innerHTML = `
-      <div class="tet-drawer-title"><span>⚙️ Cài đặt âm thanh</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
-      <div class="tet-vol-row"><span>🎵 Nhạc nền</span><input id="bgm-vol-slider" type="range" min="0" max="100" value="${vol}" /><span id="bgm-vol-val">${vol}%</span></div>
-      <div style="font-size:11.5px;color:#7c2d12;">Mẹo: Nhấn <b>Chuột phải</b> để bật/tắt khóa chuột xoay góc nhìn, giữ <b>V</b> để xem toàn cảnh Làng Tết.</div>
+      <div class="tet-drawer-title"><span>⚙️ ${i18n.t("hud.settingsTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
+      <div class="tet-vol-row"><span>🌐 ${i18n.t("hud.lang")}</span>
+        <div class="lang-switch-bar" style="margin:0;">
+          <button type="button" class="lang-pill ${!i18n.isEn() ? "active" : ""}" id="set-lang-vi">Tiếng Việt</button>
+          <button type="button" class="lang-pill ${i18n.isEn() ? "active" : ""}" id="set-lang-en">English</button>
+        </div>
+      </div>
+      <div class="tet-vol-row"><span>🎵 ${i18n.t("hud.bgm")}</span><input id="bgm-vol-slider" type="range" min="0" max="100" value="${vol}" /><span id="bgm-vol-val">${vol}%</span></div>
+      <div style="font-size:11.5px;color:#7c2d12;">${i18n.t("hud.tip")}</div>
     `;
     document.getElementById("drawer-x")?.addEventListener("click", () => this.closeDrawer());
+    document.getElementById("set-lang-vi")?.addEventListener("click", () => { i18n.setLang("vi"); this.renderSettings(); });
+    document.getElementById("set-lang-en")?.addEventListener("click", () => { i18n.setLang("en"); this.renderSettings(); });
     document.getElementById("bgm-vol-slider")?.addEventListener("input", (e) => {
       const v = Number(e.target.value);
       const valEl = document.getElementById("bgm-vol-val"); if (valEl) valEl.textContent = `${v}%`;

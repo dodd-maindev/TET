@@ -8,6 +8,7 @@ import { HouseInteriorController } from "./application/interior/HouseInteriorCon
 import { VillageMusicController } from "./infrastructure/VillageMusicController.js";
 import { TetHudBarPresenter } from "./presentation/TetHudBarPresenter.js";
 import { Day22MiniGamePresenter } from "./presentation/Day22MiniGamePresenter.js";
+import { i18n } from "./infrastructure/i18n/LocalizationService.js";
 
 const viewport = document.getElementById("viewport-container");
 const application = new VillageMapApplication(viewport);
@@ -18,6 +19,11 @@ const villageMusic = new VillageMusicController();
 const tetHud = new TetHudBarPresenter({ villageMusic, application });
 const cinemaHud = new Day22MiniGamePresenter();
 new GameCursorPresenter();
+
+document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+  btn.addEventListener("click", () => i18n.setLang(btn.getAttribute("data-lang-btn")));
+});
+i18n.applyDom();
 
 let isEnteringVillage = false;
 let villageReadyPromise = null;
@@ -39,17 +45,17 @@ async function enterVillageSmoothly(skipRequested) {
   if (isEnteringVillage) return;
   isEnteringVillage = true;
   await loadingScreen.runTransition(
-    "Đang về tới Làng Tết...",
-    "Mở cổng làng và chuẩn bị không khí đón xuân",
+    i18n.pick("Đang về tới Làng Tết...", "Arriving at Tet Village..."),
+    i18n.pick("Mở cổng làng và chuẩn bị không khí đón xuân", "Opening the village gate for the New Year"),
     async () => {
       if (skipRequested) introController.skipIntro();
       await ensureVillageReady();
       application.setAtmosphere(true);
       minimap.refreshBackdrop();
-      villageMusic.start();
+      application.startEntryFlyover(cinemaHud, () => tetHud.setVisible(true));
     }
   );
-  application.startEntryFlyover(cinemaHud, () => tetHud.setVisible(true));
+  villageMusic.start();
 }
 
 const introController = new IntroCutsceneController(
@@ -74,9 +80,9 @@ application.setCameraObserver((pos, target, playerPose, questTarget) => minimap.
 
 (async () => {
   await loadingScreen.waitFrames(2);
-  loadingScreen.setProgress(40, "Đang tải nhân vật và khung cảnh bến xe...");
+  loadingScreen.setProgress(40, i18n.pick("Đang tải nhân vật và khung cảnh bến xe...", "Loading character & sunset bus stop..."));
   await introController.initialize();
-  loadingScreen.setProgress(100, "Sẵn sàng khởi hành!");
+  loadingScreen.setProgress(100, i18n.pick("Sẵn sàng khởi hành!", "Ready to depart!"));
   await loadingScreen.waitFrames(3);
   loadingScreen.hide();
   if (!application.isLoopRunning) { application.isLoopRunning = true; application.animate(); }

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 
@@ -22,7 +23,7 @@ export class BedroomSleepBeats {
       camera.position.lerp(new THREE.Vector3(-5.10, 1.56, -2.05), Math.min(1, dt * 1.9));
       camLook.lerp(new THREE.Vector3(px + 0.6, 1.18, -2.4), Math.min(1, dt * 2.4));
       camera.lookAt(camLook);
-      setSub("Cậu khẽ quay bước trở lại phía đầu giường…"); return;
+      setSub(i18n.pick("Cậu khẽ quay bước trở lại phía đầu giường…", "Turning gently back toward the bedside…")); return;
     }
     if (t < 48.2) {
       const p = Math.min(1, (t - 46.4) / 1.75), px = -5.65 - p * 0.23, pz = -1.2 - p * 1.95;
@@ -31,7 +32,7 @@ export class BedroomSleepBeats {
       camera.position.lerp(new THREE.Vector3(-4.98, 1.32, -2.85), Math.min(1, dt * 2.4));
       camLook.lerp(new THREE.Vector3(-5.78, 0.78, -4.14), Math.min(1, dt * 2.8));
       camera.lookAt(camLook);
-      setSub("Ánh mắt chợt dừng lại nơi tấm ảnh gia đình đặt đầu giường…"); return;
+      setSub(i18n.pick("Ánh mắt chợt dừng lại nơi tấm ảnh gia đình đặt đầu giường…", "Your eyes come to rest on the framed family photo on the nightstand…")); return;
     }
     // Continuous lerped push-in (never camera.position.set) on open right lane -> 0 snaps, 0 body clipping
     const push = smooth((t - 48.2) / 5.2);
@@ -43,7 +44,7 @@ export class BedroomSleepBeats {
     camera.position.lerp(goalPos, Math.min(1, dt * 3.0));
     camLook.lerp(new THREE.Vector3(-5.78, 0.74, -4.14), Math.min(1, dt * 3.5));
     camera.lookAt(camLook);
-    setSub(t < 52.2 ? "Một năm trôi qua nhanh thật… may là mỗi độ xuân về, cả nhà vẫn luôn đủ đầy đợi con." : `"Cuối cùng cũng được về nhà rồi..."`);
+    setSub(t < 52.2 ? i18n.pick("Một năm trôi qua nhanh thật… may là mỗi độ xuân về, cả nhà vẫn luôn đủ đầy đợi con.", "A year flies by so fast… how lucky that every spring, everyone is still here waiting for me.") : i18n.pick(`"Cuối cùng cũng được về nhà rồi..."`, `"I'm finally home..."`));
   }
 
   /** Beat 5 (56.0 - 72.0s): Click off bedside lamp, sit on bed edge, tuck under curved duvet & crane out. */
@@ -68,6 +69,6 @@ export class BedroomSleepBeats {
     camera.position.lerp(new THREE.Vector3(-5.15 + crane * 0.65, 1.65 + crane * 0.72, -2.25 + crane * 1.15), Math.min(1, dt * 1.8));
     camLook.lerp(new THREE.Vector3(-7.1, 0.82, -3.65), Math.min(1, dt * 2.2));
     camera.lookAt(camLook);
-    setSub(t < 61.0 ? "Cậu tắt đèn đầu giường, ngồi nhẹ xuống mép đệm rồi ngả lưng vào chăn ấm…" : "✨ Ngày 22 Tháng Chạp — Hoàn thành");
+    setSub(t < 61.0 ? i18n.pick("Cậu tắt đèn đầu giường, ngồi nhẹ xuống mép đệm rồi ngả lưng vào chăn ấm…", "Switching off the bedside lamp, resting softly on the edge of the bed and tucking into the warm duvet…") : i18n.pick("✨ Ngày 22 Tháng Chạp — Hoàn thành", "✨ 22nd of Lunar December — Completed"));
   }
 }

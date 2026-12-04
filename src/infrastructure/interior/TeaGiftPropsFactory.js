@@ -1,56 +1,89 @@
 import * as THREE from "three";
 import { NameplateSpriteFactory } from "../NameplateSpriteFactory.js";
+import { i18n } from "../i18n/LocalizationService.js";
+import { TeaStreamEffect } from "./TeaStreamEffect.js";
 
 /**
- * Builds the interactive 3D Bat Trang teapot (with pouring stream), fillable teacups, rest coaster, and two Tet gift boxes.
+ * Builds the handcrafted 3D Bat Trang ceramic tea set (slatted walnut tray, lathe teapot with S-spout,
+ * 4 hollow porcelain teacups on saucers with glossy amber-jade meniscus & steam) and 2 Tet gift boxes.
  */
 export class TeaGiftPropsFactory {
   /** Creates and adds all tea-ceremony props to the living-room tabletop, returning interactive handles. */
   static build(scene) {
     const g = new THREE.Group();
-    const porcelain = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, side: THREE.DoubleSide });
-    const blueRim = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3 });
-    const teaMat = new THREE.MeshStandardMaterial({ color: 0x86c757, emissive: 0x4d7c0f, emissiveIntensity: 0.28, roughness: 0.12, transparent: true, opacity: 0.88 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.25 });
+    const porcelain = new THREE.MeshPhysicalMaterial({ color: 0xf7f3ea, roughness: 0.15, clearcoat: 0.85, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+    const cobalt = new THREE.MeshPhysicalMaterial({ color: 0x1e3a8a, roughness: 0.2, clearcoat: 0.7 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.65, roughness: 0.25 });
 
-    // 1. Bat Trang Teapot with tilted spout + toggleable jade-green lotus tea pouring stream
-    const teapot = new THREE.Group(); teapot.position.set(0.0, 0.70, -0.68);
-    teapot.add(new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), porcelain));
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.03, 10), blueRim); lid.position.y = 0.09; teapot.add(lid);
-    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.024, 0.10, 8), porcelain);
-    spout.rotation.z = 0.9; spout.position.set(-0.095, 0.03, 0); teapot.add(spout);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 6, 10, Math.PI), porcelain);
-    handle.rotation.z = -Math.PI / 2; handle.position.set(0.085, 0.01, 0); teapot.add(handle);
-    const pourStream = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.011, 0.23, 8), new THREE.MeshBasicMaterial({ color: 0x9be16b, transparent: true, opacity: 0.78 }));
-    pourStream.position.set(-0.145, -0.05, 0); pourStream.rotation.z = -0.56; pourStream.visible = false; teapot.add(pourStream);
-    const teaTag = NameplateSpriteFactory.create("🍵 Giữ & kéo rót trà"); teaTag.scale.set(0.54, 0.12, 1); teaTag.position.set(0, 0.24, 0); teapot.add(teaTag);
-    g.add(teapot);
+    this.addTeaTray(g);
+    const { teapot, spoutTip, teaTag } = this.createTeapot(porcelain, cobalt, goldMat);
+    teapot.position.set(0.0, 0.638, -0.67); g.add(teapot);
 
-    // 2. Center rest coaster ring (glows gold when ready to place teapot back)
-    const coasterMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
-    const coaster = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.125, 24), coasterMat);
-    coaster.rotation.x = -Math.PI / 2; coaster.position.set(0.0, 0.624, -0.68); g.add(coaster);
+    const coasterMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.26, side: THREE.DoubleSide });
+    const coaster = new THREE.Mesh(new THREE.RingGeometry(0.088, 0.118, 28), coasterMat);
+    coaster.rotation.x = -Math.PI / 2; coaster.position.set(0.0, 0.640, -0.67); g.add(coaster);
 
-    // 3. Four HOLLOW open-top porcelain teacups so rising green tea is clearly visible inside
-    const cups = [];
-    for (const [cx, cz] of [[-0.24, -0.82], [-0.24, -0.52], [0.24, -0.82], [0.24, -0.52]]) {
-      const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.030, 0.052, 14, 1, true), porcelain); wall.position.set(cx, 0.648, cz); g.add(wall);
-      const base = new THREE.Mesh(new THREE.CircleGeometry(0.030, 14), porcelain); base.rotation.x = -Math.PI / 2; base.position.set(cx, 0.623, cz); g.add(base);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.004, 6, 16), blueRim); rim.rotation.x = Math.PI / 2; rim.position.set(cx, 0.674, cz); g.add(rim);
-      const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.044, 14), teaMat);
-      liq.position.set(cx, 0.625, cz); liq.scale.set(1, 0.01, 1); liq.visible = false; g.add(liq);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.048, 0.060, 18), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, side: THREE.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.set(cx, 0.625, cz); ring.visible = false; g.add(ring);
-      cups.push({ x: cx, z: cz, liq, ring, fill: 0 });
-    }
+    const steamTex = TeaStreamEffect.createSteamTexture();
+    const cups = [[-0.30, -0.84], [-0.30, -0.50], [0.30, -0.84], [0.30, -0.50]].map(([cx, cz]) =>
+      this.createTeacup(g, cx, cz, porcelain, cobalt, steamTex)
+    );
+    const streamFx = new TeaStreamEffect(g);
 
-    // 4. Two individual Tet gift boxes (Mahogany for Grandpa, Crimson for Grandma)
-    const grandpaGift = this.createGiftBox(0x6b2f1a, goldMat, "🎁 Quà Ông"); grandpaGift.position.set(0.50, 0.70, -0.10); g.add(grandpaGift);
-    const grandmaGift = this.createGiftBox(0xb91c1c, goldMat, "🎀 Quà Bà"); grandmaGift.position.set(0.14, 0.70, -0.10); g.add(grandmaGift);
+    const grandpaGift = this.createGiftBox(0x6b2f1a, goldMat, i18n.pick("🎁 Quà Ông", "🎁 Grandpa's Gift")); grandpaGift.position.set(-0.36, 0.70, -0.14); g.add(grandpaGift);
+    const grandmaGift = this.createGiftBox(0xb91c1c, goldMat, i18n.pick("🎀 Quà Bà", "🎀 Grandma's Gift")); grandmaGift.position.set(0.36, 0.70, -0.14); g.add(grandmaGift);
     grandpaGift.userData.tag.visible = false; grandmaGift.userData.tag.visible = false;
     scene.add(g);
+    return { teapot, spoutTip, teaTag, coaster, coasterMat, cups, streamFx, grandpaGift, grandmaGift };
+  }
 
-    return { teapot, pourStream, teaTag, coaster, coasterMat, cups, grandpaGift, grandmaGift };
+  /** Adds a slatted walnut tea tray centered on the living-room tea table. */
+  static addTeaTray(parent) {
+    const tray = new THREE.Group(); tray.position.set(0.0, 0.628, -0.67);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.58 });
+    const slat = new THREE.MeshStandardMaterial({ color: 0x5c3820, roughness: 0.52 });
+    tray.add(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.012, 0.56), wood));
+    for (let i = -3; i <= 3; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.006, 0.045), slat); m.position.set(0, 0.008, i * 0.068); tray.add(m); }
+    for (const [bx, bz, w, d] of [[0, -0.275, 0.86, 0.022], [0, 0.275, 0.86, 0.022], [-0.42, 0, 0.022, 0.57], [0.42, 0, 0.022, 0.57]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.024, d), wood); r.position.set(bx, 0.008, bz); tray.add(r); }
+    parent.add(tray);
+  }
+
+  /** Builds a sculpted Bat Trang lathe teapot with cobalt floral band, S-curved spout, and exact spoutTip anchor. */
+  static createTeapot(porcelain, cobalt, goldMat) {
+    const teapot = new THREE.Group();
+    const lathe = (pts, segs) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segs);
+    teapot.add(new THREE.Mesh(lathe([[0.001, 0], [0.056, 0], [0.072, 0.016], [0.092, 0.052], [0.090, 0.095], [0.068, 0.128], [0.048, 0.142], [0.052, 0.148]], 24), porcelain));
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.005, 8, 24), cobalt); band.rotation.x = Math.PI / 2; band.position.y = 0.088; teapot.add(band);
+    teapot.add(new THREE.Mesh(lathe([[0.048, 0.142], [0.042, 0.158], [0.020, 0.170], [0.001, 0.172]], 20), porcelain));
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 10), cobalt); knob.position.y = 0.182; teapot.add(knob);
+    const spoutCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.075, 0.062, 0), new THREE.Vector3(-0.115, 0.078, 0), new THREE.Vector3(-0.140, 0.118, 0), new THREE.Vector3(-0.162, 0.132, 0)]);
+    teapot.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 14, 0.012, 10, false), porcelain));
+    const spoutTip = new THREE.Object3D(); spoutTip.position.set(-0.164, 0.131, 0); teapot.add(spoutTip);
+    const handleCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.066, 0.126, 0), new THREE.Vector3(0.128, 0.122, 0), new THREE.Vector3(0.136, 0.068, 0), new THREE.Vector3(0.082, 0.036, 0)]);
+    teapot.add(new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 14, 0.010, 10, false), porcelain));
+    const ringGold = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.0025, 6, 20), goldMat); ringGold.rotation.x = Math.PI / 2; ringGold.position.y = 0.145; teapot.add(ringGold);
+    const teaTag = NameplateSpriteFactory.create(i18n.pick("🍵 Giữ & kéo rót trà", "🍵 Hold & drag to pour"));
+    teaTag.scale.set(0.50, 0.11, 1); teaTag.position.set(0, 0.27, 0); teapot.add(teaTag);
+    return { teapot, spoutTip, teaTag };
+  }
+
+  /** Builds one delicate hollow porcelain teacup on a saucer with glossy amber-jade meniscus, ripple ring, and steam. */
+  static createTeacup(parent, cx, cz, porcelain, cobalt, steamTex) {
+    const lathe = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 20);
+    const saucer = new THREE.Mesh(lathe([[0.001, 0], [0.040, 0], [0.064, 0.008], [0.068, 0.012]]), porcelain); saucer.position.set(cx, 0.638, cz); parent.add(saucer);
+    const cup = new THREE.Mesh(lathe([[0.001, 0.003], [0.025, 0.003], [0.031, 0.014], [0.039, 0.038], [0.044, 0.056]]), porcelain); cup.position.set(cx, 0.640, cz); parent.add(cup);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.0022, 6, 20), cobalt); rim.rotation.x = Math.PI / 2; rim.position.set(cx, 0.696, cz); parent.add(rim);
+
+    const liqBody = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.025, 0.044, 18), new THREE.MeshPhysicalMaterial({ color: 0x9c8228, roughness: 0.12, transparent: true, opacity: 0.68, clearcoat: 0.8 }));
+    liqBody.position.set(cx, 0.644, cz); liqBody.scale.set(1, 0.01, 1); liqBody.visible = false; parent.add(liqBody);
+    const meniscus = new THREE.Mesh(new THREE.CircleGeometry(0.038, 20), new THREE.MeshPhysicalMaterial({ color: 0xcab44d, roughness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.03, transparent: true, opacity: 0.82 }));
+    meniscus.rotation.x = -Math.PI / 2; meniscus.position.set(cx, 0.645, cz); meniscus.visible = false; parent.add(meniscus);
+    const ripple = new THREE.Mesh(new THREE.RingGeometry(0.018, 0.026, 20), new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+    ripple.rotation.x = -Math.PI / 2; ripple.position.set(cx, 0.647, cz); ripple.visible = false; parent.add(ripple);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.068, 0.080, 22), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.72, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(cx, 0.640, cz); ring.visible = false; parent.add(ring);
+
+    const steams = [0, 1, 2].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0, depthWrite: false })); sp.visible = false; parent.add(sp); return sp; });
+    return { x: cx, z: cz, liqBody, meniscus, ripple, ring, steams, fill: 0 };
   }
 
   /** Creates a decorative Vietnamese Tet gift box with crossed golden ribbon, bow, and floating label. */

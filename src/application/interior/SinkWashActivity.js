@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Tactile 3D raycast hand-washing mini-game: click faucet to open tap, scrub cursor strictly inside the 3D sink basin, then click faucet to close.
@@ -20,7 +21,7 @@ export class SinkWashActivity {
     if (document.pointerLockElement) document.exitPointerLock?.();
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d";
     playerCtrl.animState?.playClip("Walk", false, 0.9);
-    this.hud.show("💧 Đang bước lại gần bồn rửa tay…", 0);
+    this.hud.show(i18n.pick("💧 Đang bước lại gần bồn rửa tay…", "💧 Walking to the kitchen sink…"), 0);
 
     this.clickFn = (e) => this.handlePointerClick(e);
     this.moveFn = (e) => this.handlePointerMove(e);
@@ -42,7 +43,7 @@ export class SinkWashActivity {
     if (this.phase === "tap_open") {
       this.phase = "wash"; this.stream.visible = true; this.ringMat.color.setHex(0x38bdf8);
       this.startWaterAudio();
-      this.hud.show("🫧 Di chuột chà sát trực tiếp vào vòng sáng trong chậu rửa!", 0);
+      this.hud.show(i18n.pick("🫧 Di chuột chà sát trực tiếp vào vòng sáng trong chậu rửa!", "🫧 Scrub your cursor directly inside the glowing sink basin!"), 0);
     } else if (this.phase === "tap_close") {
       this.finish();
     }
@@ -53,7 +54,7 @@ export class SinkWashActivity {
     if (!this.isActive || this.phase !== "wash") return;
     if (!this.hitBasin(e)) {
       this.ringMat.color.setHex(0xf97316);
-      this.hud.show("🫧 Di chuột vào đúng vòng sáng trên chậu nước để rửa tay!", this.progress);
+      this.hud.show(i18n.pick("🫧 Di chuột vào đúng vòng sáng trên chậu nước để rửa tay!", "🫧 Move cursor inside the glowing ring over the basin to wash!"), this.progress);
       return;
     }
     this.ringMat.color.setHex(0x38bdf8);
@@ -64,9 +65,9 @@ export class SinkWashActivity {
     b("leftLowerArm", 0, -0.9 + rub, 0); b("rightLowerArm", 0, 0.9 - rub, 0);
     if (this.progress >= 100) {
       this.phase = "tap_close"; this.ringMat.color.setHex(0xfbbf24);
-      this.hud.show("✨ Tay sạch thơm rồi! Click vào vòi nước để khóa vòi", 100);
+      this.hud.show(i18n.pick("✨ Tay sạch thơm rồi! Click vào vòi nước để khóa vòi", "✨ Hands are squeaky clean! Click the faucet to turn it off"), 100);
     } else {
-      this.hud.show("🫧 Đang xoa xà phòng rửa sạch tay dưới vòi nước...", this.progress);
+      this.hud.show(i18n.pick("🫧 Đang xoa xà phòng rửa sạch tay dưới vòi nước...", "🫧 Scrubbing hands with soap under warm water..."), this.progress);
     }
   }
 
@@ -94,7 +95,7 @@ export class SinkWashActivity {
       bub.scale.setScalar(0.001); this.fxGroup.add(bub); this.bubbles.push(bub);
     }
     this.scene.add(this.fxGroup);
-    this.hud.show("🚰 Click trực tiếp vào vòng sáng trên vòi nước để mở vòi!", 0);
+    this.hud.show(i18n.pick("🚰 Click trực tiếp vào vòng sáng trên vòi nước để mở vòi!", "🚰 Click the glowing ring on the faucet to turn on the tap!"), 0);
   }
 
   /** Walks player smoothly to sink, pulses the 3D hit-zone ring, and animates rising soap bubbles. */

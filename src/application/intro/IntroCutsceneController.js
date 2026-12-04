@@ -8,6 +8,7 @@ import { MixamoVrmRetargeter } from "../../infrastructure/MixamoVrmRetargeter.js
 import { VrmCutscenePoseController } from "./VrmCutscenePoseController.js";
 import { IntroCutsceneTimeline } from "./IntroCutsceneTimeline.js";
 import { IntroSoundEffects } from "../../infrastructure/intro/IntroSoundEffects.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Orchestrates the self-playing 3D bus-ride intro scene, MP3 audio, and transition to the village.
@@ -88,7 +89,7 @@ export class IntroCutsceneController {
     this.timeline.countrysideSwitched = true; this.timeline.arrivalHissPlayed = true; this.timeline.snaps.delete("exit");
     this.fadeOutIntroAudio(700); sfx.stopAll(); sfx.playDoorHiss();
     this.elapsed = 138.0;
-    const btn = document.getElementById("skip-intro-button"); if (btn) btn.textContent = "Vào thẳng Làng »";
+    const btn = document.getElementById("skip-intro-button"); if (btn) btn.textContent = i18n.t("intro.skipToVillage");
   }
   /** Skips or finishes the intro with smooth audio fade-out and hands control to Tet Village. */
   skipIntro() { this.finishIntro(); }

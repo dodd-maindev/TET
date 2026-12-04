@@ -1,47 +1,56 @@
 import * as THREE from "three";
 
 /**
- * Renders a glowing golden 3D quest beacon (vertical light beam, bobbing diamond, ground ring).
+ * Renders a subtle, softly glowing golden dashed trail along the ground from the player's feet to the active quest target.
  */
 export class QuestWaypointBeacon {
-  /** Builds the 3D beacon group and adds it to the Tet Village scene. */
+  /** Builds the instanced ground-dash trail and soft destination ring (no vertical sky beam). */
   constructor(scene) {
-    this.group = new THREE.Group();
-    const beamMat = new THREE.MeshBasicMaterial({
-      color: 0xfde047, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide,
+    this.target = null; this.elapsed = 0; this.maxDashes = 40;
+    this.dummy = new THREE.Object3D();
+    const dashGeo = new THREE.PlaneGeometry(0.16, 0.62); dashGeo.rotateX(-Math.PI / 2);
+    const dashMat = new THREE.MeshBasicMaterial({
+      color: 0xfde047, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide,
     });
-    this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.55, 22, 12, 1, true), beamMat);
-    this.beam.position.y = 11;
-    this.group.add(this.beam);
+    this.dashes = new THREE.InstancedMesh(dashGeo, dashMat, this.maxDashes);
+    this.dashes.frustumCulled = false; this.dashes.visible = false;
+    scene.add(this.dashes);
 
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.05, 24), ringMat);
-    this.ring.rotation.x = -Math.PI / 2;
-    this.ring.position.y = 0.16;
-    this.group.add(this.ring);
-
-    const gemMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    this.diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), gemMat);
-    this.diamond.position.y = 3.6;
-    this.group.add(this.diamond);
-
-    this.elapsed = 0;
-    scene.add(this.group);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.88, 24), ringMat);
+    this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.14; this.ring.visible = false;
+    scene.add(this.ring);
   }
 
-  /** Positions the beacon at a world (x, z) target or hides it if null. */
+  /** Sets the active quest target { x, z } or hides the trail when null. */
   setTarget(target) {
-    this.group.visible = Boolean(target);
-    if (target) this.group.position.set(target.x, 0, target.z);
+    this.target = target;
+    this.dashes.visible = Boolean(target); this.ring.visible = Boolean(target);
+    if (target) this.ring.position.set(target.x, 0.14, target.z);
   }
 
-  /** Animates the floating diamond rotation, bobbing height, and pulsing ground ring. */
-  update(dt) {
-    if (!this.group.visible) return;
+  /** Updates the softly flowing dashed ground trail from the player's feet to the destination. */
+  update(dt, playerPose = null) {
+    if (!this.target || !playerPose) { this.dashes.visible = false; return; }
     this.elapsed += dt;
-    this.diamond.rotation.y += dt * 1.9;
-    this.diamond.position.y = 3.5 + Math.sin(this.elapsed * 3.0) * 0.35;
-    const pulse = 1 + Math.sin(this.elapsed * 3.5) * 0.14;
+    const dx = this.target.x - playerPose.x, dz = this.target.z - playerPose.z, total = Math.hypot(dx, dz);
+    if (total < 2.2) { this.dashes.visible = false; this.ring.visible = true; return; }
+    this.dashes.visible = true; this.ring.visible = true;
+
+    const dirX = dx / total, dirZ = dz / total, yaw = Math.atan2(dirX, dirZ);
+    const spacing = 1.65, flow = (this.elapsed * 1.1) % spacing;
+    let count = 0;
+    for (let d = 1.5 + flow; d < total - 1.2 && count < this.maxDashes; d += spacing) {
+      this.dummy.position.set(playerPose.x + dirX * d, 0.14, playerPose.z + dirZ * d);
+      this.dummy.rotation.set(0, yaw, 0);
+      const edgeFade = Math.min(1, (d - 1.2) / 2.0) * Math.min(1, (total - d) / 2.5);
+      this.dummy.scale.setScalar(0.55 + edgeFade * 0.45);
+      this.dummy.updateMatrix();
+      this.dashes.setMatrixAt(count++, this.dummy.matrix);
+    }
+    this.dashes.count = count;
+    this.dashes.instanceMatrix.needsUpdate = true;
+    const pulse = 1 + Math.sin(this.elapsed * 2.6) * 0.10;
     this.ring.scale.set(pulse, pulse, 1);
   }
 }

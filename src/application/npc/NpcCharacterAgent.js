@@ -5,6 +5,9 @@ import { NpcChoreAnimator } from "./NpcChoreAnimator.js";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { SpeechBubbleSpriteFactory } from "../../infrastructure/SpeechBubbleSpriteFactory.js";
 import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+
+const NPC_NAME_EN = { "Ông": "Grandpa", "Bà": "Grandma", "Bố": "Dad", "Ba": "Dad", "Mẹ": "Mom" };
 
 /**
  * Controls an individual Tet Village NPC with busy chores, brief greeting, and multi-waypoint walking.
@@ -21,7 +24,9 @@ export class NpcCharacterAgent {
     this.group = new THREE.Group(); this.group.position.copy(this.homePos);
     const { root, limbs } = StylizedNpcAvatarFactory.create(role, propType);
     this.stylizedRoot = root; this.limbs = limbs; this.group.add(root);
-    this.nameplate = NameplateSpriteFactory.create(name);
+    const displayLabel = () => (i18n.isEn() ? (NPC_NAME_EN[name] || name) : name);
+    this.nameplate = NameplateSpriteFactory.create(displayLabel());
+    i18n.onChange(() => NameplateSpriteFactory.updateSpriteText(this.nameplate, displayLabel()));
     this.nameplate.position.y = role === "dad" ? 2.02 : 1.88; this.group.add(this.nameplate);
     this.speechBubble = SpeechBubbleSpriteFactory.create(0.46); this.group.add(this.speechBubble); scene.add(this.group);
     if (optionalVrmUrl) this.tryUpgradeToVrm(optionalVrmUrl);

@@ -83,7 +83,7 @@ export class VrmCutscenePoseController {
     }
   }
 
-  /** Overrides the right arm after Walk mixer update so the hand pulls the suitcase clear of legs. */
+  /** Overrides the right arm after Walk mixer update so the hand pulls/carries the suitcase clear of bus steps. */
   applySuitcasePullPose(suitcase, groundY) {
     this.bones?.getNormalizedBoneNode("rightUpperArm")?.rotation.set(0.0, -0.45, 0.92);
     this.bones?.getNormalizedBoneNode("rightLowerArm")?.rotation.set(0.0, 0.10, 0.0);
@@ -93,7 +93,15 @@ export class VrmCutscenePoseController {
     const pos = hand.getWorldPosition(suitcase.position.clone());
     const yaw = this.vrm.scene.rotation.y;
     const rightX = -Math.cos(yaw), rightZ = Math.sin(yaw);
-    suitcase.position.set(pos.x - Math.sin(yaw) * 0.44 + rightX * 0.16, groundY, pos.z - Math.cos(yaw) * 0.44 + rightZ * 0.16);
-    suitcase.rotation.set(0.38, yaw, 0);
+    const sx = pos.x - Math.sin(yaw) * 0.42 + rightX * 0.18;
+    const sz = pos.z - Math.cos(yaw) * 0.42 + rightZ * 0.18;
+    // Compute suitcase's own step height so it lifts cleanly down the bus stairs instead of clipping through them
+    let sy = groundY;
+    if (sx < 3.65) {
+      const stepT = Math.max(0, Math.min(1, (sx - 2.95) / 0.70));
+      sy = Math.max(groundY, 0.88 - stepT * 0.72 + Math.sin(stepT * Math.PI) * 0.14);
+    }
+    suitcase.position.set(sx, sy, sz);
+    suitcase.rotation.set(sx < 3.65 ? 0.12 : 0.38, yaw, 0);
   }
 }

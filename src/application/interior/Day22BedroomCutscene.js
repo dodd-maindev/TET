@@ -52,8 +52,8 @@ export class Day22BedroomCutscene {
       deskPhone: this.deskPhone, ambience: this.ambience, flags: this.flags, camLook: this.camLook, setSub: this.setSub,
     };
 
-    const introIn = smooth(t / 2.6), endFade = t >= 67.5 ? smooth((t - 67.5) / 4.2) : 0;
-    this.setFade(endFade);
+    const introIn = smooth(t / 2.6), sleepDip = dip(t, 61.0, 1.15), endFade = t >= 67.5 ? smooth((t - 67.5) / 4.2) : 0;
+    this.setFade(Math.max(sleepDip, endFade));
     this.lullaby.volume = Math.max(0, 0.55 * (0.08 + 0.92 * introIn) * (1 - endFade));
 
     if (t < 14.0) BedroomCutsceneBeats.beatWardrobeStore(t, dt, ctx, camera);

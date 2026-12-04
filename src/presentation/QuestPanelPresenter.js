@@ -1,5 +1,7 @@
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+
 /**
- * Presents the Vietnamese Tet parchment Quest Tracker HUD (Main Quest -> Sub-Quest checklist).
+ * Presents the bilingual Vietnamese Tet parchment Quest Tracker HUD (Main Quest -> Sub-Quest checklist).
  */
 export class QuestPanelPresenter {
   /** Binds the quest tracker DOM elements and collapse toggle button. */
@@ -24,12 +26,12 @@ export class QuestPanelPresenter {
   renderQuest(quest, allQuests = [], currentIndex = 0) {
     if (!this.panel) return;
     if (!quest) {
-      this.dayEl.textContent = "Tết Sum Vầy";
-      if (this.timeEl) this.timeEl.textContent = "Hoàn thành";
-      this.titleEl.textContent = "◆ Tự do khám phá Làng Tết";
+      this.dayEl.textContent = i18n.pick("Tết Sum Vầy", "Happy Tet Reunion");
+      if (this.timeEl) this.timeEl.textContent = i18n.pick("Hoàn thành", "Completed");
+      this.titleEl.textContent = i18n.pick("◆ Tự do khám phá Làng Tết", "◆ Free Explore Tet Village");
       if (this.sublistEl) this.sublistEl.innerHTML = "";
-      this.objectiveEl.textContent = "Bạn đã hoàn thành tất cả nhiệm vụ hiện tại!";
-      this.distanceEl.textContent = "✓ Xong";
+      this.objectiveEl.textContent = i18n.pick("Bạn đã hoàn thành tất cả nhiệm vụ hiện tại!", "You have completed all current quests!");
+      this.distanceEl.textContent = i18n.pick("✓ Xong", "✓ Done");
       return;
     }
     const [dayPart, timePart] = quest.dayLabel.split("·").map((s) => s.trim());
@@ -51,14 +53,14 @@ export class QuestPanelPresenter {
   /** Updates the live distance readout in meters toward the active quest waypoint. */
   setDistance(meters, isIndoor = false) {
     if (!this.distanceEl) return;
-    if (isIndoor) { this.distanceEl.textContent = "Trong nhà"; return; }
-    this.distanceEl.textContent = meters == null ? "✓ Xong" : `🧭 ${Math.round(meters)}m`;
+    if (isIndoor) { this.distanceEl.textContent = i18n.t("hud.inHouse"); return; }
+    this.distanceEl.textContent = meters == null ? i18n.pick("✓ Xong", "✓ Done") : `🧭 ${Math.round(meters)}m`;
   }
 
   /** Briefly shows a celebratory golden banner when a sub-quest is completed. */
   showCompletedToast(title) {
     if (!this.toastEl) return;
-    this.toastEl.textContent = `✨ Hoàn thành: ${title}`;
+    this.toastEl.textContent = `${i18n.pick("✨ Hoàn thành:", "✨ Completed:")} ${title}`;
     this.toastEl.classList.add("visible");
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.toastEl.classList.remove("visible"), 3200);

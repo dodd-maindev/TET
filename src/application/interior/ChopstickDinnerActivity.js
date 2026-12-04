@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { DinnerFeastConfig } from "../../domain/day22/DinnerFeastConfig.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
+import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Diegetic 3D Tet dinner mini-game: control 3D bamboo chopsticks over the feast table to serve family.
@@ -20,14 +21,19 @@ export class ChopstickDinnerActivity {
   start({ interiorScene, camera, playerCtrl, indoorNpcs, hudBanner, subtitleSetter, onComplete }) {
     if (this.isActive) return;
     this.isActive = true; this.isFinishing = false; this.heldDish = null; this.servedSet.clear(); this.bowlTags.clear();
+    this.dishes = DinnerFeastConfig.getDishes(); this.bowls = DinnerFeastConfig.getBowls();
     this.scene = interiorScene; this.camera = camera; this.playerCtrl = playerCtrl;
     this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     const px = playerCtrl.vrm?.scene.position.x ?? 7.7, pz = playerCtrl.vrm?.scene.position.z ?? 3.6;
-    const route = pz > 3.05
-      ? [new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, Math.min(pz, 3.72)), new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, 2.91), new THREE.Vector3(7.70, 0, 2.91)]
-      : [6.55, 8.85, 1.08, 2.52];
+    let route = [5.95, 9.45, 0.48, 2.52];
+    if (pz > 3.05) {
+      const sideX = px >= 7.7 ? 8.38 : 7.02;
+      route = [];
+      if (px > 7.22 && px < 8.18 && pz < 3.85) route.push(new THREE.Vector3(px, 0, 3.88));
+      route.push(new THREE.Vector3(sideX, 0, Math.max(pz, 3.88)), new THREE.Vector3(sideX, 0, 2.91), new THREE.Vector3(7.70, 0, 2.91));
+    }
     playerCtrl.setPosture("sit", [7.70, 0, 3.38], Math.PI, route);
     const seats = [[8.15, 0.78, 0, null], [9.12, 1.80, -Math.PI / 2, [9.65, 0.2]], [6.28, 1.80, Math.PI / 2, [5.45, 0.4]], [7.25, 0.78, 0, null]];
     indoorNpcs.forEach((n, i) => {
@@ -45,7 +51,7 @@ export class ChopstickDinnerActivity {
       this.propGroup.add(tag); this.bowlTags.set(b.id, tag);
     }
     this.propGroup.visible = false; interiorScene.add(this.propGroup);
-    this.hud.show("🥢 Cả nhà đang bước vào quây quần bên mâm cơm tối…", 0);
+    this.hud.show(i18n.pick("🥢 Cả nhà đang bước vào quây quần bên mâm cơm tối…", "🥢 The family is gathering around the Tet dinner table…"), 0);
     this.moveFn = (e) => this.handlePointerMove(e); this.clickFn = () => this.handleClick();
     window.addEventListener("mousemove", this.moveFn); window.addEventListener("mousedown", this.clickFn);
   }
@@ -70,7 +76,7 @@ export class ChopstickDinnerActivity {
       if (dish) {
         this.heldDish = dish; this.morsel.material.color.setHex(dish.color); this.morsel.visible = true;
         const left = this.bowls.filter((b) => !this.servedSet.has(b.id)).map((b) => b.label).join(", ");
-        this.hud.show(`🥢 Đang gắp ${dish.name} — Click mời: ${left}`, (this.servedSet.size / 4) * 100);
+        this.hud.show(i18n.pick(`🥢 Đang gắp ${dish.name} — Click mời: ${left}`, `🥢 Holding ${dish.name} — Click to serve: ${left}`), (this.servedSet.size / 4) * 100);
       }
       return;
     }
@@ -84,11 +90,11 @@ export class ChopstickDinnerActivity {
     if (npc) { npc.setTalking(true); setTimeout(() => npc.setTalking(false), 2400); }
     this.setSub(bowl.line);
     if (this.servedSet.size >= 4) {
-      this.isFinishing = true; this.hud.show("✨ Cả nhà đã dùng bữa cơm Tết ấm cúng (4/4)!", 100);
+      this.isFinishing = true; this.hud.show(i18n.pick("✨ Cả nhà đã dùng bữa cơm Tết ấm cúng (4/4)!", "✨ Everyone enjoyed the warm Tet reunion dinner (4/4)!"), 100);
       setTimeout(() => this.finish(), 1600);
     } else {
       const left = this.bowls.filter((b) => !this.servedSet.has(b.id)).map((b) => b.label).join(", ");
-      this.hud.show(`🥢 Đã mời ${this.servedSet.size}/4 — còn: ${left}`, (this.servedSet.size / 4) * 100);
+      this.hud.show(i18n.pick(`🥢 Đã mời ${this.servedSet.size}/4 — còn: ${left}`, `🥢 Served ${this.servedSet.size}/4 — remaining: ${left}`), (this.servedSet.size / 4) * 100);
     }
   }
 
@@ -96,7 +102,7 @@ export class ChopstickDinnerActivity {
   update(dt, camera) {
     if (!this.isActive) return;
     if (!this.propGroup.visible && this.npcs.every((n) => n.isSeated) && this.playerCtrl.posture === "sit") {
-      this.propGroup.visible = true; this.hud.show("🥢 Cả nhà đã đông đủ — Click chọn món ăn rồi gắp mời Ông, Bà, Bố, Mẹ (0/4)", 0);
+      this.propGroup.visible = true; this.hud.show(i18n.pick("🥢 Cả nhà đã đông đủ — Click chọn món ăn rồi gắp mời Ông, Bà, Bố, Mẹ (0/4)", "🥢 Everyone is seated — Click a dish, then click a bowl to serve (0/4)"), 0);
     }
     camera.position.lerp(new THREE.Vector3(7.70, 2.52, 4.65), Math.min(1, dt * 3.8)); camera.lookAt(7.70, 0.94, 1.65);
     this.chopsticks.position.y += (0.83 - this.chopsticks.position.y) * Math.min(1, dt * 12);
