@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { TeaGiftPropsFactory } from "../../infrastructure/interior/TeaGiftPropsFactory.js";
 import { TeaPouringController } from "./TeaPouringController.js";
 import { Day22TeaGiftDialogue } from "../../domain/day22/Day22TeaGiftDialogue.js";
+import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -20,6 +21,7 @@ export class TeaGiftActivity {
     if (this.isActive) return;
     this.isActive = true; this.isReady = false; this.hasFinishedTea = false;
     this.givenGrandpa = false; this.givenGrandma = false; this.hoveredKey = null;
+    this.pourCtrl.reset();
     this.camera = camera; this.playerCtrl = playerCtrl; this.dialogue = dialogue; this.hud = hudBanner; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
@@ -82,12 +84,21 @@ export class TeaGiftActivity {
     if (!res) return;
     if (res.allFull && res.nearCoaster) {
       this.hasFinishedTea = true; this.props.coaster.visible = false;
-      this.hud.show(i18n.pick("🍵 Đã đặt ấm trà ngay ngắn — cùng mời Ông Bà thưởng trà!", "🍵 Teapot neatly placed — enjoy hot tea with Grandparents!"), 45);
+      const msg = res.missCount < 3
+        ? i18n.pick(`🍵 Đã đặt ấm trà ngay ngắn (Hụt ${res.missCount}/2) — mời Ông Bà thưởng trà!`, `🍵 Teapot neatly placed (${res.missCount}/2 misses) — enjoy tea with Grandparents!`)
+        : i18n.pick(`🍵 Đã rót xong nhưng hụt ${res.missCount} lần (≥3 lần — chưa nhận điểm khéo tay)`, `🍵 Finished pouring with ${res.missCount} misses (≥3 — no skillful bonus)`);
+      this.hud.show(msg, 45);
       setTimeout(() => this.dialogue.startDialogue(Day22TeaGiftDialogue.getTeaIntroLines(this.playerCtrl.playerName), () => {
         this.props.grandpaGift.userData.tag.visible = true; this.props.grandmaGift.userData.tag.visible = true;
         this.hud.show(i18n.pick("🎁 Click chọn đúng từng hộp quà trên bàn để biếu Ông và Bà (0/2)", "🎁 Click each gift box on the table to present to Grandpa & Grandma (0/2)"), 50);
       }), 450);
-    } else this.hud.show(res.allFull ? i18n.pick("✨ Đã rót đầy 4 chén! Giữ ấm trà đặt về vòng vàng giữa khay rồi thả chuột", "✨ All 4 cups full! Drag the teapot back to the gold center coaster") : i18n.pick(`🍵 Giữ chuột vào Ấm Trà và di lại gần từng chén trống (${res.filledCount}/4)`, `🍵 Hold & drag the teapot over empty cups (${res.filledCount}/4)`), res.allFull ? 40 : 10 + res.filledCount * 7);
+    } else if (res.justMissed === "coaster") {
+      this.hud.show(i18n.pick(`⚠️ Đặt hụt đế ấm! (Lỗi: ${res.missCount}/2) — Kéo ấm về đúng vòng vàng giữa khay rồi thả`, `⚠️ Missed the coaster! (Misses: ${res.missCount}/2) — Drop teapot on the gold center ring`), 40);
+    } else if (res.justMissed === "pour") {
+      this.hud.show(i18n.pick(`⚠️ Rót hụt ra ngoài chén! (Lỗi: ${res.missCount}/2) — Di vòi ấm sát vào chén trống (${res.filledCount}/4)`, `⚠️ Poured off-cup! (Misses: ${res.missCount}/2) — Hover spout closely over empty cups (${res.filledCount}/4)`), 10 + res.filledCount * 7);
+    } else {
+      this.hud.show(res.allFull ? i18n.pick("✨ Đã rót đầy 4 chén! Giữ ấm trà đặt về vòng vàng giữa khay rồi thả chuột", "✨ All 4 cups full! Drag the teapot back to the gold center coaster") : i18n.pick(`🍵 Giữ chuột vào Ấm Trà và di lại gần từng chén trống (${res.filledCount}/4)`, `🍵 Hold & drag the teapot over empty cups (${res.filledCount}/4)`), res.allFull ? 40 : 10 + res.filledCount * 7);
+    }
   }
 
   /** Prompts for the remaining gift box or plays Grandpa's final incense reminder once BOTH gifts are given. */
@@ -116,6 +127,9 @@ export class TeaGiftActivity {
     if (!this.isActive) return;
     this.isActive = false; window.removeEventListener("pointerdown", this.downFn); window.removeEventListener("pointermove", this.moveFn); window.removeEventListener("pointerup", this.upFn); window.removeEventListener("pointercancel", this.upFn);
     if (this.playerCtrl?.nameplate) this.playerCtrl.nameplate.visible = true;
-    this.hud.hide(); this.playerCtrl.standUp(); this.onComplete?.();
+    this.hud.hide(); this.playerCtrl.standUp();
+    if (this.pourCtrl.missCount < 3) tetClockService.awardBonus("d22-tea-gift", 1, "Hiếu thảo & khéo tay", "Thoughtful tea & gifts");
+    tetClockService.advanceTo(20 * 60 + 55);
+    this.onComplete?.();
   }
 }

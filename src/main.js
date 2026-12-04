@@ -7,6 +7,7 @@ import { IntroCutsceneController } from "./application/intro/IntroCutsceneContro
 import { HouseInteriorController } from "./application/interior/HouseInteriorController.js";
 import { VillageMusicController } from "./infrastructure/VillageMusicController.js";
 import { TetHudBarPresenter } from "./presentation/TetHudBarPresenter.js";
+import { TetClockHudPresenter } from "./presentation/TetClockHudPresenter.js";
 import { Day22MiniGamePresenter } from "./presentation/Day22MiniGamePresenter.js";
 import { MobileControlsPresenter } from "./presentation/MobileControlsPresenter.js";
 import { MobileViewportGuard } from "./presentation/MobileViewportGuard.js";
@@ -20,6 +21,7 @@ const introOverlay = new IntroOverlayPresenter();
 const loadingScreen = new LoadingScreenPresenter();
 const villageMusic = new VillageMusicController();
 const tetHud = new TetHudBarPresenter({ villageMusic, application });
+new TetClockHudPresenter();
 const cinemaHud = new Day22MiniGamePresenter();
 new GameCursorPresenter();
 new MobileControlsPresenter({ application, tetHudLayer: document.getElementById("tet-hud-layer") });
@@ -73,6 +75,31 @@ introOverlay.bindEvents(
   (name) => { FullscreenService.requestFullscreen(); viewportGuard.markGameStarted(); application.setPlayerName(name); introController.setPlayerName(name); introController.startPlayback(); },
   (name) => { FullscreenService.requestFullscreen(); viewportGuard.markGameStarted(); application.setPlayerName(name); introController.setPlayerName(name); introController.skipToDisembark(); }
 );
+
+async function debugJump(enterHomeDirectly) {
+  if (isEnteringVillage) return;
+  isEnteringVillage = true;
+  const name = document.getElementById("player-name-input")?.value?.trim() || "ALICE";
+  FullscreenService.requestFullscreen(); viewportGuard.markGameStarted();
+  application.setPlayerName(name);
+  await loadingScreen.runTransition(enterHomeDirectly ? "🏠 [DEBUG] Vào thẳng Trong Nhà..." : "⚡ [DEBUG] Vào thẳng Cổng Làng...", "Bỏ qua toàn bộ Intro & Flyover", async () => {
+    introController.skipIntro();
+    await ensureVillageReady();
+    application.setAtmosphere(true);
+    minimap.refreshBackdrop();
+    cinemaHud.setCinematicMode(false);
+    tetHud.setVisible(true);
+    application.playerController?.cameraRig?.setMode("third", application.playerController?.vrm?.scene);
+    application.playerController?.cameraRig?.requestLock();
+  });
+  villageMusic.start();
+  if (enterHomeDirectly) {
+    const homePortal = application.interiorController?.portals?.find((p) => p.id === "character-home");
+    if (homePortal) application.interiorController.enterHouse(homePortal);
+  }
+}
+document.getElementById("debug-skip-village-button")?.addEventListener("click", () => debugJump(false));
+document.getElementById("debug-skip-home-button")?.addEventListener("click", () => debugJump(true));
 
 application.setIntroController(introController);
 application.setLoadingScreen(loadingScreen);

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { DinnerFeastConfig } from "../../domain/day22/DinnerFeastConfig.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
+import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -20,7 +21,7 @@ export class ChopstickDinnerActivity {
   /** Starts the 3D chopstick dinner activity around the steaming family table. */
   start({ interiorScene, camera, playerCtrl, indoorNpcs, hudBanner, subtitleSetter, onComplete }) {
     if (this.isActive) return;
-    this.isActive = true; this.isFinishing = false; this.heldDish = null; this.servedSet.clear(); this.bowlTags.clear();
+    this.isActive = true; this.isFinishing = false; this.heldDish = null; this.servedSet.clear(); this.servedOrder = []; this.bowlTags.clear();
     this.dishes = DinnerFeastConfig.getDishes(); this.bowls = DinnerFeastConfig.getBowls();
     this.scene = interiorScene; this.camera = camera; this.playerCtrl = playerCtrl;
     this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
@@ -84,12 +85,17 @@ export class ChopstickDinnerActivity {
     if (!bowl) return;
     const piece = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshStandardMaterial({ color: this.heldDish.color }));
     piece.position.set(bowl.x, 0.81, bowl.z); this.propGroup.add(piece);
-    this.heldDish = null; this.morsel.visible = false; this.servedSet.add(bowl.id);
+    this.heldDish = null; this.morsel.visible = false;
+    if (!this.servedSet.has(bowl.id)) this.servedOrder.push(bowl.id);
+    this.servedSet.add(bowl.id);
     const tag = this.bowlTags.get(bowl.id); if (tag) NameplateSpriteFactory.updateSpriteText(tag, `✓ ${bowl.label}`);
     const npc = this.npcs[bowl.npcIdx];
     if (npc) { npc.setTalking(true); setTimeout(() => npc.setTalking(false), 2400); }
     this.setSub(bowl.line);
     if (this.servedSet.size >= 4) {
+      const eldersFirst = this.servedOrder.slice(0, 2).every((id) => id === "grandpa" || id === "grandma");
+      if (eldersFirst) tetClockService.awardBonus("d22-dinner-etiquette", 1, "Lễ phép kính trên nhường dưới", "Respectful — served Elders first");
+      tetClockService.advanceTo(20 * 60 + 20);
       this.isFinishing = true; this.hud.show(i18n.pick("✨ Cả nhà đã dùng bữa cơm Tết ấm cúng (4/4)!", "✨ Everyone enjoyed the warm Tet reunion dinner (4/4)!"), 100);
       setTimeout(() => this.finish(), 1600);
     } else {

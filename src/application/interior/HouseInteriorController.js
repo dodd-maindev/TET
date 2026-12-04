@@ -6,6 +6,7 @@ import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
 import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js";
+import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -59,10 +60,12 @@ export class HouseInteriorController {
         }
         p.x = Math.max(-10.65, Math.min(10.65, p.x)); p.z = Math.max(-5.75, Math.min(5.65, p.z)); p.y = 0;
       }
-      this.roomRefs?.particles?.update(dt); this.roomRefs?.tvController?.update(dt);
+      this.roomRefs?.particles?.update(dt);
+      this.roomRefs?.tvController?.setHintVisible(this.interactions.hasLitIncense && !this.interactions.hasTurnedOffTv);
+      this.roomRefs?.tvController?.update(dt);
       this.routines.update(dt, this.indoorNpcs, this.interactions.isBusyWith3dActivity() || this.npcManager.dialogue.isOpen);
       for (const npc of this.indoorNpcs) npc.update(dt, playerPose);
-      this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue);
+      this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs);
       this.isNearExitDoor = !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
       this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${this.activePortal.title})` : null);
       this.renderer.render(this.interiorScene, this.camera);
@@ -152,6 +155,8 @@ export class HouseInteriorController {
     });
     if (portal.id === "character-home" && !this.hasPlayedHomeWelcome) {
       this.hasPlayedHomeWelcome = true;
+      tetClockService.completeCheckpoint("d22-home-ontime", 1, "Kịp bữa cơm tối", "Home in time for dinner");
+      tetClockService.advanceTo(19 * 60 + 30);
       HomeFamilySpawner.playFirstWelcome(this.indoorNpcs, this.playerController.playerName, this.npcManager.dialogue, () => this.routines.enable(this.indoorNpcs));
     }
     this.isTransitioning = false;

@@ -17,6 +17,7 @@ import { TetVillageDecorZoneBuilder } from "../infrastructure/zones/TetVillageDe
 import { MinimapSnapshotService } from "../infrastructure/MinimapSnapshotService.js";
 import { VillageAnimationSystem } from "./VillageAnimationSystem.js";
 import { VillageEntryFlyover } from "./VillageEntryFlyover.js";
+import { tetClockService } from "./TetClockAndFireworkService.js";
 import { PlayerCharacterController } from "./PlayerCharacterController.js";
 import { VillageCollisionSystem } from "./VillageCollisionSystem.js";
 import { VillageNpcManager } from "./npc/VillageNpcManager.js";
@@ -107,6 +108,11 @@ export class VillageMapApplication {
       this.entryFlyover.update(dt, this.environment.camera);
       this.environment.renderer.render(this.environment.scene, this.environment.camera); return;
     }
+    const isDialogueOpen = Boolean(this.npcManager?.dialogue?.isOpen);
+    const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning);
+    tetClockService.setPaused(clockPaused);
+    tetClockService.update(dt);
+    if (this.playerController) this.playerController.isMovementLocked = isDialogueOpen;
     this.playerController?.update(dt);
     const playerPose = this.playerController?.getPlayerPose();
     if (this.interiorController?.isInside()) {

@@ -21,10 +21,10 @@ export class Day22BedroomCutscene {
     this.lullaby.loop = true; this.lullaby.preload = "auto"; this.lullaby.volume = 0.05;
   }
 
-  /** Starts the 68s bedroom film immediately inside the F-key gesture so lullaby audio plays reliably. */
-  start({ interiorScene, playerCtrl, roomRefs, setCinematicMode, setSubtitle, setFade, onComplete }) {
+  /** Starts the 68s bedroom film (skipping Beat 1 wardrobe store if the player already tidied up). */
+  start({ interiorScene, playerCtrl, roomRefs, skipWardrobe = false, setCinematicMode, setSubtitle, setFade, onComplete }) {
     if (this.isActive) return;
-    this.isActive = true; this.elapsed = 0; this.finished = false;
+    this.isActive = true; this.elapsed = skipWardrobe ? 14.0 : 0; this.finished = false;
     this.flags = { wardOpen: false, wardClose: false, deskSit: false, deskStand: false, phoneSet: false, lampClicked: false };
     this.scene = interiorScene; this.playerCtrl = playerCtrl; this.roomRefs = roomRefs;
     this.setCinematic = setCinematicMode; this.setSub = setSubtitle; this.setFade = setFade; this.onComplete = onComplete;

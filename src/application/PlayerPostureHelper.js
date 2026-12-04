@@ -81,4 +81,21 @@ export class PlayerPostureHelper {
       }
     }
   }
+
+  /** Applies a calm 2.3s Vietnamese polite bow with clasped hands when Mixamo Bow FBX is not present. */
+  static applyProceduralBow(vrm, t) {
+    if (!vrm || t < 0 || t >= 2.3) return false;
+    const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
+    const w = t < 0.75 ? smooth(t / 0.75) : t < 1.45 ? 1 : 1 - smooth((t - 1.45) / 0.85);
+    const poses = [
+      ["spine", 0.26, 0, 0], ["chest", 0.24, 0, 0], ["neck", 0.14, 0, 0], ["head", 0.16, 0, 0],
+      ["leftUpperArm", 0.16, -0.46, -1.16], ["rightUpperArm", 0.16, 0.46, 1.16],
+      ["leftLowerArm", 0, -0.78, 0], ["rightLowerArm", 0, 0.78, 0],
+    ];
+    for (const [name, rx, ry, rz] of poses) {
+      const node = vrm.humanoid?.getNormalizedBoneNode(name);
+      if (node) { BREATH_EULER.set(rx, ry, rz); node.quaternion.slerp(UPRIGHT_QUAT.setFromEuler(BREATH_EULER), w); }
+    }
+    return true;
+  }
 }

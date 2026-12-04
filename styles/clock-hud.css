@@ -1,0 +1,78 @@
+/* Tet Clock, Cultural Checkpoint & Firework Currency Bar beneath Minimap */
+.tet-clock-bar {
+  margin-top: 2px;
+  padding: 7px 11px 7px;
+  border-radius: 9px;
+  background: url("/images/ui/tet-clock-bar-bg.png") center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #fef3c7;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.tcb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tcb-time-wrap { display: flex; align-items: center; gap: 6px; }
+.tcb-clock-icon { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+.tcb-time { font-size: 13.5px; font-weight: 800; color: #fef08a; letter-spacing: 0.03em; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+
+.tcb-points-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px 2px 4px; border-radius: 999px;
+  background: rgba(127, 29, 29, 0.72); border: 1px solid rgba(253, 224, 71, 0.65);
+}
+.tcb-fw-icon { width: 20px; height: 20px; object-fit: contain; }
+.tcb-points { font-size: 13px; font-weight: 800; color: #fde047; }
+
+.tcb-checkpoint {
+  font-size: 10.5px; font-weight: 700; padding-left: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tcb-checkpoint.hidden { display: none; }
+.tcb-checkpoint.ok { color: #fde68a; }
+.tcb-checkpoint.urgent { color: #fb923c; animation: cpPulse 1.1s ease-in-out infinite; }
+.tcb-checkpoint.late { color: #a8a29e; text-decoration: line-through; }
+@keyframes cpPulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+/* Celebratory +Firework Point Toast */
+.firework-bonus-toast {
+  position: fixed; top: 122px; left: 50%; transform: translateX(-50%) translateY(-8px);
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 9px 20px 9px 12px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(136, 19, 19, 0.96), rgba(180, 83, 9, 0.95));
+  border: 1.5px solid #fde047; color: #fffbeb; font-size: 13.5px; font-weight: 800;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); z-index: 60; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.firework-bonus-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+.firework-bonus-toast img { width: 26px; height: 26px; object-fit: contain; }
+
+/* Firework Shop / Bag Cards inside Quick Drawer */
+.fw-shop-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; border-radius: 10px; background: rgba(153, 27, 27, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.35); font-size: 12px; font-weight: 800; color: #7c2d12;
+}
+.fw-shop-bal { display: inline-flex; align-items: center; gap: 4px; color: #b91c1c; }
+.fw-shop-bal img { width: 18px; height: 18px; }
+.fw-shop-list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
+.fw-item-row {
+  display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 10px;
+  background: rgba(255, 251, 235, 0.85); border: 1px solid rgba(180, 114, 58, 0.35);
+}
+.fw-item-row img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+.fw-item-info { flex: 1; min-width: 0; }
+.fw-item-name { font-size: 12px; font-weight: 800; color: #5c2512; }
+.fw-item-desc { font-size: 10.5px; color: #78350f; opacity: 0.85; }
+.fw-buy-btn {
+  padding: 5px 10px; border-radius: 999px; border: 1px solid #d97706;
+  background: linear-gradient(135deg, #b91c1c, #d97706); color: #fffbeb;
+  font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.fw-buy-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }

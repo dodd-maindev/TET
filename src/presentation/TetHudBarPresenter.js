@@ -1,5 +1,7 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 import { FullscreenService } from "../infrastructure/FullscreenService.js";
+import { FireworkCatalog } from "../domain/FireworkCatalog.js";
+import { tetClockService } from "../application/TetClockAndFireworkService.js";
 
 /**
  * Controls the Vietnamese Tet bottom HUD bar (Bag, Quest Toggle, Audio/Language Settings, Overview).
@@ -55,17 +57,39 @@ export class TetHudBarPresenter {
     this.drawer?.classList.add("hidden");
   }
 
-  /** Renders the player's Tet inventory items inside the quick drawer. */
+  /** Renders the player's Tet inventory and Firework Currency Shop/Collection inside the quick drawer. */
   renderBag() {
-    const items = i18n.isEn()
-      ? [{ icon: "🧳", name: "Tet Suitcase", qty: "1" }, { icon: "🎁", name: "Grandparents' Gifts", qty: "2" }, { icon: "🧧", name: "Red Envelopes", qty: "5" }, { icon: "📱", name: "Smartphone", qty: "1" }]
-      : this.items;
-    const grid = items.map((it) => `<div class="tet-bag-item">${it.icon} ${it.name} ×${it.qty}</div>`).join("");
+    const pts = tetClockService.points;
+    const fwItems = FireworkCatalog.getAll();
+    const listHtml = fwItems.map((it) => {
+      const owned = tetClockService.ownedFireworks.get(it.id) || 0;
+      const canBuy = pts >= it.cost;
+      const badge = owned > 0 ? ` · <strong style="color:#15803d;">×${owned}</strong>` : "";
+      return `
+        <div class="fw-item-row">
+          <img src="${it.icon}" alt="" />
+          <div class="fw-item-info">
+            <div class="fw-item-name">${it.name}${badge}</div>
+            <div class="fw-item-desc">${it.desc}</div>
+          </div>
+          <button type="button" class="fw-buy-btn" data-fw-buy="${it.id}" ${canBuy ? "" : "disabled"}>${it.cost} 🎆</button>
+        </div>`;
+    }).join("");
     this.drawer.innerHTML = `
       <div class="tet-drawer-title"><span>🎒 ${i18n.t("hud.bagTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
-      <div class="tet-bag-grid">${grid}</div>
+      <div class="fw-shop-header">
+        <span>${i18n.pick("Quỹ Pháo Hoa Giao Thừa", "New Year's Eve Fireworks")}</span>
+        <span class="fw-shop-bal"><img src="/images/ui/icon-firework-point.png" alt="" />${pts}</span>
+      </div>
+      <div class="fw-shop-list">${listHtml}</div>
     `;
     document.getElementById("drawer-x")?.addEventListener("click", () => this.closeDrawer());
+    this.drawer.querySelectorAll("[data-fw-buy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = fwItems.find((f) => f.id === btn.getAttribute("data-fw-buy"));
+        if (item && tetClockService.buyFirework(item)) this.renderBag();
+      });
+    });
   }
 
   /** Renders live music volume and VI/EN language settings inside the quick drawer. */

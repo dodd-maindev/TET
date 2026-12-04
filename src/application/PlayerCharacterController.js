@@ -16,11 +16,11 @@ export class PlayerCharacterController {
     this.scene = scene; this.collisionSystem = collisionSystem;
     this.cameraRig = new PlayerCameraRig(environment); this.vrmLoader = new VrmCharacterLoader();
     this.vrm = null; this.animState = null; this.nameplate = null; this.playerName = "Người Con Xa Quê";
-    this.isIndoor = false; this.posture = "stand"; this.seatPlan = null; this.cameraLockedByActivity = false;
+    this.isIndoor = false; this.posture = "stand"; this.seatPlan = null; this.cameraLockedByActivity = false; this.isMovementLocked = false;
     this.velocity = new THREE.Vector3(); this.elapsed = 0; this.isTalking = false;
     this.input = new PlayerInputHandler({
       onMoveKey: () => {
-        if (!this.cameraLockedByActivity && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
+        if (!this.cameraLockedByActivity && !this.isMovementLocked && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
         if (this.cameraRig.mode === "free") this.cameraRig.setMode("third", this.vrm?.scene);
       },
       onOverviewHold: (hold) => this.cameraRig.setOverviewHold(hold),
@@ -31,7 +31,7 @@ export class PlayerCharacterController {
 
   /** Locks jump direction from live WASD input and triggers contextual standing/forward jump. */
   handleJumpInput() {
-    if (this.posture !== "stand") return;
+    if (this.posture !== "stand" || this.isMovementLocked) return;
     const inputDir = this.getInputDirection();
     this.jumpDir = inputDir.lengthSq() > 0 ? inputDir.normalize()
       : new THREE.Vector3(Math.sin(this.vrm?.scene.rotation.y || 0), 0, Math.cos(this.vrm?.scene.rotation.y || 0));
@@ -42,7 +42,7 @@ export class PlayerCharacterController {
   async initialize() {
     try {
       this.vrm = await this.vrmLoader.load("/models/player_home.vrm");
-      this.vrm.scene.position.set(-4, 0, -66); this.vrm.scene.scale.setScalar(1.05);
+      this.vrm.scene.position.set(-4, 0, -66);
       this.nameplate = NameplateSpriteFactory.create(this.playerName);
       this.speechBubble = SpeechBubbleSpriteFactory.create(0.46);
       this.vrm.scene.add(this.nameplate, this.speechBubble); this.scene.add(this.vrm.scene);
@@ -88,6 +88,8 @@ export class PlayerCharacterController {
     if (jumpState.isJumping) {
       if (this.jumpDir) this.turnToward(this.jumpDir, 16, dt);
       if (jumpState.airborneFactor > 0) this.velocity.copy(this.jumpDir || new THREE.Vector3()).multiplyScalar(4.5); else this.velocity.set(0, 0, 0);
+    } else if (this.isMovementLocked) {
+      this.velocity.set(0, 0, 0);
     } else {
       const desiredDir = this.getInputDirection(), targetVel = desiredDir.lengthSq() > 0 ? desiredDir.normalize().multiplyScalar(isSprinting ? 4.6 : 2.25) : new THREE.Vector3();
       this.velocity.lerp(targetVel, Math.min(1, dt * (targetVel.lengthSq() > 0 ? 7.5 : 10.0)));

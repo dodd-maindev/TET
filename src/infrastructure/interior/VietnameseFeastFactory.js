@@ -70,15 +70,19 @@ export class VietnameseFeastFactory {
     }
     g.add(banhGroup);
 
-    // 5. Five porcelain rice bowls with fluffy white rice (Ong, Ba, Bo, Me, Player)
+    // 5. Five porcelain rice bowls with fluffy white rice (each a clearable 3D group)
     const riceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+    const bowls = [];
     for (const [bx, bz] of [[-0.62, 0.0], [0.62, 0.0], [-0.45, -0.45], [0.45, -0.45], [0, 0.48]]) {
+      const bg = new THREE.Group(); bg.position.set(bx, 0, bz);
       const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.045, 0.058, 12), ceramicMat);
-      bowl.position.set(bx, 0.029, bz); g.add(bowl);
+      bowl.position.y = 0.029; bg.add(bowl);
       const rice = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 6), riceMat);
-      rice.scale.y = 0.45; rice.position.set(bx, 0.052, bz); g.add(rice);
+      rice.scale.y = 0.45; rice.position.y = 0.052; bg.add(rice);
+      g.add(bg); bowls.push(bg);
     }
 
     scene.add(g);
+    return [soupGroup, porkGroup, nemGroup, banhGroup, ...bowls];
   }
 }

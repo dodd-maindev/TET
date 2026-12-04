@@ -18,7 +18,7 @@ export class NpcCharacterAgent {
     this.id = id; this.name = name; this.role = role;
     this.homePos = new THREE.Vector3(...homePos); this.greetPos = new THREE.Vector3(...greetPos);
     this.taskPath = []; this.taskYaw = 0; this.seatOnArrive = false;
-    this.state = "busy"; this.isSeated = false; this.isTalkingFlag = false;
+    this.state = "busy"; this.isSeated = false; this.isTalkingFlag = false; this.hasSpecialHint = false;
     this.elapsed = Math.random() * 6; this.vrm = null;
 
     this.group = new THREE.Group(); this.group.position.copy(this.homePos);
@@ -51,6 +51,8 @@ export class NpcCharacterAgent {
     next.position.set(0, -0.46, 0.08);
     this.limbs.rightArm.add(next); this.limbs.prop = next;
   }
+  /** Toggles the golden overhead "..." hint bubble signaling a hidden thoughtfulness task. */
+  setSpecialHint(enabled) { this.hasSpecialHint = Boolean(enabled); }
   /** Triggers the brief joyful homecoming wave when the player first arrives. */
   triggerReunionGreeting() { if (this.state === "busy") this.state = "greeting"; }
   /** Commands the NPC to walk along obstacle-free waypoints and equip task meta only on arrival. */
@@ -110,18 +112,22 @@ export class NpcCharacterAgent {
 
   /** Animates seated knee-bent pose, busy Tet chores, walking swing, brief greeting wave, and talking mouth. */
   animateLimbs(isWalking) {
-    const t = this.elapsed, { head, hem, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
+    const t = this.elapsed, { head, hem, lapFlap, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
     if (faceMat && faceTextures) faceMat.map = this.isTalkingFlag && Math.sin(t * 14) > 0.1 ? faceTextures.talk : faceTextures.smile;
-    SpeechBubbleSpriteFactory.update(this.speechBubble, this.nameplate.position.y + 0.34, this.isTalkingFlag, t);
+    const showBubble = this.isTalkingFlag || this.hasSpecialHint;
+    SpeechBubbleSpriteFactory.update(this.speechBubble, this.nameplate.position.y + 0.34, showBubble, t);
+    if (this.speechBubble?.material) this.speechBubble.material.color.setHex(this.hasSpecialHint && !this.isTalkingFlag ? 0xfde047 : 0xffffff);
     prop.visible = this.state === "busy" || (this.isSeated && this.currentChoreLabel && !this.isTalkingFlag);
-    if (hem) { hem.scale.y = this.isSeated ? 0.42 : 1; hem.position.y = this.isSeated ? 0.76 : 0.69; }
+    if (hem) hem.visible = !this.isSeated;
+    if (lapFlap) lapFlap.visible = this.isSeated;
     if (this.isSeated) {
       leftLeg.rotation.x = -Math.PI / 2; rightLeg.rotation.x = -Math.PI / 2;
       if (leftKnee) leftKnee.rotation.x = Math.PI / 2; if (rightKnee) rightKnee.rotation.x = Math.PI / 2;
       NpcChoreAnimator.apply(this.currentChoreAnim || "idle", this.limbs, t, this.isTalkingFlag); return;
     }
     if (isWalking) {
-      const sw = Math.sin(t * 7.5) * 0.55; leftLeg.rotation.x = sw; rightLeg.rotation.x = -sw; leftArm.rotation.x = -sw * 0.7;
+      const stride = hem ? 0.30 : 0.52;
+      const sw = Math.sin(t * 7.5) * stride; leftLeg.rotation.x = sw; rightLeg.rotation.x = -sw; leftArm.rotation.x = -sw * 0.7;
       if (leftKnee) leftKnee.rotation.x = Math.max(0, -sw * 0.75); if (rightKnee) rightKnee.rotation.x = Math.max(0, sw * 0.75);
       rightArm.rotation.set(this.state === "greeting" ? -2.3 : sw * 0.7, 0, this.state === "greeting" ? -0.35 + Math.sin(t * 9) * 0.25 : 0);
     } else if (this.state === "busy") {

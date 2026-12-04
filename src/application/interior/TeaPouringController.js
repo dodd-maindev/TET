@@ -10,17 +10,20 @@ export class TeaPouringController {
   constructor() {
     this.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.85);
     this.dragTarget = new THREE.Vector3(0.0, 0.638, -0.67);
-    this.grabOrigin = new THREE.Vector3();
-    this.spoutWorld = new THREE.Vector3();
-    this.restPos = new THREE.Vector3();
-    this.tmpHit = new THREE.Vector3();
-    this.isDragging = false;
-    this.hasMoved = false;
+    this.grabOrigin = new THREE.Vector3(); this.spoutWorld = new THREE.Vector3();
+    this.restPos = new THREE.Vector3(); this.tmpHit = new THREE.Vector3();
+    this.reset();
+  }
+
+  /** Resets pouring state and miss counter for a fresh tea ceremony. */
+  reset() {
+    this.isDragging = false; this.hasMoved = false;
+    this.pouredDuringDrag = false; this.pouringCup = null; this.missCount = 0;
   }
 
   /** Begins holding the teapot without auto-pouring until the user actually drags it. */
   grab(props) {
-    this.isDragging = true; this.hasMoved = false; props.teaTag.visible = false;
+    this.isDragging = true; this.hasMoved = false; this.pouredDuringDrag = false; this.pouringCup = null; props.teaTag.visible = false;
     this.grabOrigin.copy(props.teapot.position);
     this.dragTarget.set(this.grabOrigin.x, 0.85, this.grabOrigin.z);
     props.cups.forEach((c) => { if (c.fill < 1) c.ring.visible = true; });
@@ -35,15 +38,19 @@ export class TeaPouringController {
     this.dragTarget.set(tx, 0.85, tz);
   }
 
-  /** Releases the teapot and returns whether all 4 cups are full and the pot is back on its coaster. */
+  /** Releases the teapot, records pour/coaster misses, and returns ceremony status. */
   release(props) {
     if (!this.isDragging) return null;
-    this.isDragging = false; this.hasMoved = false;
+    const moved = this.hasMoved, midPour = this.pouringCup && this.pouringCup.fill > 0.08 && this.pouringCup.fill < 1;
+    this.isDragging = false; this.hasMoved = false; this.pouringCup = null;
     props.streamFx.updateStream(props.spoutTip, null, 0);
     const allFull = props.cups.every((c) => c.fill >= 1);
     const nearCoaster = Math.hypot(props.teapot.position.x, props.teapot.position.z + 0.67) < 0.22;
     const filledCount = props.cups.filter((c) => c.fill >= 1).length;
-    return { allFull, nearCoaster, filledCount };
+    let justMissed = null;
+    if (moved && allFull && !nearCoaster) { this.missCount += 1; justMissed = "coaster"; }
+    else if (midPour || (moved && !allFull && !this.pouredDuringDrag)) { this.missCount += 1; justMissed = "pour"; }
+    return { allFull, nearCoaster, filledCount, missCount: this.missCount, justMissed };
   }
 
   /** Updates teapot position, yaw/tilt, cup filling, parabolic stream, ripples, and hot steam. */
@@ -60,7 +67,14 @@ export class TeaPouringController {
           Math.hypot(props.teapot.position.x - c.x, props.teapot.position.z - c.z) < 0.13
         )) || null;
       }
+      if (this.pouringCup && activeCup !== this.pouringCup && this.pouringCup.fill > 0.08 && this.pouringCup.fill < 1) {
+        this.missCount += 1;
+        const cnt = props.cups.filter((c) => c.fill >= 1).length;
+        hud.show(i18n.pick(`⚠️ Đang rót đã di ấm lệch ra ngoài! (Lỗi: ${this.missCount}/2) — Giữ yên tới khi đầy chén (${cnt}/4)`, `⚠️ Pulled spout away mid-pour! (Misses: ${this.missCount}/2) — Hold steady until cup fills (${cnt}/4)`), 10 + cnt * 8);
+      }
+      this.pouringCup = activeCup;
       if (activeCup) {
+        this.pouredDuringDrag = true;
         activeCup.fill = Math.min(1, activeCup.fill + dt * 0.85);
         const h = activeCup.fill * 0.044;
         activeCup.liqBody.visible = true; activeCup.liqBody.scale.y = Math.max(0.04, activeCup.fill); activeCup.liqBody.position.y = 0.644 + h * 0.5;

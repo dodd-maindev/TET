@@ -9,10 +9,12 @@ import { BedroomWindowViewFactory } from "./BedroomWindowViewFactory.js";
  * Furnishes the Kitchen & Dining Wing (right) and Cozy Bedroom Wing (left) of a Tet house interior.
  */
 export class HouseInteriorRoomsBuilder {
-  /** Populates both side rooms and returns the bedroom lamp light for the sleep cutscene. */
+  /** Populates both side rooms and returns bedroom lights plus clearable dining table feast items. */
   static buildSideRooms(scene, mats) {
-    this.buildKitchenWing(scene, mats);
-    return this.buildBedroomWing(scene, mats);
+    const feastItems = this.buildKitchenWing(scene, mats);
+    const refs = this.buildBedroomWing(scene, mats);
+    refs.feastItems = feastItems;
+    return refs;
   }
 
   /** Builds the spacious right-wing Kitchen & Dining room (x: 4.2 to 11.2) with ample room around table. */
@@ -22,7 +24,7 @@ export class HouseInteriorRoomsBuilder {
     // Spacious Family Tet dining table at (7.7, 0.37, 1.8) with 5 chairs around all sides
     const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.74, 1.35), wood);
     dTable.position.set(7.7, 0.37, 1.8); scene.add(dTable);
-    VietnameseFeastFactory.populateTable(scene);
+    const feastItems = VietnameseFeastFactory.populateTable(scene);
     for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.38]]) {
       const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), wood);
       chair.position.set(cx, 0.23, cz); scene.add(chair);
@@ -33,6 +35,7 @@ export class HouseInteriorRoomsBuilder {
     const kBulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
     kBulb.position.set(7.7, 3.4, 0.2); scene.add(kBulb);
     void wall; void red; void gold;
+    return feastItems;
   }
 
   /** Builds the left-wing Cozy Bedroom (x: -9.0 to -4.2) with bed, lamp, desk, wardrobe, and window. */

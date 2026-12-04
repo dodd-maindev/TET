@@ -1,5 +1,7 @@
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
 import { ReunionDialogueScript } from "../../domain/day22/ReunionDialogueScript.js";
+import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
+import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -30,12 +32,36 @@ export class VillageNpcManager {
     });
   }
 
-  /** Spawns Ba and Me in the Central Home courtyard (hidden during evening indoor phase). */
+  /** Spawns Ba, Me, and a strolling village Neighbor walking naturally along the lane near Nha Bac Ca. */
   spawnParents() {
     this.dad = new NpcCharacterAgent({ id: "dad", name: "Ba", role: "dad", homePos: [3.2, 0.1, -3.5], greetPos: [1.3, 0.1, -5.2], optionalVrmUrl: "/models/npc_dad.vrm", scene: this.scene });
     this.mom = new NpcCharacterAgent({ id: "mom", name: "Mẹ", role: "mom", homePos: [-1.4, 0.1, -2.0], greetPos: [-1.1, 0.1, -5.0], optionalVrmUrl: "/models/npc_mom.vrm", scene: this.scene });
+    this.neighbor = new NpcCharacterAgent({ id: "neighbor-22", name: "Bác Hàng Xóm", role: "grandpa", propType: "none", homePos: [11.5, 0.0, -35.0], greetPos: [11.5, 0.0, -35.0], scene: this.scene });
+    this.neighborStroll = [[11.5, -35.0], [2.4, -36.5], [1.6, -24.5], [-10.5, -23.0]];
+    this.neighborWpIdx = 1; this.neighborWait = 0; this.neighborGreeted = false;
+    this.neighbor.state = "idle";
     this.dad.group.visible = false; this.mom.group.visible = false;
-    this.npcs.push(this.dad, this.mom);
+    this.npcs.push(this.dad, this.mom, this.neighbor);
+  }
+
+  /** Moves the village neighbor smoothly along the evening lane and reveals a subtle hint only when nearby. */
+  updateNeighborStroll(dt, playerPose) {
+    const nb = this.neighbor;
+    if (!nb || !nb.group.visible) return;
+    const distToPlayer = Math.hypot(playerPose.x - nb.group.position.x, playerPose.z - nb.group.position.z);
+    nb.setSpecialHint(!this.neighborGreeted && distToPlayer < 11.5);
+    if (nb.isTalkingFlag || this.dialogue.isOpen) return;
+    if (this.neighborWait > 0) { this.neighborWait -= dt; nb.animateLimbs(false); return; }
+    const [tx, tz] = this.neighborStroll[this.neighborWpIdx];
+    const dx = tx - nb.group.position.x, dz = tz - nb.group.position.z, d = Math.hypot(dx, dz);
+    if (d > 0.25) {
+      const step = Math.min(d, 1.15 * dt);
+      nb.group.position.x += (dx / d) * step; nb.group.position.z += (dz / d) * step;
+      nb.turnToward(dx, dz, dt * 6); nb.animateLimbs(true);
+    } else {
+      this.neighborWait = 2.4;
+      this.neighborWpIdx = (this.neighborWpIdx + 1) % this.neighborStroll.length;
+    }
   }
 
   /** Updates the stored player name used in personalized NPC dialogues. */
@@ -50,10 +76,12 @@ export class VillageNpcManager {
       return;
     }
 
+    this.updateNeighborStroll(dt, playerPose);
     let closest = null, bestDist = 4.6;
     for (const npc of this.npcs) {
       if (!npc.group.visible) continue;
-      npc.update(dt, playerPose);
+      if (npc !== this.neighbor) npc.update(dt, playerPose);
+      else npc.elapsed += dt;
       const p = this.playerCtrl?.vrm?.scene.position;
       if (p && this.playerCtrl.posture === "stand") {
         const dx = p.x - npc.group.position.x, dz = p.z - npc.group.position.z, dist = Math.hypot(dx, dz);
@@ -66,7 +94,11 @@ export class VillageNpcManager {
     this.nearestNpc = closest;
     this.nearestSeat = null;
     if (closest) {
-      this.dialogue.setPrompt(!this.hasCompletedReunion ? "Chào Ba Mẹ trở về nhà ăn Tết" : `Trò chuyện với ${closest.name}`);
+      if (closest.id === "neighbor-22") {
+        this.dialogue.setPrompt(i18n.pick("Chào hỏi Bác Hàng Xóm", "Greet the Village Neighbor"));
+      } else {
+        this.dialogue.setPrompt(!this.hasCompletedReunion ? i18n.pick("Chào Ba Mẹ trở về nhà ăn Tết", "Greet parents on homecoming") : `${i18n.pick("Trò chuyện với", "Talk to")} ${closest.name}`);
+      }
       return;
     }
     for (const s of this.outdoorSeats) {
@@ -75,8 +107,24 @@ export class VillageNpcManager {
     this.dialogue.setPrompt(this.nearestSeat ? i18n.pick(this.nearestSeat.label, "Sit on courtyard stone stool") : null);
   }
 
-  /** Starts either the first emotional homecoming reunion or casual family chat. */
+  /** Starts either the roadside neighbor greeting, first homecoming reunion, or casual family chat. */
   startConversation(npc) {
+    if (npc.id === "neighbor-22") {
+      const p = this.playerCtrl?.vrm?.scene;
+      if (p) {
+        const dx = npc.group.position.x - p.position.x, dz = npc.group.position.z - p.position.z;
+        p.rotation.y = Math.atan2(dx, dz);
+        npc.group.rotation.y = Math.atan2(-dx, -dz);
+      }
+      this.playerCtrl?.animState?.triggerBow();
+      npc.setTalking(true);
+      this.dialogue.startDialogue(Day22HiddenTasksDialogue.getNeighborLines(this.playerName), () => {
+        npc.setTalking(false); this.neighborGreeted = true; npc.setSpecialHint(false);
+        this.neighborWpIdx = 0; this.neighborWait = 0.6;
+        tetClockService.awardBonus("d22-neighbor", 1, "Lễ độ với láng giềng", "Polite to the neighbor");
+      });
+      return;
+    }
     const lines = !this.hasCompletedReunion ? ReunionDialogueScript.buildFirstReunion(this.playerName) : ReunionDialogueScript.buildCasualChat(npc.name, this.playerName);
     this.dialogue.startDialogue(lines, () => {
       this.hasCompletedReunion = true;

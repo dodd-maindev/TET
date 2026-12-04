@@ -33,16 +33,27 @@ export class LivingRoomTvFactory {
     const screenTex = new THREE.CanvasTexture(canvas); screenTex.colorSpace = THREE.SRGBColorSpace;
     const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.77), screenMat);
-    screen.position.set(0, 1.155, 0.012); group.add(screen);
+    screen.position.set(0, 1.155, 0.012); screen.userData.isTvScreen = true; group.add(screen);
+    const hintRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.40, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    hintRing.rotation.x = -Math.PI / 2; hintRing.position.set(0, 0.02, 0.78); hintRing.visible = false; group.add(hintRing);
     scene.add(group);
 
     const img = new Image(); img.src = "/images/textures/vtv3-tet-sum-vay.jpg";
     const ticker = "   VTV3 · TẾT SUM VẦY — Chào đón Xuân mới An Khang Thịnh Vượng  ★  Không khí đón Tết 22 Tháng Chạp rộn ràng trên khắp mọi miền Tổ quốc  ★  Chúc Mừng Năm Mới!   ";
     let elapsed = 0, accum = 0;
 
-    return {
+    const ctrl = {
+      isOff: false,
+      setHintVisible(v) { hintRing.visible = Boolean(v) && !ctrl.isOff; },
       update(dt) {
         elapsed += dt; accum += dt;
+        if (hintRing.visible) hintRing.material.opacity = 0.35 + Math.sin(elapsed * 4) * 0.22;
+        if (ctrl.isOff) {
+          if (tvLed.material.color.getHex() !== 0xef4444) {
+            tvLed.material.color.setHex(0xef4444); ctx.fillStyle = "#0b0f14"; ctx.fillRect(0, 0, 640, 360); screenTex.needsUpdate = true;
+          }
+          return;
+        }
         if (accum < 0.065) return; // Smooth ~15 FPS broadcast ticker & sparkles
         accum = 0;
         if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, 0, 0, 640, 360);
@@ -72,5 +83,6 @@ export class LivingRoomTvFactory {
         screenTex.needsUpdate = true;
       },
     };
+    return ctrl;
   }
 }

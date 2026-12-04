@@ -1,9 +1,12 @@
 import { Day22FamilyDialogue } from "../../domain/day22/Day22FamilyDialogue.js";
+import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
 import { Day22MiniGamePresenter } from "../../presentation/Day22MiniGamePresenter.js";
+import { tetClockService } from "../TetClockAndFireworkService.js";
 import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { SinkWashActivity } from "./SinkWashActivity.js";
 import { ChopstickDinnerActivity } from "./ChopstickDinnerActivity.js";
 import { TeaGiftActivity } from "./TeaGiftActivity.js";
+import { ClearTableActivity } from "./ClearTableActivity.js";
 import { AltarIncenseActivity } from "./AltarIncenseActivity.js";
 import { WardrobeStorageActivity } from "./WardrobeStorageActivity.js";
 import { Day22BedroomCutscene } from "./Day22BedroomCutscene.js";
@@ -17,9 +20,11 @@ export class InteriorInteractionController {
   constructor() {
     this.hud = new Day22MiniGamePresenter(); this.sinkActivity = new SinkWashActivity();
     this.dinnerActivity = new ChopstickDinnerActivity(); this.teaGiftActivity = new TeaGiftActivity();
+    this.clearTableActivity = new ClearTableActivity();
     this.incenseActivity = new AltarIncenseActivity(); this.wardrobeActivity = new WardrobeStorageActivity();
     this.bedroomCutscene = new Day22BedroomCutscene();
     this.hasWashedHands = false; this.hasEatenDinner = false; this.hasGivenTeaGift = false; this.hasLitIncense = false;
+    this.hasTurnedOffTv = false; this.hasStoredWardrobe = false; this.isTableCleared = false; this.momClearTimer = 0; this.momAtTable = false;
     this.spots = [
       { id: "sink", x: 10.1, z: -2.4, radius: 2.6, label: "Mở vòi rửa tay trước bữa cơm", type: "sink" },
       { id: "dinner", x: 7.7, z: 1.8, radius: 3.15, label: "Ngồi vào mâm cầm đũa gắp thức ăn cùng cả nhà", type: "dinner" },
@@ -30,14 +35,15 @@ export class InteriorInteractionController {
       { id: "bed", x: -7.1, z: -3.5, radius: 3.0, label: "Lên giường đi ngủ (Kết thúc Ngày 22)", type: "sleep" },
       { id: "desk", x: -6.4, z: 3.6, radius: 2.1, label: "Ngồi vào bàn học", type: "sit", seat: [-6.4, 0, 3.55], yaw: 0, box: [-6.66, -6.14, 3.28, 3.82] },
       { id: "altar", x: 0, z: -4.2, radius: 2.6, label: "Thắp hương bàn thờ gia tiên", type: "altar" },
+      { id: "tv-off", x: 2.45, z: -4.15, radius: 2.35, label: "Tắt TV phòng khách trước khi đi ngủ", type: "tv-off" },
     ];
     this.activeSpot = null;
   }
 
   /** Returns true when any 3D activity or cutscene is actively controlling the camera. */
-  isBusyWith3dActivity() { return this.sinkActivity.isActive || this.dinnerActivity.isActive || this.teaGiftActivity.isActive || this.incenseActivity.isActive || this.wardrobeActivity.isActive || this.bedroomCutscene.isActive; }
-  /** Updates active 3D activities/cutscenes or refreshes nearby [F] interaction prompt. */
-  update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue) {
+  isBusyWith3dActivity() { return this.sinkActivity.isActive || this.dinnerActivity.isActive || this.teaGiftActivity.isActive || this.clearTableActivity.isActive || this.incenseActivity.isActive || this.wardrobeActivity.isActive || this.bedroomCutscene.isActive; }
+  /** Updates active 3D activities/cutscenes, autonomous Mom dish-clearing, or nearby [F] interaction prompt. */
+  update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue, roomRefs = null) {
     const lockCursor = this.isBusyWith3dActivity() || dialogue.isOpen;
     const mobilePad = document.getElementById("mobile-controls-layer");
     if (mobilePad) mobilePad.style.display = lockCursor ? "none" : "";
@@ -49,8 +55,9 @@ export class InteriorInteractionController {
     if (lockCursor && document.pointerLockElement) document.exitPointerLock?.();
     if (this.isBusyWith3dActivity()) {
       this.sinkActivity.update(dt, camera); this.dinnerActivity.update(dt, camera); this.teaGiftActivity.update(dt, camera);
-      this.incenseActivity.update(dt, camera); this.wardrobeActivity.update(dt, camera); this.bedroomCutscene.update(dt, camera); return;
+      this.clearTableActivity.update(dt, camera); this.incenseActivity.update(dt, camera); this.wardrobeActivity.update(dt, camera); this.bedroomCutscene.update(dt, camera); return;
     }
+    this.updateAutonomousMomClearing(dt, indoorNpcs, dialogue, roomRefs);
     if (!playerPose || dialogue.isOpen) return;
     if (playerCtrl.posture !== "stand") { dialogue.setPrompt(i18n.pick("Đứng dậy (Hoặc nhấn WASD)", "Stand up (Or press WASD)")); this.activeSpot = { type: "stand" }; return; }
     let closest = null, best = Infinity;
@@ -60,14 +67,53 @@ export class InteriorInteractionController {
       if (d < 2.2 && d < best) { best = d; closest = { type: "npc", npc, label: `${i18n.pick("Trò chuyện với", "Talk to")} ${npc.name}${chore}` }; }
     }
     const teaQuestActive = this.hasEatenDinner && !this.hasGivenTeaGift;
-    const enLabels = { sink: "Wash hands at kitchen sink", dinner: "Sit for Tet reunion dinner", "tea-table": "Pour tea & gift Grandparents", "sofa-l": "Sit on living-room sofa", "sofa-r": "Sit on living-room sofa", wardrobe: "Open wardrobe & store clothes", bed: "Rest & sleep (End Day 22)", desk: "Sit at study desk", altar: "Light ancestral incense" };
+    const enLabels = { sink: "Wash hands at kitchen sink", dinner: "Sit for Tet reunion dinner", "tea-table": "Pour tea & gift Grandparents", "sofa-l": "Sit on living-room sofa", "sofa-r": "Sit on living-room sofa", wardrobe: "Open wardrobe & store clothes", bed: "Rest & sleep (End Day 22)", desk: "Sit at study desk", altar: "Light ancestral incense", "tv-off": "Turn off living-room TV before bed" };
     for (const s of this.spots) {
       if (s.type === "tea-gift" && !teaQuestActive) continue;
+      if (s.type === "tv-off" && (!this.hasLitIncense || this.hasTurnedOffTv)) continue;
+      if (s.type === "dinner" && this.hasEatenDinner && this.isTableCleared) continue;
       if (teaQuestActive && (s.id === "sofa-l" || s.id === "sofa-r")) continue;
       const d = Math.hypot(playerPose.x - s.x, playerPose.z - s.z);
-      if (d < s.radius && d < best) { best = d; closest = { ...s, label: i18n.isEn() ? (enLabels[s.id] || s.label) : s.label }; }
+      const customLbl = s.type === "dinner" && this.hasEatenDinner && !this.isTableCleared
+        ? i18n.pick("Phụ Mẹ dọn sạch bát đĩa trên mâm cơm", "Help Mom clear the dinner table")
+        : (i18n.isEn() ? (enLabels[s.id] || s.label) : s.label);
+      if (d < s.radius && d < best) { best = d; closest = { ...s, label: customLbl }; }
     }
     this.activeSpot = closest; dialogue.setPrompt(closest ? closest.label : null);
+  }
+
+  /** If the player doesn't help after dinner, Mom genuinely shuttles dishes from table to sink until spotless. */
+  updateAutonomousMomClearing(dt, indoorNpcs, dialogue, roomRefs) {
+    if (!this.hasEatenDinner || this.isTableCleared || dialogue.isOpen || !roomRefs?.feastItems) return;
+    const mom = indoorNpcs[0];
+    if (!mom) return;
+    const left = roomRefs.feastItems.filter((it) => it.visible && !it.userData.cleared);
+    if (!left.length) {
+      this.isTableCleared = true; mom.setSpecialHint(false);
+      mom.currentChoreLabel = "đang nghỉ tay sau khi dọn sạch mâm cơm"; return;
+    }
+    this.momClearTimer += dt;
+    if (this.momClearTimer < 5.5) return;
+    this.momClearTimer = 0;
+    this.momAtTable = !this.momAtTable;
+    if (this.momAtTable) {
+      mom.assignTask(8.35, 0.35, 0, false, [[9.45, -1.10]], 0.46, { label: "đang thu dọn bát đũa trên bàn ăn", anim: "arrange", prop: "bowl" });
+    } else {
+      const nextDish = left[left.length - 1];
+      nextDish.userData.cleared = true; nextDish.visible = false;
+      mom.assignTask(9.95, -2.35, Math.PI / 2, false, [[9.45, -1.10]], 0.46, { label: "đang mang bát đũa ra chậu rửa", anim: "wash", prop: "bowl" });
+    }
+  }
+
+  /** Plays Mom's pre-clearing dialogue first, then launches the interactive 3D table-clearing activity. */
+  startClearTableFlow({ camera, playerCtrl, momNpc, feastItems, dialogue }) {
+    const name = playerCtrl.playerName || "con";
+    dialogue.setPrompt(null); momNpc?.setTalking(true);
+    dialogue.startDialogue(Day22HiddenTasksDialogue.getMomClearDishesLines(name), () => {
+      momNpc?.setTalking(false); playerCtrl.cameraLockedByActivity = true;
+      momNpc?.assignTask(8.35, 0.35, 0, false, [[9.45, -1.10]], 0.46, { label: "đang dọn bát đũa cùng con", anim: "arrange", prop: "bowl" });
+      this.clearTableActivity.start({ camera, playerCtrl, momNpc, feastItems, dialogue, hudBanner: this.hud, onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.isTableCleared = true; } });
+    });
   }
 
   /** Triggers the active 3D interaction (Sink, Dinner, Altar Incense, Wardrobe, Sleep Film, or NPC chat). */
@@ -78,14 +124,35 @@ export class InteriorInteractionController {
     if (spot.type === "sit") { playerCtrl.setPosture("sit", spot.seat, spot.yaw, spot.box); return; }
     if (spot.type === "npc") {
       spot.npc.setTalking(true);
+      if (spot.npc.hasSpecialHint && spot.npc.role === "grandma") {
+        dialogue.startDialogue(Day22HiddenTasksDialogue.getGrandmaHeartLines(name), () => {
+          spot.npc.setTalking(false); spot.npc.setSpecialHint(false);
+          tetClockService.awardBonus("d22-grandma-heart", 1, "Ấm áp tình thân", "Warm check-in with Grandma");
+        }); return;
+      }
+      if (spot.npc.hasSpecialHint && spot.npc.role === "mom" && !this.isTableCleared) {
+        this.startClearTableFlow({ camera, playerCtrl, momNpc: spot.npc, feastItems: roomRefs?.feastItems, dialogue });
+        return;
+      }
       const dMap = { mom: Day22FamilyDialogue.getMomDialogue(this.hasWashedHands, name), dad: Day22FamilyDialogue.getDadDialogue(name), grandma: Day22FamilyDialogue.getGrandmaDialogue(name) };
       dialogue.startDialogue(dMap[spot.npc.role] || Day22FamilyDialogue.getGrandpaDialogue(name), () => spot.npc.setTalking(false)); return;
+    }
+    if (spot.type === "tv-off") {
+      this.hasTurnedOffTv = true; dialogue.setPrompt(null);
+      if (roomRefs?.tvController) roomRefs.tvController.isOff = true;
+      interiorScene.traverse((o) => { if (o.isMesh && o.userData?.isTvScreen) o.material.color.setHex(0x0b0f14); });
+      tetClockService.awardBonus("d22-tv-off", 1, "Tiết kiệm & chu đáo tắt TV", "Turned off TV before bed");
+      return;
     }
     if (spot.type === "sink") {
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true;
       this.sinkActivity.start({ interiorScene, camera, playerCtrl, hudBanner: this.hud, onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.hasWashedHands = true; questManager?.completeQuest("wash-hands"); } }); return;
     }
     if (spot.type === "dinner") {
+      if (this.hasEatenDinner && !this.isTableCleared) {
+        this.startClearTableFlow({ camera, playerCtrl, momNpc: indoorNpcs[0], feastItems: roomRefs?.feastItems, dialogue });
+        return;
+      }
       if (!this.hasWashedHands) { dialogue.startDialogue([{ speaker: "Mẹ", text: "Rửa tay ở bồn rửa bên góc bếp rồi mới vào ăn cơm con nhé!", enText: "Please wash your hands at the kitchen sink before sitting down for dinner!" }]); return; }
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true;
       this.dinnerActivity.start({ interiorScene, camera, playerCtrl, indoorNpcs, hudBanner: this.hud, subtitleSetter: (t) => this.hud.setSubtitle(t), onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.hasEatenDinner = true; HomeFamilySpawner.assignPostDinnerTasks(indoorNpcs); questManager?.completeQuest("family-dinner"); } }); return;
@@ -100,12 +167,12 @@ export class InteriorInteractionController {
     }
     if (spot.type === "wardrobe") {
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true;
-      this.wardrobeActivity.start({ interiorScene, playerCtrl, roomRefs, hudBanner: this.hud, subtitleSetter: (t) => this.hud.setSubtitle(t), onComplete: () => { playerCtrl.cameraLockedByActivity = false; } }); return;
+      this.wardrobeActivity.start({ interiorScene, playerCtrl, roomRefs, hudBanner: this.hud, subtitleSetter: (t) => this.hud.setSubtitle(t), onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.hasStoredWardrobe = true; } }); return;
     }
     if (spot.type === "sleep") {
       if (this.hasEatenDinner && !this.hasLitIncense) { dialogue.startDialogue([{ speaker: "Ông", text: "Cháu ra bàn thờ gian giữa thắp nén hương báo cáo tổ tiên rồi hẵng lên ngủ nhé!", enText: "Please light incense at the ancestral altar in the living room before heading to bed!" }]); return; }
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true; villageMusic?.fadeOut(2200);
-      this.bedroomCutscene.start({ interiorScene, playerCtrl, roomRefs, setCinematicMode: (v) => this.hud.setCinematicMode(v), setSubtitle: (t) => this.hud.setSubtitle(t), setFade: (o) => this.hud.setFade(o), onComplete: async () => { await loadingScreen.runTransition(i18n.pick("✨ Ngày 22 Tháng Chạp Hoàn Thành!", "✨ 22nd of Lunar December Completed!"), i18n.pick("Chào đón nắng sớm Ngày 23 Tháng Chạp — đi Chợ Tết cùng Mẹ", "Welcome the morning of the 23rd — Tet Market with Mom"), async () => { playerCtrl.cameraLockedByActivity = false; playerCtrl.standUp(-5.6, -2.5); questManager?.completeQuest("sleep-day-22"); onWakeDay23?.(); }); } });
+      this.bedroomCutscene.start({ interiorScene, playerCtrl, roomRefs, skipWardrobe: this.hasStoredWardrobe, setCinematicMode: (v) => this.hud.setCinematicMode(v), setSubtitle: (t) => this.hud.setSubtitle(t), setFade: (o) => this.hud.setFade(o), onComplete: async () => { await loadingScreen.runTransition(i18n.pick("✨ Ngày 22 Tháng Chạp Hoàn Thành!", "✨ 22nd of Lunar December Completed!"), i18n.pick("Chào đón nắng sớm Ngày 23 Tháng Chạp — đi Chợ Tết cùng Mẹ", "Welcome the morning of the 23rd — Tet Market with Mom"), async () => { playerCtrl.cameraLockedByActivity = false; playerCtrl.standUp(-5.6, -2.5); questManager?.completeQuest("sleep-day-22"); tetClockService.startNewDay(7 * 60 + 30, { targetMin: 12 * 60, viLabel: "Thả cá Ông Táo", enLabel: "Release Carp" }); onWakeDay23?.(); }); } });
     }
   }
 }

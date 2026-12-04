@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { MixamoVrmRetargeter } from "../infrastructure/MixamoVrmRetargeter.js";
+import { PlayerPostureHelper } from "./PlayerPostureHelper.js";
 
 /**
- * Manages VRM Mixamo animation clips, clean fade transitions, sitting, and contextual jumps.
+ * Manages VRM Mixamo animation clips, clean fade transitions, sitting, polite bowing, and contextual jumps.
  */
 export class PlayerAnimationStateMachine {
   /** Initializes the animation mixer and Mixamo retargeter for a loaded VRM scene. */
@@ -10,24 +11,23 @@ export class PlayerAnimationStateMachine {
     this.vrm = vrm; this.mixer = new THREE.AnimationMixer(vrm.scene);
     this.retargeter = new MixamoVrmRetargeter();
     this.actions = new Map(); this.currentAction = null; this.activeJumpAction = null;
+    this.activeBowAction = null; this.proceduralBowTime = -1;
   }
 
-  /** Loads and retargets Idle, Walk, Run, Jump, Sit, and optional Lie clips. */
+  /** Loads and retargets Idle, Walk, Run, Jump, Sit, and optional Lie/Bow clips. */
   async loadDefaultClips() {
     const clips = [
       ["Idle", "/animations/Standing Idle.fbx", false], ["Walk", "/animations/Walking.fbx", false],
       ["Run", "/animations/Slow Run60fps.fbx", false], ["JumpStand", "/animations/Jumping.fbx", false],
       ["JumpForward", "/animations/Forward Jump.fbx", false], ["Sit", "/animations/Sitting.fbx", true],
-      ["Lie", "/animations/Lying.fbx", true],
+      ["Lie", "/animations/Lying.fbx", true], ["Bow", "/animations/Quick Informal Bow.fbx", false],
     ];
     for (const [name, url, keepRoot] of clips) {
       try { this.actions.set(name, this.mixer.clipAction(await this.retargeter.loadClip(url, this.vrm, name, keepRoot))); }
-      catch (err) { if (name !== "Lie") console.warn(`Skipped ${name}:`, err.message); }
+      catch (err) { if (name !== "Lie" && name !== "Bow") console.warn(`Skipped ${name}:`, err.message); }
       await new Promise((r) => requestAnimationFrame(r));
     }
-    this.playClip("Idle");
-    this.mixer.update(0.45);
-    this.vrm.update(0.016);
+    this.playClip("Idle"); this.mixer.update(0.45); this.vrm.update(0.016);
   }
 
   /** Plays Sitting.fbx forward (stand -> sit) or reverses smoothly in-place (sit -> stand). */
@@ -82,10 +82,19 @@ export class PlayerAnimationStateMachine {
     return { isJumping: true, isForward, airborneFactor: isForward && p >= 0.24 && p <= 0.49 ? 1.0 : 0.0 };
   }
 
-  /** Updates locomotion/jump state blending (Idle, Walk, Shift-Run) and advances the AnimationMixer. */
+  /** Triggers a calm polite bow using Mixamo Quick Formal Bow.fbx if available, or procedural VRM fallback. */
+  triggerBow() {
+    const bow = this.actions.get("Bow");
+    if (bow) { bow.clampWhenFinished = true; this.activeBowAction = bow; this.playClip("Bow", true, 0.88); }
+    else { this.playClip("Idle", false, 1.0); this.proceduralBowTime = 0; }
+  }
+
+  /** Updates locomotion/jump/bow state blending and advances the AnimationMixer. */
   update(dt, speed, isSprinting = false) {
     const useRun = isSprinting && speed > 2.6 && this.actions.has("Run");
-    if (this.activeJumpAction) {
+    if (this.activeBowAction) {
+      if (this.activeBowAction.time >= Math.max(0.1, this.activeBowAction.getClip().duration - 0.16)) { this.activeBowAction = null; this.playClip("Idle", false, 1.0); }
+    } else if (this.activeJumpAction) {
       if (this.activeJumpAction.time >= Math.max(0.1, this.activeJumpAction.getClip().duration - 0.16)) {
         this.activeJumpAction = null;
         if (useRun) this.playClip("Run", false, Math.max(0.85, speed / 4.4));
@@ -95,5 +104,9 @@ export class PlayerAnimationStateMachine {
     else if (speed > 0.08) this.playClip("Walk", false, Math.max(0.45, speed / 2.45));
     else this.playClip("Idle", false, 1.0);
     this.mixer.update(dt);
+    if (this.proceduralBowTime >= 0) {
+      this.proceduralBowTime += dt;
+      if (!PlayerPostureHelper.applyProceduralBow(this.vrm, this.proceduralBowTime)) this.proceduralBowTime = -1;
+    }
   }
 }

@@ -35,14 +35,16 @@ export class HomeFamilySpawner {
       mom?.assignTask(1.62, 2.10, -0.50, false, [[5.45, -1.55], [4.20, 0.65], [2.60, 1.45]]);
       dialogue.startDialogue(Day22FamilyDialogue.getFirstEntryWelcome(playerName), () => {
         indoorNpcs.forEach((n) => n.setTalking(false));
+        grandma?.setSpecialHint(true);
         onFinish?.();
       });
     }, 1850);
   }
 
-  /** Sends each family member to natural post-dinner positions with matching chore labels & props. */
+  /** Sends Mom to bustle over to the sink with dirty dishes (golden "..." hint), and family to relax. */
   static assignPostDinnerTasks(indoorNpcs) {
-    indoorNpcs[0]?.assignTask(9.1, -4.75, Math.PI, false, [[8.6, -0.2]], 0.46, { label: "đang dọn dẹp kệ bếp", anim: "wipe", prop: "cloth" });
+    indoorNpcs[0]?.assignTask(9.95, -2.35, Math.PI / 2, false, [[8.35, 0.35], [9.45, -1.10]], 0.46, { label: "đang tất bật dọn bát đũa ra chậu rửa", anim: "wash", prop: "bowl" });
+    indoorNpcs[0]?.setSpecialHint(true);
     indoorNpcs[1]?.assignTask(1.52, -1.25, -Math.PI / 2, true, [[9.65, 0.0], [5.4, 0.0], [4.2, -1.45], [2.55, -2.05], [1.05, -2.05], [1.05, -1.25]], 0.56, { label: "đang ngồi nghỉ uống trà", anim: "sip", prop: "cup" });
     indoorNpcs[2]?.assignTask(-1.52, -1.25, Math.PI / 2, true, [[5.4, 1.2], [4.2, -1.45], [2.55, -2.15], [-1.05, -2.15], [-1.05, -1.25]], 0.56, { label: "đang ngồi nghỉ uống trà", anim: "sip", prop: "cup" });
     indoorNpcs[3]?.assignTask(2.45, -3.55, Math.PI, false, [[5.4, 0.0], [4.2, -1.45], [2.45, -2.2]], 0.46, { label: "đang xem TẾT SUM VẦY trên VTV3", anim: "idle", prop: "none" });
