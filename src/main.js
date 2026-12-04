@@ -7,6 +7,7 @@ import { IntroCutsceneController } from "./application/intro/IntroCutsceneContro
 import { HouseInteriorController } from "./application/interior/HouseInteriorController.js";
 import { VillageMusicController } from "./infrastructure/VillageMusicController.js";
 import { TetHudBarPresenter } from "./presentation/TetHudBarPresenter.js";
+import { Day22MiniGamePresenter } from "./presentation/Day22MiniGamePresenter.js";
 
 const viewport = document.getElementById("viewport-container");
 const application = new VillageMapApplication(viewport);
@@ -15,9 +16,23 @@ const introOverlay = new IntroOverlayPresenter();
 const loadingScreen = new LoadingScreenPresenter();
 const villageMusic = new VillageMusicController();
 const tetHud = new TetHudBarPresenter({ villageMusic, application });
+const cinemaHud = new Day22MiniGamePresenter();
 new GameCursorPresenter();
 
 let isEnteringVillage = false;
+let villageReadyPromise = null;
+
+/** Ensures the village map & player VRM are built in the background (idempotent). */
+function ensureVillageReady() {
+  if (!villageReadyPromise) {
+    villageReadyPromise = (async () => {
+      await application.start();
+      minimap.initialize();
+      await application.preparePlayer();
+    })();
+  }
+  return villageReadyPromise;
+}
 
 /** Smoothly masks the intro-to-village switch behind the Tet loading screen. */
 async function enterVillageSmoothly(skipRequested) {
@@ -28,13 +43,13 @@ async function enterVillageSmoothly(skipRequested) {
     "Mở cổng làng và chuẩn bị không khí đón xuân",
     async () => {
       if (skipRequested) introController.skipIntro();
-      await application.playerReadyPromise;
+      await ensureVillageReady();
       application.setAtmosphere(true);
       minimap.refreshBackdrop();
-      tetHud.setVisible(true);
       villageMusic.start();
     }
   );
+  application.startEntryFlyover(cinemaHud, () => tetHud.setVisible(true));
 }
 
 const introController = new IntroCutsceneController(
@@ -45,23 +60,25 @@ const introController = new IntroCutsceneController(
 
 introOverlay.bindEvents(
   (name) => { application.setPlayerName(name); introController.setPlayerName(name); introController.startPlayback(); },
-  (name) => { application.setPlayerName(name); introController.setPlayerName(name); enterVillageSmoothly(true); }
+  (name) => { application.setPlayerName(name); introController.setPlayerName(name); introController.skipToDisembark(); }
 );
 
 application.setIntroController(introController);
+application.setLoadingScreen(loadingScreen);
 application.setInteriorController(new HouseInteriorController({
   renderer: application.environment.renderer, camera: application.environment.camera,
   villageScene: application.environment.scene, loadingScreen, villageMusic,
   onWakeDay23: () => { application.setAtmosphere(false); minimap.refreshBackdrop(); },
 }));
 application.setCameraObserver((pos, target, playerPose, questTarget) => minimap.updateCamera(pos, target, playerPose, questTarget));
-application.start();
-minimap.initialize();
 
 (async () => {
-  loadingScreen.setProgress(45, "Đang tải nhân vật và khung cảnh bến xe...");
+  await loadingScreen.waitFrames(2);
+  loadingScreen.setProgress(40, "Đang tải nhân vật và khung cảnh bến xe...");
   await introController.initialize();
   loadingScreen.setProgress(100, "Sẵn sàng khởi hành!");
   await loadingScreen.waitFrames(3);
   loadingScreen.hide();
+  if (!application.isLoopRunning) { application.isLoopRunning = true; application.animate(); }
+  setTimeout(() => ensureVillageReady(), 250);
 })();

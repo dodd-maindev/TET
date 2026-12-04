@@ -48,7 +48,9 @@ export class PlayerCharacterController {
       this.vrm.scene.add(this.nameplate, this.speechBubble); this.scene.add(this.vrm.scene);
       this.animState = new PlayerAnimationStateMachine(this.vrm);
       await this.animState.loadDefaultClips();
-      this.cameraRig.environment.renderer.compile(this.scene, this.cameraRig.camera);
+      const r = this.cameraRig.environment.renderer;
+      if (r.compileAsync) await r.compileAsync(this.scene, this.cameraRig.camera);
+      else r.compile(this.scene, this.cameraRig.camera);
       this.cameraRig.setMode("third", this.vrm.scene);
     } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
   }

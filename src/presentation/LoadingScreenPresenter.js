@@ -8,36 +8,40 @@ export class LoadingScreenPresenter {
     this.titleEl = document.getElementById("loading-title");
     this.subtitleEl = document.getElementById("loading-subtitle");
     this.barFillEl = document.getElementById("loading-bar-fill");
+    this.isVisible = true;
   }
 
   /** Shows the loading overlay with custom title, subtitle, and progress percentage (0-100). */
   show(title, subtitle = "", progress = 25) {
     if (!this.root) return;
+    this.isVisible = true;
     if (this.titleEl) this.titleEl.textContent = title;
     if (this.subtitleEl) this.subtitleEl.textContent = subtitle;
     this.setProgress(progress);
     this.root.classList.remove("hidden");
   }
 
-  /** Updates the loading progress bar and optional status subtitle. */
+  /** Updates the GPU-composited loading progress bar (scaleX) and optional status subtitle. */
   setProgress(percent, subtitle) {
-    if (this.barFillEl) this.barFillEl.style.width = `${Math.max(8, Math.min(100, percent))}%`;
+    if (this.barFillEl) this.barFillEl.style.transform = `scaleX(${Math.max(0.08, Math.min(1, percent / 100))}) translateZ(0)`;
     if (subtitle && this.subtitleEl) this.subtitleEl.textContent = subtitle;
   }
 
   /** Smoothly fades out the loading overlay. */
   hide() {
+    this.isVisible = false;
     if (this.root) this.root.classList.add("hidden");
   }
 
   /** Wraps an async scene transition in a smooth fade-in -> work -> settle -> fade-out sequence. */
   async runTransition(title, subtitle, task) {
-    this.show(title, subtitle, 30);
-    await this.waitMs(360);
-    this.setProgress(70);
+    this.show(title, subtitle, 25);
+    await this.waitFrames(4);
+    await this.waitMs(260);
+    this.setProgress(65);
     await task();
     this.setProgress(100);
-    await this.waitFrames(3);
+    await this.waitFrames(4);
     this.hide();
   }
 

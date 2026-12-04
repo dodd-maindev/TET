@@ -1,4 +1,4 @@
-import { Day22FamilyDialogue } from "../../domain/Day22FamilyDialogue.js";
+import { Day22FamilyDialogue } from "../../domain/day22/Day22FamilyDialogue.js";
 import { Day22MiniGamePresenter } from "../../presentation/Day22MiniGamePresenter.js";
 import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { SinkWashActivity } from "./SinkWashActivity.js";

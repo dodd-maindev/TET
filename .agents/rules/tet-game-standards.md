@@ -6,7 +6,11 @@ trigger: always_on
 
 ## 1. Emotional Direction & Visual Authenticity
 - **Authentic Vietnamese Storytelling**: Preserve genuine Vietnamese Tet atmosphere — intro takes place on the afternoon of **22 Tháng Chạp** (catching the bus home from a modern sunset city with high-rises, arriving home in time to start Day 1 on 23 Tháng Chạp), transitioning cleanly to open Vietnamese countryside (patchwork rice paddies with raised earthen bunds, grassy roadside verges, connected concrete utility poles with sagging power lines, sparse roadside trees planted strictly on the verge — never floating inside paddies).
-- **Smooth Cinematic Pacing**: Never snap cameras, character rotations, eyelids, or scenery abruptly. Use smoothstep/lerp easing for camera pans, slow natural eyelid open/close (~0.8–1.1s), and short fade-through-black transitions (~1.6s) when jumping across time or space (e.g., City → Countryside).
+- **Smooth, Unhurried Cinematic Pacing ("Lắng Đọng") — STRICT RULE FOR ALL FUTURE DAYS**: This is a contemplative Vietnamese Tet cinematic story game, NEVER an arcade rush.
+  - Scenic/village camera flyovers MUST last **`11–14 seconds`** with `smootherstep` easing (`t³(t(6t-15)+10)`) and 2–3 poetic subtitles — NEVER rush in 4–5s.
+  - Door openings, room entries, and emotional beats MUST take **`2.2–2.8 seconds`** with natural breathing room.
+  - Character animations (`Sitting.fbx`, bowing, waking, walking into cutscenes) MUST run at calm natural human speed (`0.85x–1.0x`, NEVER sped up to `1.35x–1.65x`).
+  - Never snap cameras, character rotations, eyelids, or scenery abruptly; use slow natural eyelid open/close (~0.9–1.2s) and gentle fade-through-black transitions (~1.8–2.2s).
 - **Synchronized Audio & Smooth Crossfades**: Match sound to visuals — progressive diesel engine & tire rumble growing louder as the bus approaches, dual-tone horn, pneumatic door hiss. NEVER abruptly cut (`audio.pause()`) background music between scenes; ALWAYS use smooth fade-out / fade-in crossfades (`1.0–2.8s`) and keep all chapter BGM in a unified musical palette (Vietnamese pentatonic C major / A minor, dan tranh, felt piano, bamboo flute).
 
 ## 2. Smooth Loading & Scene Transitions

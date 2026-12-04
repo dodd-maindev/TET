@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
-import { DinnerFeastConfig } from "../../domain/DinnerFeastConfig.js";
+import { DinnerFeastConfig } from "../../domain/day22/DinnerFeastConfig.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 
 /**
@@ -27,7 +27,7 @@ export class ChopstickDinnerActivity {
     const px = playerCtrl.vrm?.scene.position.x ?? 7.7, pz = playerCtrl.vrm?.scene.position.z ?? 3.6;
     const route = pz > 3.05
       ? [new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, Math.min(pz, 3.72)), new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, 2.91), new THREE.Vector3(7.70, 0, 2.91)]
-      : [6.05, 9.35, 0.55, 2.52];
+      : [6.55, 8.85, 1.08, 2.52];
     playerCtrl.setPosture("sit", [7.70, 0, 3.38], Math.PI, route);
     const seats = [[8.15, 0.78, 0, null], [9.12, 1.80, -Math.PI / 2, [9.65, 0.2]], [6.28, 1.80, Math.PI / 2, [5.45, 0.4]], [7.25, 0.78, 0, null]];
     indoorNpcs.forEach((n, i) => {

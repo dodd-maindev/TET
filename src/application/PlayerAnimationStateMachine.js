@@ -23,8 +23,11 @@ export class PlayerAnimationStateMachine {
     for (const [name, url, keepRoot] of clips) {
       try { this.actions.set(name, this.mixer.clipAction(await this.retargeter.loadClip(url, this.vrm, name, keepRoot))); }
       catch (err) { if (name !== "Lie") console.warn(`Skipped ${name}:`, err.message); }
+      await new Promise((r) => requestAnimationFrame(r));
     }
     this.playClip("Idle");
+    this.mixer.update(0.45);
+    this.vrm.update(0.016);
   }
 
   /** Plays Sitting.fbx forward (stand -> sit) or reverses smoothly in-place (sit -> stand). */
@@ -34,15 +37,15 @@ export class PlayerAnimationStateMachine {
     if (reverse && this.currentAction === sit) {
       sit.paused = false;
       sit.time = Math.min(2.85, sit.time > 0.2 ? sit.time : 2.85);
-      sit.timeScale = -1.65;
+      sit.timeScale = -1.05;
       sit.play();
       return true;
     }
-    if (this.currentAction && this.currentAction !== sit) this.currentAction.fadeOut(0.2);
+    if (this.currentAction && this.currentAction !== sit) this.currentAction.fadeOut(0.25);
     sit.reset();
     sit.setLoop(THREE.LoopOnce, 1);
     sit.clampWhenFinished = true;
-    sit.timeScale = 1.35;
+    sit.timeScale = 0.92;
     sit.fadeIn(0.2).play();
     this.currentAction = sit;
     return true;

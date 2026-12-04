@@ -23,6 +23,9 @@ export class PlayerCameraRig {
     this.allowPointerLock = true;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
+    this._pivot = new THREE.Vector3(); this._dir = new THREE.Vector3(); this._negDir = new THREE.Vector3();
+    this._thirdPos = new THREE.Vector3(); this._thirdLook = new THREE.Vector3(); this._look = new THREE.Vector3();
+    this._euler = new THREE.Euler(0, 0, 0, "YXZ");
 
     const dom = environment.renderer.domElement;
     dom.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -72,36 +75,33 @@ export class PlayerCameraRig {
     const targetBlend = this.isHoldingOverview ? 1 : 0;
     this.overviewBlend += (targetBlend - this.overviewBlend) * Math.min(1, dt * 6.5);
 
-    const pivot = new THREE.Vector3(playerPos.x, playerPos.y + 1.38, playerPos.z);
-    const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(this.pitch, this.yaw, 0, "YXZ"));
+    const pivot = this._pivot.set(playerPos.x, playerPos.y + 1.38, playerPos.z);
+    const dir = this._dir.set(0, 0, -1).applyEuler(this._euler.set(this.pitch, this.yaw, 0, "YXZ"));
     let allowedDist = this.currentDistance;
     if (this.occluderMeshes.length > 0) {
-      this.raycaster.set(pivot, dir.clone().negate());
+      this.raycaster.set(pivot, this._negDir.copy(dir).negate());
       this.raycaster.far = this.currentDistance + 0.25;
       const hits = this.raycaster.intersectObjects(this.occluderMeshes, false);
       if (hits.length > 0) allowedDist = Math.max(0.58, hits[0].distance - 0.26);
     }
     const pullRate = allowedDist < this.effectiveDistance ? 24 : 7;
     this.effectiveDistance += (allowedDist - this.effectiveDistance) * Math.min(1, dt * pullRate);
-    const thirdPos = pivot.clone().addScaledVector(dir, -this.effectiveDistance);
+    const thirdPos = this._thirdPos.copy(pivot).addScaledVector(dir, -this.effectiveDistance);
     thirdPos.y = Math.max(playerPos.y + 0.45, thirdPos.y);
     if (this.roomBounds) {
       thirdPos.x = Math.max(this.roomBounds.minX, Math.min(this.roomBounds.maxX, thirdPos.x));
       thirdPos.z = Math.max(this.roomBounds.minZ, Math.min(this.roomBounds.maxZ, thirdPos.z));
       thirdPos.y = Math.min(this.roomBounds.maxY, thirdPos.y);
     }
-    const thirdLook = pivot.clone().addScaledVector(dir, 5);
-
+    const thirdLook = this._thirdLook.copy(pivot).addScaledVector(dir, 5);
     const b = this.overviewBlend;
     if (b < 0.002) {
-      this.camera.position.copy(thirdPos);
-      this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+      this.camera.position.copy(thirdPos); this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
       this.environment.controls.target.copy(thirdLook);
     } else {
       this.camera.position.lerpVectors(thirdPos, this.overviewPos, b);
-      const lookTarget = new THREE.Vector3().lerpVectors(thirdLook, this.overviewLook, b);
-      this.camera.lookAt(lookTarget);
-      this.environment.controls.target.copy(lookTarget);
+      this._look.lerpVectors(thirdLook, this.overviewLook, b);
+      this.camera.lookAt(this._look); this.environment.controls.target.copy(this._look);
     }
   }
 }

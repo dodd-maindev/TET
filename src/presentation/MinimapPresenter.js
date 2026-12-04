@@ -21,6 +21,7 @@ export class MinimapPresenter {
     this.homes = FamilyHomeDefinition.getAllHomes();
     this.hoveredItem = null;
     this.selectedId = null;
+    this.lastRenderTime = 0;
   }
 
   /** Registers mouse hover, click-to-fly, atmosphere toggle, and collapse listeners. */
@@ -82,8 +83,11 @@ export class MinimapPresenter {
 
   /** Captures and applies the real 3D orthographic aerial view as the minimap backdrop. */
   refreshBackdrop() { this.renderer.setBackdropCanvas(this.application.captureMinimapSnapshot()); }
-  /** Re-renders the minimap with the live player position marker, quest route, and camera view. */
+  /** Re-renders the minimap at a smooth 20 FPS cadence (instant on hover) to save 2D canvas CPU. */
   updateCamera(cameraPos, cameraTarget, playerPose, questTarget) {
+    const now = performance.now();
+    if (!this.hoveredItem && now - this.lastRenderTime < 50) return;
+    this.lastRenderTime = now;
     this.renderer.render({
       zones: this.zones, homes: this.homes, hoveredId: this.hoveredItem?.id || null,
       selectedId: this.selectedId, cameraPos, cameraTarget, playerPose, questTarget,

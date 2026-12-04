@@ -5,6 +5,7 @@ import { InteriorInteractionController } from "./InteriorInteractionController.j
 import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
+import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js";
 
 /**
  * Manages entering and exiting every village house with room-clamped camera and indoor cooking parents.
@@ -76,11 +77,45 @@ export class HouseInteriorController {
   /** Enters the nearby house or exits the current interior when E or the button is triggered. */
   triggerActiveDoor() { if (!this.isTransitioning && this.playerController?.vrm) { if (this.isInside() && this.isNearExitDoor) this.exitHouse(); else if (!this.isInside() && this.nearbyPortal) this.enterHouse(this.nearbyPortal); } }
 
+  /** Plays a smooth 1.1s door-opening + walk-across-threshold animation before transitioning inside. */
+  async playDoorEntryAnimation(portal) {
+    const doors = portal.id === "character-home" ? this.villageScene.userData.homeDoors : null;
+    const vrm = this.playerController?.vrm;
+    if (!doors || !vrm) return;
+    this.playerController.velocity.set(0, 0, 0);
+    this.playerController.posture = "busy_3d";
+    const inYaw = portal.exitYaw + Math.PI;
+    vrm.scene.rotation.set(0, inYaw, 0);
+    const startPos = vrm.scene.position.clone();
+    const targetPos = new THREE.Vector3(portal.doorX - Math.sin(portal.exitYaw) * 0.55, startPos.y, portal.doorZ - Math.cos(portal.exitYaw) * 0.55);
+    const t0 = performance.now();
+    await new Promise((resolve) => {
+      const tick = (now) => {
+        const t = Math.min(1, (now - t0) / 2300);
+        const open = Math.min(1, t / 0.52), sOpen = open * open * open * (open * (open * 6 - 15) + 10);
+        doors.leftPivot.rotation.y = sOpen * 1.35; doors.rightPivot.rotation.y = -sOpen * 1.35;
+        if (t > 0.40) {
+          const w = (t - 0.40) / 0.60, sw = w * w * (3 - 2 * w);
+          vrm.scene.position.lerpVectors(startPos, targetPos, sw);
+          const groundY = this.playerController.collisionSystem?.getGroundHeight(vrm.scene.position.x, vrm.scene.position.z) ?? startPos.y;
+          vrm.scene.position.y = Math.max(startPos.y, groundY);
+          this.playerController.animState?.update(0.016, 1.4, false);
+        }
+        if (t < 1) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    this.playerController.posture = "stand";
+  }
+
   /** Smoothly transitions into the 3-bay house interior with wall-safe camera clamping. */
   async enterHouse(portal) {
     this.isTransitioning = true; this.setDoorPrompt(null);
     this.npcManager?.dialogue.setPrompt(null);
+    await this.playDoorEntryAnimation(portal);
     await this.loadingScreen.runTransition(`Đang vào ${portal.title}...`, "Không gian 3 gian ấm cúng đón xuân", async () => {
+      const doors = this.villageScene.userData.homeDoors;
+      if (doors) { doors.leftPivot.rotation.y = 0; doors.rightPivot.rotation.y = 0; }
       this.interiorScene = new THREE.Scene(); this.indoorNpcs = [];
       this.roomRefs = HouseInteriorSceneBuilder.build(this.interiorScene, portal);
       this.interiorCollision = new VillageCollisionSystem(); this.interiorCollision.collectFromScene(this.interiorScene);
@@ -89,7 +124,8 @@ export class HouseInteriorController {
         this.questManager?.completeQuest("enter-home-22");
       }
       const vrmScene = this.playerController.vrm.scene; this.villageScene.remove(vrmScene);
-      vrmScene.position.set(0, 0, 4.4); vrmScene.rotation.y = Math.PI; this.interiorScene.add(vrmScene);
+      this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
+      vrmScene.position.set(0, 0, 4.4); vrmScene.rotation.set(0, Math.PI, 0); this.interiorScene.add(vrmScene);
       const rig = this.playerController.cameraRig; rig.yaw = 0; rig.pitch = -0.18;
       rig.targetDistance = 3.8; rig.currentDistance = 3.8; rig.effectiveDistance = 3.8;
       rig.roomBounds = { minX: -10.85, maxX: 10.85, minZ: -5.95, maxZ: 5.95, maxY: 3.65 };
@@ -101,7 +137,10 @@ export class HouseInteriorController {
         if (b.max.y - b.min.y >= 1.5 && b.min.y < 3.6) walls.push(o);
       });
       rig.occluderMeshes = walls;
-      this.playerController.isIndoor = true; this.activePortal = portal; this.renderer.compile(this.interiorScene, this.camera);
+      this.playerController.isIndoor = true; this.activePortal = portal;
+      await this.loadingScreen.waitFrames(1);
+      if (this.renderer.compileAsync) await this.renderer.compileAsync(this.interiorScene, this.camera);
+      else this.renderer.compile(this.interiorScene, this.camera);
     });
     if (portal.id === "character-home" && !this.hasPlayedHomeWelcome) {
       this.hasPlayedHomeWelcome = true;
@@ -115,11 +154,15 @@ export class HouseInteriorController {
     this.isTransitioning = true; this.setDoorPrompt(null); const portal = this.activePortal;
     await this.loadingScreen.runTransition("Đang bước ra sân...", "Trở lại Làng Tết", async () => {
       const vrmScene = this.playerController.vrm.scene; this.interiorScene.remove(vrmScene);
-      vrmScene.position.set(portal.exitX, 0.1, portal.exitZ); vrmScene.rotation.y = portal.exitYaw; this.villageScene.add(vrmScene);
+      this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
+      SceneDisposalHelper.disposeScene(this.interiorScene, vrmScene);
+      vrmScene.position.set(portal.exitX, 0.1, portal.exitZ); vrmScene.rotation.set(0, portal.exitYaw, 0); this.villageScene.add(vrmScene);
       this.playerController.cameraRig.roomBounds = null; this.playerController.cameraRig.occluderMeshes = [];
       this.playerController.cameraRig.targetDistance = 5.8; this.playerController.cameraRig.effectiveDistance = 5.8;
       this.playerController.isIndoor = false; this.activePortal = null; this.interiorScene = null; this.indoorNpcs = [];
-      this.renderer.compile(this.villageScene, this.camera);
+      await this.loadingScreen.waitFrames(1);
+      if (this.renderer.compileAsync) await this.renderer.compileAsync(this.villageScene, this.camera);
+      else this.renderer.compile(this.villageScene, this.camera);
     });
     this.isTransitioning = false;
   }

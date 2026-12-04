@@ -1,4 +1,4 @@
-import { IntroSubtitleScript } from "../../domain/IntroSubtitleScript.js";
+import { IntroSubtitleScript } from "../../domain/day22/IntroSubtitleScript.js";
 import { IntroCameraDirector } from "./IntroCameraDirector.js";
 import { IntroBoardingBeats } from "./IntroBoardingBeats.js";
 

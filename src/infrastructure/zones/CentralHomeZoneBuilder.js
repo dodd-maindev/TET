@@ -27,8 +27,26 @@ export class CentralHomeZoneBuilder {
 
     this.addGardenWalls(group, archFactory);
     this.addCoupletsAndLanterns(group, archFactory, lanternLights, swayTargets);
+    this.addFrontDoors(group, scene);
     this.addCourtyardProps(group);
     scene.add(group);
+  }
+
+  /** Adds hinged Vietnamese wooden double doors with brass handles & warm interior glow at the house entrance. */
+  addFrontDoors(group, scene) {
+    const doorWood = new THREE.MeshStandardMaterial({ color: 0x5c2612, roughness: 0.58 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.3 });
+    const recess = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 2.16), new THREE.MeshBasicMaterial({ color: 0xffc878 }));
+    recess.position.set(0, 1.19, -0.84); group.add(recess);
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.12, 0.14), doorWood); lintel.position.set(0, 2.30, -0.78); group.add(lintel);
+    const makeLeaf = (side) => {
+      const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.22, 0.14), doorWood); jamb.position.set(side * 0.83, 1.21, -0.78); group.add(jamb);
+      const pivot = new THREE.Group(); pivot.position.set(side * 0.78, 0.1, -0.72);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.16, 0.08), doorWood); panel.position.set(-side * 0.38, 1.08, 0); pivot.add(panel);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 12), brass); ring.position.set(-side * 0.66, 1.05, 0.055); pivot.add(ring);
+      group.add(pivot); return pivot;
+    };
+    scene.userData.homeDoors = { leftPivot: makeLeaf(-1), rightPivot: makeLeaf(1) };
   }
 
   /** Encloses the courtyard with low weathered Vietnamese brick walls and front gate opening. */

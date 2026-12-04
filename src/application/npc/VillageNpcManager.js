@@ -1,5 +1,5 @@
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
-import { ReunionDialogueScript } from "../../domain/ReunionDialogueScript.js";
+import { ReunionDialogueScript } from "../../domain/day22/ReunionDialogueScript.js";
 
 /**
  * Orchestrates Tet Village NPCs, outdoor courtyard seats, and interactive F-key actions.
@@ -45,7 +45,7 @@ export class VillageNpcManager {
     if (!playerPose) return;
     if (this.dialogue.isOpen) { for (const n of this.npcs) if (n.group.visible) n.update(dt, playerPose); return; }
     if (this.playerCtrl && this.playerCtrl.posture !== "stand") {
-      this.dialogue.setPrompt("Đứng dậy (Nhấn F hoặc WASD)");
+      this.dialogue.setPrompt(this.playerCtrl.posture === "busy_3d" ? null : "Đứng dậy (Nhấn F hoặc WASD)");
       return;
     }
 

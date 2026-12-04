@@ -30,8 +30,17 @@ export class SeatPathfinder {
     }
 
     const L = minX - m, R = maxX + m, T = minZ - m, B = maxZ + m;
+    // If Start is slightly inside the obstacle box, step straight out to the nearest clear side first
+    let sx = px, sz = pz;
+    const prefix = [];
+    if (px >= minX - 0.02 && px <= maxX + 0.02 && pz >= minZ - 0.02 && pz <= maxZ + 0.02) {
+      const exits = [[L, pz, Math.abs(px - L)], [R, pz, Math.abs(px - R)], [px, T, Math.abs(pz - T)], [px, B, Math.abs(pz - B)]];
+      exits.sort((a, b) => a[2] - b[2]);
+      sx = exits[0][0]; sz = exits[0][1];
+      prefix.push(new THREE.Vector3(sx, y, sz));
+    }
     const nodes = [
-      [px, pz],
+      [sx, sz],
       [L, T], [R, T], [R, B], [L, B],
       [fx, fz],
     ];
@@ -66,6 +75,6 @@ export class SeatPathfinder {
 
     const path = [];
     for (let cur = n - 1; cur > 0; cur = prev[cur]) path.push(new THREE.Vector3(nodes[cur][0], y, nodes[cur][1]));
-    return path.reverse();
+    return [...prefix, ...path.reverse()];
   }
 }

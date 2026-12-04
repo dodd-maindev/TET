@@ -6,12 +6,13 @@ export class Day22FamilyDialogue {
   static getFirstEntryWelcome(playerName) {
     const name = playerName || "con";
     return [
-      { speaker: "Mẹ", text: `Ơ kìa… ${name}! Con về tới nhà rồi đấy à! Ông bà, bố nó ơi ra xem con về rồi này!` },
+      { speaker: "Bà", text: `Ơ kìa… ${name}! Cháu về tới nhà rồi đấy à! Ông ơi, bố mẹ nó ơi ra xem cháu về rồi này!` },
+      { speaker: "Mẹ", text: `Ôi con về rồi đấy à! Mẹ đang nấu dở nồi canh măng trong bếp, nghe bà gọi là chạy ra ngay!` },
       { speaker: "Bố", text: `Haha, về đúng lúc mâm cơm vừa dọn xong! Đi xe đường dài có mệt lắm không con?` },
-      { speaker: "Bà", text: "Về rồi đấy à cháu? Dạo này gầy đi đấy!" },
-      { speaker: name, text: "Cháu vẫn thế mà bà!" },
-      { speaker: "Ông", text: "Ở trên đấy học hành, làm việc có vất vả không?" },
-      { speaker: name, text: "Dạ cũng bình thường ông ạ." },
+      { speaker: "Bà", text: "Lại đây bà xem nào… dạo này trông hơi gầy đi đấy cháu!" },
+      { speaker: name, text: "Cháu vẫn khỏe re mà bà!" },
+      { speaker: "Ông", text: "Ở trên thành phố học hành, làm việc có vất vả lắm không cháu?" },
+      { speaker: name, text: "Dạ cũng bình thường ông ạ, chỉ mong mau đến Tết để về với cả nhà." },
       { speaker: "Mẹ", text: "Thôi đi đường xa mệt rồi, vào rửa tay ở bồn rửa góc bếp bên phải rồi ra ăn cơm nóng cùng cả nhà con nhé!" },
     ];
   }

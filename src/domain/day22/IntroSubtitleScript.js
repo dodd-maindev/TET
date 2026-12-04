@@ -17,7 +17,8 @@ export class IntroSubtitleScript {
       [71.5, 84.0, "Phố xá đã lùi lại phía sau, nhường chỗ cho cánh đồng lúa và gió chiều cuối năm."],
       [89.0, 104.0, "Ngoài kia nắng hoàng hôn nhuộm vàng những dãy núi xa xa trên con đường dẫn về quê…"],
       [110.0, 126.0, "Đi thật xa để trở về… về với mâm cơm nóng và tiếng cười của cả gia đình."],
-      [131.0, 137.5, "Bác Tài: \"Tới cổng làng rồi cháu ơi! Nhớ cầm kỹ hành lý nhé, chúc gia đình ăn Tết vui vẻ!\""],
+      [131.0, 137.0, "Bác Tài: \"Tới cổng làng rồi cháu ơi, của cháu hết 20k! Nhớ cầm kỹ hành lý nhé, chúc gia đình ăn Tết vui vẻ!\""],
+      [137.3, 143.8, "Bạn: \"Dạ cháu gửi bác 20k ạ! Cháu cảm ơn bác nhiều, chúc bác và gia đình năm mới ăn Tết thật vui vẻ, bình an ạ!\""],
       [144.5, 153.5, "Đã về tới đầu làng… Chào mừng về nhà ăn Tết!"],
     ];
     const found = cues.find(([s, e]) => t >= s && t <= e);

@@ -1,65 +1,38 @@
-/* Smooth Vietnamese Tet loading & scene-transition overlay */
+/* Serene studio-grade Vietnamese Tet loading overlay (immune to 15.6MB VRM GPU upload hitches) */
 .loading-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  background: radial-gradient(circle at 50% 42%, #3b130a 0%, #140705 72%, #090403 100%);
-  color: #fef3c7;
-  opacity: 1;
-  transition: opacity 0.45s ease;
-  pointer-events: auto;
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: radial-gradient(circle at 50% 42%, #47150a 0%, #180705 70%, #090403 100%);
+  color: #fef3c7; opacity: 1; pointer-events: auto;
+  will-change: opacity; contain: layout style paint;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-.loading-screen.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
+.loading-screen.hidden { opacity: 0; pointer-events: none; }
 
 .loading-emblem {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 3px solid rgba(251, 191, 36, 0.22);
-  border-top-color: #fbbf24;
-  border-right-color: #ef4444;
-  box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
-  animation: tet-spin 0.95s linear infinite;
+  width: 78px; height: 78px; border-radius: 50%;
+  background: url("/images/ui/icon-overview.png") center / cover no-repeat;
+  border: 2.5px solid rgba(253, 224, 71, 0.85);
+  will-change: transform, opacity; backface-visibility: hidden;
+  animation: tet-breathe 3.2s ease-in-out infinite;
 }
 
-.loading-title {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fde68a;
-}
-
-.loading-subtitle {
-  font-size: 13px;
-  color: #fca5a5;
-  opacity: 0.92;
-}
+.loading-title { font-size: 19px; font-weight: 800; letter-spacing: 0.04em; color: #fef08a; }
+.loading-subtitle { font-size: 13px; color: #fecaca; opacity: 0.9; }
 
 .loading-bar-track {
-  width: 220px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(254, 243, 199, 0.14);
+  width: 260px; height: 6px; border-radius: 999px;
+  background: rgba(254, 243, 199, 0.14); border: 1px solid rgba(251, 191, 36, 0.3);
   overflow: hidden;
 }
-
 .loading-bar-fill {
-  width: 35%;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #dc2626, #fbbf24);
-  transition: width 0.35s ease;
+  width: 100%; height: 100%; border-radius: 999px; transform-origin: left center;
+  background: linear-gradient(90deg, #b91c1c, #f59e0b, #fef08a);
+  transform: scaleX(0.15) translateZ(0); will-change: transform;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes tet-spin {
-  to { transform: rotate(360deg); }
+@keyframes tet-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.96); opacity: 0.88; }
+  50% { transform: translate3d(0, 0, 0) scale(1.05); opacity: 1; }
 }

@@ -56,7 +56,8 @@ export class IntroCutsceneController {
       onStartMusic: () => this.audio.play().catch(() => {}),
       onFinish: () => this.finishIntro(),
     };
-    this.renderer.compile(this.scene, this.camera);
+    if (this.renderer.compileAsync) await this.renderer.compileAsync(this.scene, this.camera);
+    else this.renderer.compile(this.scene, this.camera);
   }
 
   /** Updates the floating nameplate text on the intro VRM character. */
@@ -72,6 +73,22 @@ export class IntroCutsceneController {
       i += 1; this.audio.volume = Math.max(0, startVol * (1 - i / steps));
       if (i >= steps) { clearInterval(timer); this.audio.pause(); this.audio.currentTime = 0; }
     }, Math.max(20, durationMs / steps));
+  }
+  /** Skips to the bus-arrival disembark beat (t=138s); pressing Skip again enters the village directly. */
+  skipToDisembark() {
+    if (!this.isActive || !this.ctx) return;
+    if (this.elapsed >= 137.0) { this.finishIntro(); return; }
+    this.isPlaying = true; this.overlay.hideTitleScreen();
+    const { busGroup, doorMesh, busStopGroup, arrivalGateGroup, cityGround, paddyGround, horizonBackdrop, scrollingProps, phone, earphones, sfx } = this.ctx;
+    busGroup.position.set(1.8, 0, 0); doorMesh.position.z = 2.3;
+    busStopGroup.visible = false; cityGround.visible = false; paddyGround.visible = true;
+    if (horizonBackdrop) horizonBackdrop.horizonGroup.visible = true;
+    for (const p of scrollingProps) { p.userData.cityGroup.visible = false; p.userData.countryGroup.visible = true; }
+    arrivalGateGroup.position.z = 3.7; phone.visible = false; earphones.visible = false;
+    this.timeline.countrysideSwitched = true; this.timeline.arrivalHissPlayed = true; this.timeline.snaps.delete("exit");
+    this.fadeOutIntroAudio(700); sfx.stopAll(); sfx.playDoorHiss();
+    this.elapsed = 138.0;
+    const btn = document.getElementById("skip-intro-button"); if (btn) btn.textContent = "Vào thẳng Làng »";
   }
   /** Skips or finishes the intro with smooth audio fade-out and hands control to Tet Village. */
   skipIntro() { this.finishIntro(); }
@@ -91,7 +108,7 @@ export class IntroCutsceneController {
     this.timeline.update(this.elapsed, dt, this.ctx, this.isPlaying);
     if (this.nameplate) this.nameplate.visible = this.elapsed < 30 || this.elapsed >= 144;
     if (this.currentClip) this.mixer.update(dt);
-    if (((this.elapsed >= 19 && this.elapsed < 23.5) || (this.elapsed >= 144 && this.elapsed < 151)) && this.ctx.suitcase.visible) this.ctx.poseCtrl.applySuitcasePullPose(this.ctx.suitcase, this.ctx.vrm.scene.position.y);
+    if (((this.elapsed >= 19 && this.elapsed < 23.5) || (this.elapsed >= 144 && this.elapsed < 154)) && this.ctx.suitcase.visible) this.ctx.poseCtrl.applySuitcasePullPose(this.ctx.suitcase, this.ctx.vrm.scene.position.y);
     this.ctx.vrm.update(dt); this.renderer.render(this.scene, this.camera);
   }
   /** Updates intro camera aspect ratio on window resize. */

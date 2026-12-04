@@ -50,6 +50,7 @@ export class BusModelFactory {
     frontLower.position.set(0, 0.98, 4.76); bus.add(frontLower);
     const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(2.54, 1.3, 0.06), glassMat);
     frontGlass.position.set(0, 2.32, 4.78); bus.add(frontGlass);
+    bus.add(this.createLedRouteSign());
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.74, 0.12), bodyMat);
     backWall.position.set(0, 1.63, -4.76); bus.add(backWall);
     const step1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 1.45), darkMat);
@@ -85,5 +86,18 @@ export class BusModelFactory {
     }
     BusPassengersFactory.populate(bus);
     return { busGroup: bus, doorMesh, wheels };
+  }
+
+  /** Creates the glowing front LED route sign ("103A · BX MY DINH -> HUONG SON") above the windshield. */
+  static createLedRouteSign() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 72;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0b0f14"; ctx.fillRect(0, 0, 512, 72);
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 508, 68);
+    ctx.fillStyle = "#ff3b1f"; ctx.font = "900 42px monospace"; ctx.textBaseline = "middle"; ctx.fillText("103A", 18, 38);
+    ctx.fillStyle = "#4ade80"; ctx.font = "bold 25px monospace"; ctx.fillText("BX MỸ ĐÌNH ➔ HƯƠNG SƠN", 142, 38);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.32, 0.08), new THREE.MeshBasicMaterial({ map: tex }));
+    board.position.set(0, 2.86, 4.82); return board;
   }
 }
