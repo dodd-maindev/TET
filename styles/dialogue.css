@@ -36,12 +36,12 @@
 
 .dialogue-box {
   position: fixed;
-  bottom: 20px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(720px, 92vw);
-  min-height: 156px;
-  padding: 26px 44px 24px;
+  width: min(760px, 94vw);
+  min-height: 168px;
+  padding: 24px 48px 22px;
   border-radius: 14px;
   background: url("/images/ui/dialogue-box-bg.png") center / 100% 100% no-repeat;
   border: none;

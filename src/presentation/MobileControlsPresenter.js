@@ -121,5 +121,16 @@ export class MobileControlsPresenter {
       this.overviewActive = !this.overviewActive; this.overviewBtn.classList.toggle("active", this.overviewActive);
       this.application?.playerController?.cameraRig?.setOverviewHold(this.overviewActive);
     });
+    // Enable instant multi-touch tap on ALL HUD buttons even while left thumb is holding the joystick
+    const multiTouchIds = [
+      "mobile-overview-btn", "quest-toggle-button", "collapse-minimap-button",
+      "overview-button", "atmosphere-toggle-button", "hud-bag-btn",
+      "hud-quest-btn", "hud-settings-btn", "hud-menu-btn", "door-prompt-button", "interact-prompt",
+    ];
+    for (const id of multiTouchIds) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.addEventListener("touchstart", (e) => { e.preventDefault(); e.stopPropagation(); el.click(); }, { passive: false });
+    }
   }
 }
