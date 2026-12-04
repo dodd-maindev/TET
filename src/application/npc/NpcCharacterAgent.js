@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { StylizedNpcAvatarFactory } from "../../infrastructure/npc/StylizedNpcAvatarFactory.js";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
+import { SpeechBubbleSpriteFactory } from "../../infrastructure/SpeechBubbleSpriteFactory.js";
 import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
 
 /**
@@ -19,7 +20,8 @@ export class NpcCharacterAgent {
     const { root, limbs } = StylizedNpcAvatarFactory.create(role, propType);
     this.stylizedRoot = root; this.limbs = limbs; this.group.add(root);
     this.nameplate = NameplateSpriteFactory.create(name);
-    this.nameplate.position.y = role === "dad" ? 2.02 : 1.88; this.group.add(this.nameplate); scene.add(this.group);
+    this.nameplate.position.y = role === "dad" ? 2.02 : 1.88; this.group.add(this.nameplate);
+    this.speechBubble = SpeechBubbleSpriteFactory.create(0.46); this.group.add(this.speechBubble); scene.add(this.group);
     if (optionalVrmUrl) this.tryUpgradeToVrm(optionalVrmUrl);
   }
 
@@ -37,10 +39,15 @@ export class NpcCharacterAgent {
   /** Triggers the brief joyful homecoming wave when the player first arrives. */
   triggerReunionGreeting() { if (this.state === "busy") this.state = "greeting"; }
   /** Commands the NPC to walk along obstacle-free waypoints to a chore or seat without waving. */
-  assignTask(x, z, yaw, seatOnArrive = false, via = []) { this.standFromTable(); this.taskPath = [...via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)), new THREE.Vector3(x, 0, z)]; this.taskYaw = yaw; this.seatOnArrive = seatOnArrive; this.state = "walking_task"; }
+  assignTask(x, z, yaw, seatOnArrive = false, via = [], seatHeight = 0.46) { this.standFromTable(); this.taskPath = [...via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)), new THREE.Vector3(x, 0, z)]; this.taskYaw = yaw; this.seatOnArrive = seatOnArrive; this.seatHeight = seatHeight; this.state = "walking_task"; }
   /** Commands the NPC to walk into the house doorway, seat/stand at furniture, or toggle talking. */
   walkIntoDoor(x, z) { this.doorTarget = new THREE.Vector3(x, 0.1, z); this.state = "walking_indoor"; }
-  sitAtTable(x, z, yaw) { this.isSeated = true; this.group.position.set(x, 0, z); this.group.rotation.y = yaw; this.stylizedRoot.position.y = -0.24; this.nameplate.position.y = this.role === "dad" ? 1.76 : 1.64; }
+  sitAtTable(x, z, yaw, seatHeight = 0.46) {
+    this.isSeated = true; this.group.position.set(x, 0, z); this.group.rotation.y = yaw;
+    const sc = this.stylizedRoot.scale.y || 1;
+    this.stylizedRoot.position.y = seatHeight - 0.714 * sc;
+    this.nameplate.position.y = (this.role === "dad" ? 2.02 : 1.88) + this.stylizedRoot.position.y;
+  }
   standFromTable() { this.isSeated = false; this.stylizedRoot.position.y = 0; this.nameplate.position.y = this.role === "dad" ? 2.02 : 1.88; }
   setTalking(isTalking) { this.isTalkingFlag = isTalking; if (!this.isSeated && this.state !== "walking_indoor" && this.state !== "walking_task" && this.state !== "busy") this.state = isTalking ? "talking" : "idle_happy"; }
 
@@ -59,7 +66,7 @@ export class NpcCharacterAgent {
       else {
         this.taskPath.shift();
         if (this.taskPath.length === 0) {
-          if (this.seatOnArrive) { this.sitAtTable(target.x, target.z, this.taskYaw); return; }
+          if (this.seatOnArrive) { this.sitAtTable(target.x, target.z, this.taskYaw, this.seatHeight ?? 0.46); return; }
           this.group.rotation.y = this.taskYaw; this.state = "busy";
         }
       }
@@ -82,12 +89,14 @@ export class NpcCharacterAgent {
 
   /** Animates seated knee-bent pose, busy Tet chores, walking swing, brief greeting wave, and talking mouth. */
   animateLimbs(isWalking) {
-    const t = this.elapsed, { head, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
+    const t = this.elapsed, { head, hem, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
     if (faceMat && faceTextures) faceMat.map = this.isTalkingFlag && Math.sin(t * 14) > 0.1 ? faceTextures.talk : faceTextures.smile;
+    SpeechBubbleSpriteFactory.update(this.speechBubble, this.nameplate.position.y + 0.34, this.isTalkingFlag, t);
     prop.visible = !this.isSeated && this.state === "busy";
+    if (hem) { hem.scale.y = this.isSeated ? 0.42 : 1; hem.position.y = this.isSeated ? 0.76 : 0.69; }
     if (this.isSeated) {
-      leftLeg.rotation.x = -1.52; rightLeg.rotation.x = -1.52;
-      if (leftKnee) leftKnee.rotation.x = 1.52; if (rightKnee) rightKnee.rotation.x = 1.52;
+      leftLeg.rotation.x = -Math.PI / 2; rightLeg.rotation.x = -Math.PI / 2;
+      if (leftKnee) leftKnee.rotation.x = Math.PI / 2; if (rightKnee) rightKnee.rotation.x = Math.PI / 2;
       leftArm.rotation.set(-0.62, 0, 0.1); rightArm.rotation.set(-0.68 + (this.isTalkingFlag ? Math.sin(t * 6) * 0.16 : Math.sin(t * 1.5) * 0.05), 0, -0.1);
       head.rotation.set(0.06 + Math.sin(t * 2.0) * 0.04, Math.sin(t * 0.8) * 0.12, 0); return;
     }

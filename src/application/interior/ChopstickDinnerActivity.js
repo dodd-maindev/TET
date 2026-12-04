@@ -23,9 +23,11 @@ export class ChopstickDinnerActivity {
     this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
-    const pz = playerCtrl.vrm?.scene.position.z ?? 3.2;
-    const obstacleBox = pz > 2.85 ? [7.40, 8.00, 2.80, 3.32] : [6.05, 9.35, 0.55, 2.50];
-    playerCtrl.setPosture("sit", [7.70, 0, 3.05], Math.PI, obstacleBox);
+    const px = playerCtrl.vrm?.scene.position.x ?? 7.7, pz = playerCtrl.vrm?.scene.position.z ?? 3.4;
+    const route = pz > 2.92
+      ? [new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, Math.min(pz, 3.55)), new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, 2.75), new THREE.Vector3(7.70, 0, 2.75)]
+      : [6.05, 9.35, 0.55, 2.52];
+    playerCtrl.setPosture("sit", [7.70, 0, 3.22], Math.PI, route);
     const seats = [[8.15, 0.78, 0, []], [9.12, 1.80, -Math.PI / 2, [[4.3, 0.0], [9.55, 0.2]]], [6.28, 1.80, Math.PI / 2, [[4.3, 0.4]]], [7.25, 0.78, 0, []]];
     indoorNpcs.forEach((n, i) => { if (seats[i]) n.assignTask(seats[i][0], seats[i][1], seats[i][2], true, seats[i][3]); });
 

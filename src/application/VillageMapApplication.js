@@ -13,6 +13,7 @@ import { CarpPondZoneBuilder } from "../infrastructure/zones/CarpPondZoneBuilder
 import { RiverDockZoneBuilder } from "../infrastructure/zones/RiverDockZoneBuilder.js";
 import { FamilyNeighborhoodBuilder } from "../infrastructure/zones/FamilyNeighborhoodBuilder.js";
 import { VillageBorderBuilder } from "../infrastructure/zones/VillageBorderBuilder.js";
+import { TetVillageDecorZoneBuilder } from "../infrastructure/zones/TetVillageDecorZoneBuilder.js";
 import { MinimapSnapshotService } from "../infrastructure/MinimapSnapshotService.js";
 import { VillageAnimationSystem } from "./VillageAnimationSystem.js";
 import { PlayerCharacterController } from "./PlayerCharacterController.js";
@@ -22,9 +23,7 @@ import { QuestManager } from "./QuestManager.js";
 import { DialogueOverlayPresenter } from "../presentation/DialogueOverlayPresenter.js";
 import { QuestPanelPresenter } from "../presentation/QuestPanelPresenter.js";
 
-/**
- * Coordinates the 3D Vietnamese Tet village map construction and render loop.
- */
+/** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
   /** Initializes the map application bound to a viewport container. */
   constructor(containerElement) {
@@ -52,8 +51,9 @@ export class VillageMapApplication {
     const boat = new RiverDockZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets);
     new FamilyNeighborhoodBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets);
     new VillageBorderBuilder().build(scene, archFactory);
+    const twinkleMats = new TetVillageDecorZoneBuilder().build(scene, this.swayTargets);
     this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
-    this.animationSystem = new VillageAnimationSystem({ carpList, boat, petals, swayTargets: this.swayTargets });
+    this.animationSystem = new VillageAnimationSystem({ carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
     this.playerController = new PlayerCharacterController(scene, this.environment, this.collisionSystem);
     this.playerReadyPromise = this.playerController.initialize();
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());

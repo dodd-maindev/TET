@@ -6,6 +6,7 @@ import { LoadingScreenPresenter } from "./presentation/LoadingScreenPresenter.js
 import { IntroCutsceneController } from "./application/intro/IntroCutsceneController.js";
 import { HouseInteriorController } from "./application/interior/HouseInteriorController.js";
 import { VillageMusicController } from "./infrastructure/VillageMusicController.js";
+import { TetHudBarPresenter } from "./presentation/TetHudBarPresenter.js";
 
 const viewport = document.getElementById("viewport-container");
 const application = new VillageMapApplication(viewport);
@@ -13,6 +14,7 @@ const minimap = new MinimapPresenter(application);
 const introOverlay = new IntroOverlayPresenter();
 const loadingScreen = new LoadingScreenPresenter();
 const villageMusic = new VillageMusicController();
+const tetHud = new TetHudBarPresenter({ villageMusic, application });
 new GameCursorPresenter();
 
 let isEnteringVillage = false;
@@ -29,6 +31,7 @@ async function enterVillageSmoothly(skipRequested) {
       await application.playerReadyPromise;
       application.setAtmosphere(true);
       minimap.refreshBackdrop();
+      tetHud.setVisible(true);
       villageMusic.start();
     }
   );

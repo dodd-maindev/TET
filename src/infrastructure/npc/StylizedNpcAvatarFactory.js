@@ -25,8 +25,9 @@ export class StylizedNpcAvatarFactory {
     // Tailored torso + tunic/ao dai hem for women or cardigan for men
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(isMale ? 0.19 : 0.15, isMale ? 0.16 : 0.17, 0.54, 14), outfitMat);
     torso.position.y = 1.05; torso.castShadow = true; root.add(torso);
+    let hem = null;
     if (!isMale) {
-      const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.28, 14), outfitMat);
+      hem = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.28, 14), outfitMat);
       hem.position.y = 0.69; root.add(hem);
     }
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 14), new THREE.MeshStandardMaterial({ color: isMale ? 0xf8fafc : 0xfbbf24 }));
@@ -64,7 +65,7 @@ export class StylizedNpcAvatarFactory {
     rightArm.add(prop);
 
     root.scale.setScalar(role === "grandpa" ? 1.02 : role === "grandma" ? 0.94 : isMale ? 1.07 : 0.99);
-    return { root, limbs: { head, leftArm, rightArm, leftLeg: leftL.hip, rightLeg: rightL.hip, leftKnee: leftL.knee, rightKnee: rightL.knee, prop, faceMat, faceTextures } };
+    return { root, limbs: { head, hem, leftArm, rightArm, leftLeg: leftL.hip, rightLeg: rightL.hip, leftKnee: leftL.knee, rightKnee: rightL.knee, prop, faceMat, faceTextures } };
   }
 
   /** Creates a 2-segment articulated leg (thigh -> knee pivot -> shin -> shoe). */

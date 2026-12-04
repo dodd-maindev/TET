@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { VrmCharacterLoader } from "../infrastructure/VrmCharacterLoader.js";
 import { NameplateSpriteFactory } from "../infrastructure/NameplateSpriteFactory.js";
+import { SpeechBubbleSpriteFactory } from "../infrastructure/SpeechBubbleSpriteFactory.js";
 import { PlayerPostureHelper } from "./PlayerPostureHelper.js";
 import { PlayerInputHandler } from "./PlayerInputHandler.js";
 import { PlayerCameraRig } from "./PlayerCameraRig.js";
@@ -43,7 +44,8 @@ export class PlayerCharacterController {
       this.vrm = await this.vrmLoader.load("/models/player_home.vrm");
       this.vrm.scene.position.set(-4, 0, -66); this.vrm.scene.scale.setScalar(1.05);
       this.nameplate = NameplateSpriteFactory.create(this.playerName);
-      this.vrm.scene.add(this.nameplate); this.scene.add(this.vrm.scene);
+      this.speechBubble = SpeechBubbleSpriteFactory.create(0.46);
+      this.vrm.scene.add(this.nameplate, this.speechBubble); this.scene.add(this.vrm.scene);
       this.animState = new PlayerAnimationStateMachine(this.vrm);
       await this.animState.loadDefaultClips();
       this.cameraRig.environment.renderer.compile(this.scene, this.cameraRig.camera);
@@ -71,6 +73,7 @@ export class PlayerCharacterController {
   update(dt) {
     if (!this.vrm) return;
     this.elapsed += dt;
+    SpeechBubbleSpriteFactory.update(this.speechBubble, (this.nameplate?.position.y || 1.92) + 0.36, this.isTalking, this.elapsed);
     if (this.posture !== "stand") {
       PlayerPostureHelper.updatePosture(this, dt);
       if (!this.cameraLockedByActivity) this.cameraRig.update(this.vrm.scene.position, 0, dt, this.vrm.scene);

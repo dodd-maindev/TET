@@ -45,7 +45,7 @@ export class HouseInteriorRoomsBuilder {
     const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.74, 1.35), wood);
     dTable.position.set(7.7, 0.37, 1.8); scene.add(dTable);
     VietnameseFeastFactory.populateTable(scene);
-    for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.05]]) {
+    for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.22]]) {
       const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), wood);
       chair.position.set(cx, 0.23, cz); scene.add(chair);
     }

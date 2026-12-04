@@ -6,11 +6,12 @@ export class VillageAnimationSystem {
    * Initializes animation target collections.
    * @param {{ carpList: Array<import("three").Group>, boat: import("three").Group | null, petals: Array<import("three").Mesh>, swayTargets: Array<import("three").Object3D> }} targets
    */
-  constructor({ carpList, boat, petals, swayTargets }) {
+  constructor({ carpList, boat, petals, swayTargets, twinkleMats = [] }) {
     this.carpList = carpList;
     this.boat = boat;
     this.petals = petals;
     this.swayTargets = swayTargets;
+    this.twinkleMats = twinkleMats;
     this.elapsed = 0;
   }
 
@@ -48,5 +49,9 @@ export class VillageAnimationSystem {
     this.swayTargets.forEach((lantern, idx) => {
       lantern.rotation.z = Math.sin(this.elapsed * 2.1 + idx) * 0.06;
     });
+
+    for (const item of this.twinkleMats) {
+      item.mat.emissiveIntensity = 0.85 + Math.sin(this.elapsed * 3.8 + item.phase) * 0.65;
+    }
   }
 }

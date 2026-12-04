@@ -1,15 +1,15 @@
 /* Warm Vietnamese Tet parchment Quest Tracker HUD (Main Quest -> Sub-Quests) */
 .quest-panel {
-  position: fixed; top: 14px; right: 16px; width: 288px; padding: 13px 16px 14px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(254, 246, 228, 0.96), rgba(246, 231, 200, 0.94));
-  border: 1.5px solid rgba(217, 152, 86, 0.65);
-  box-shadow: 0 12px 30px rgba(38, 16, 10, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  position: fixed; top: 12px; right: 16px; width: 304px; padding: 18px 22px 20px;
+  border-radius: 10px;
+  background: url("/images/ui/quest-card-bg.jpg") center / 100% 100% no-repeat;
+  border: 1px solid rgba(180, 90, 40, 0.55);
+  box-shadow: 0 14px 34px rgba(32, 12, 8, 0.45);
   color: #4a2312; display: flex; flex-direction: column; gap: 8px; z-index: 22;
   transition: width 0.25s ease, padding 0.25s ease;
 }
 .quest-panel.hidden { display: none; }
-.quest-panel.collapsed { width: 175px; }
+.quest-panel.collapsed { width: 196px; padding: 14px 18px; }
 .quest-panel.collapsed .quest-body { display: none; }
 
 .quest-toggle-btn {
@@ -26,7 +26,7 @@
   padding-bottom: 7px; border-bottom: 1px dashed rgba(180, 114, 58, 0.38);
 }
 .quest-date-wrap { display: flex; align-items: center; gap: 8px; }
-.quest-cal-icon { font-size: 20px; filter: drop-shadow(0 1px 2px rgba(180, 50, 30, 0.25)); }
+.quest-cal-art { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(100, 20, 10, 0.35)); }
 .quest-day { font-size: 12.5px; font-weight: 800; color: #5c2512; line-height: 1.2; }
 .quest-time { font-size: 11px; font-weight: 700; color: #9a4a24; }
 

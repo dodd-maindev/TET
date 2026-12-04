@@ -34,11 +34,10 @@ export class MinimapPresenter {
     });
     this.atmosphereBtn.addEventListener("click", () => {
       const isNight = this.application.toggleAtmosphere();
-      this.atmosphereBtn.textContent = isNight ? "🏮" : "☀️";
       this.atmosphereBtn.classList.toggle("active", isNight); this.refreshBackdrop();
     });
     this.collapseBtn.addEventListener("click", () => {
-      this.collapseBtn.textContent = this.minimapBody.classList.toggle("collapsed") ? "+" : "−";
+      this.collapseBtn.classList.toggle("active", this.minimapBody.classList.toggle("collapsed"));
     });
   }
 

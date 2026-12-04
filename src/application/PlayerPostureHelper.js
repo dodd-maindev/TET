@@ -27,8 +27,10 @@ export class PlayerPostureHelper {
       return;
     }
     const fx = sx + Math.sin(yaw) * 0.47, fz = sz + Math.cos(yaw) * 0.47;
-    const seatBox = box || [sx - 0.28, sx + 0.28, sz - 0.28, sz + 0.28];
-    ctrl.seatPlan = { waypoints: SeatPathfinder.findPath(vrm.scene.position.x, vrm.scene.position.z, fx, fz, sy, seatBox), yaw, baseY: sy };
+    const waypoints = Array.isArray(box) && box[0]?.isVector3
+      ? box
+      : SeatPathfinder.findPath(vrm.scene.position.x, vrm.scene.position.z, fx, fz, sy, box || [sx - 0.28, sx + 0.28, sz - 0.28, sz + 0.28]);
+    ctrl.seatPlan = { waypoints, yaw, baseY: sy };
     ctrl.posture = "sit_approach";
   }
 

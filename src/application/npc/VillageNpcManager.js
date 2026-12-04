@@ -16,6 +16,9 @@ export class VillageNpcManager {
       { x: -3.57, y: 0.1, z: -3.86, yaw: Math.PI / 2 + 0.04, label: "Ngồi đôn đá uống trà ngoài sân" },
     ];
     this.spawnParents();
+    this.dialogue.onSpeakerChange((speaker) => {
+      for (const n of this.npcs) n.setTalking(Boolean(speaker && n.name === speaker));
+    });
 
     window.addEventListener("keydown", (e) => {
       if (document.activeElement?.tagName === "INPUT" || this.dialogue.isOpen || this.playerCtrl?.isIndoor) return;
@@ -39,7 +42,8 @@ export class VillageNpcManager {
 
   /** Updates outdoor NPCs, checks outdoor stone stools, and refreshes the [F] prompt. */
   update(dt, playerPose) {
-    if (!playerPose || this.dialogue.isOpen) return;
+    if (!playerPose) return;
+    if (this.dialogue.isOpen) { for (const n of this.npcs) if (n.group.visible) n.update(dt, playerPose); return; }
     if (this.playerCtrl && this.playerCtrl.posture !== "stand") {
       this.dialogue.setPrompt("Đứng dậy (Nhấn F hoặc WASD)");
       return;
@@ -67,7 +71,6 @@ export class VillageNpcManager {
 
   /** Starts either the first emotional homecoming reunion or casual family chat. */
   startConversation(npc) {
-    this.dad.setTalking(true); this.mom.setTalking(true);
     const lines = !this.hasCompletedReunion ? ReunionDialogueScript.buildFirstReunion(this.playerName) : ReunionDialogueScript.buildCasualChat(npc.name, this.playerName);
     this.dialogue.startDialogue(lines, () => {
       this.hasCompletedReunion = true;

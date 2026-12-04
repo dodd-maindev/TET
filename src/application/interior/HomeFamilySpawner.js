@@ -18,7 +18,6 @@ export class HomeFamilySpawner {
   static playFirstWelcome(indoorNpcs, playerName, dialogue) {
     indoorNpcs.forEach((n) => n.triggerReunionGreeting());
     setTimeout(() => {
-      indoorNpcs.forEach((n) => n.setTalking(true));
       dialogue.startDialogue(Day22FamilyDialogue.getFirstEntryWelcome(playerName), () => {
         indoorNpcs.forEach((n) => n.setTalking(false));
         indoorNpcs[0]?.assignTask(7.5, -4.75, Math.PI, false);       // Me stirs soup pot at stove
@@ -32,8 +31,8 @@ export class HomeFamilySpawner {
   /** Sends each family member to natural 21:00 post-dinner evening activities after the meal. */
   static assignPostDinnerTasks(indoorNpcs) {
     indoorNpcs[0]?.assignTask(9.1, -4.75, Math.PI, false);       // Me tidies kitchen counter & dishes
-    indoorNpcs[1]?.assignTask(1.68, -1.25, -Math.PI / 2, true);  // Ba sits at upper end of right sofa
-    indoorNpcs[2]?.assignTask(-1.68, -1.25, Math.PI / 2, true);  // Ong sits at upper end of left sofa
+    indoorNpcs[1]?.assignTask(1.52, -1.25, -Math.PI / 2, true, [], 0.56);  // Ba sits on right sofa with knees clear
+    indoorNpcs[2]?.assignTask(-1.52, -1.25, Math.PI / 2, true, [], 0.56);  // Ong sits on left sofa with knees clear
     if (indoorNpcs[3]) {
       indoorNpcs[3].limbs.prop.visible = false;
       indoorNpcs[3].assignTask(2.6, -4.05, Math.PI, false);      // Bo checks Tet TV / ancestral altar area

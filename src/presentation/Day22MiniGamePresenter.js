@@ -15,6 +15,7 @@ export class Day22MiniGamePresenter {
     this.letterboxBars = this.introOverlay?.querySelectorAll(".letterbox") || [];
     this.questPanel = document.getElementById("quest-panel");
     this.minimapPanel = document.getElementById("minimap-panel");
+    this.tetHudLayer = document.getElementById("tet-hud-layer");
   }
 
   /** Shows or updates the non-blocking top-center 3D activity instruction & progress bar. */
@@ -43,9 +44,9 @@ export class Day22MiniGamePresenter {
     this.introOverlay.classList.toggle("hidden", !enabled);
     if (this.questPanel) this.questPanel.classList.toggle("hidden", enabled);
     if (this.minimapPanel) this.minimapPanel.style.display = enabled ? "none" : "flex";
+    if (this.tetHudLayer) this.tetHudLayer.classList.toggle("hidden", enabled);
   }
 
-  /** Sets cinematic subtitle text at the bottom of the 3D viewport. */
   /** Sets subtitle text at the bottom without forcing cinema letterbox bars during gameplay. */
   setSubtitle(text) {
     if (!this.subtitleEl) return;

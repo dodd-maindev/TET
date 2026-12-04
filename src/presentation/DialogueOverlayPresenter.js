@@ -14,6 +14,7 @@ export class DialogueOverlayPresenter {
     this.isOpen = false;
     this.queue = [];
     this.onFinishCallback = null;
+    this.speakerListeners = new Set();
 
     this.nextBtn?.addEventListener("click", () => this.advance());
     window.addEventListener("keydown", (e) => {
@@ -45,12 +46,18 @@ export class DialogueOverlayPresenter {
     this.renderCurrentLine();
   }
 
+  /** Registers a listener notified with the active speaker name (or null on close). */
+  onSpeakerChange(listener) { this.speakerListeners.add(listener); }
+  /** Notifies all registered speaker listeners about the currently speaking character. */
+  emitSpeaker(speaker) { for (const fn of this.speakerListeners) fn(speaker); }
+
   /** Displays the active dialogue entry and optional reply choice buttons. */
   renderCurrentLine() {
     const line = this.queue[0];
     if (!line) { this.close(); return; }
     this.speakerEl.textContent = line.speaker;
     this.textEl.textContent = line.text;
+    this.emitSpeaker(line.speaker);
     this.choicesEl.innerHTML = "";
 
     if (line.choices?.length) {
@@ -82,6 +89,7 @@ export class DialogueOverlayPresenter {
   close() {
     this.isOpen = false;
     this.boxEl.classList.add("hidden");
+    this.emitSpeaker(null);
     const cb = this.onFinishCallback;
     this.onFinishCallback = null;
     cb?.();

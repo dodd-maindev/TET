@@ -30,7 +30,13 @@ export class HouseInteriorController {
   }
 
   /** Attaches player, NPC manager, and quest manager for indoor sync and quest completion. */
-  bindSystems(playerController, npcManager, questManager) { this.playerController = playerController; this.npcManager = npcManager; this.questManager = questManager; }
+  bindSystems(playerController, npcManager, questManager) {
+    this.playerController = playerController; this.npcManager = npcManager; this.questManager = questManager;
+    npcManager?.dialogue?.onSpeakerChange((speaker) => {
+      for (const n of this.indoorNpcs) n.setTalking(Boolean(speaker && n.name === speaker));
+      if (this.playerController) this.playerController.isTalking = Boolean(speaker && (speaker === this.playerController.playerName || speaker === "con" || speaker === "Bạn"));
+    });
+  }
   /** Returns true when the player is currently inside a house interior scene. */
   isInside() { return Boolean(this.activePortal && this.interiorScene); }
 
