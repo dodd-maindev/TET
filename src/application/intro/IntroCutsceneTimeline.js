@@ -35,6 +35,7 @@ export class IntroCutsceneTimeline {
     if (t < 19) { IntroBoardingBeats.updateWaiting(t, dt, ctx, this.cam, this.flags, isPlaying); return; }
     if (t < 36) { IntroBoardingBeats.updateBoardingAndAisle(t, dt, ctx, this.cam, isPlaying); return; }
     if (t >= 138) {
+      if (ctx.audio) ctx.audio.volume = Math.max(0, 0.35 * (1 - smooth((t - 144.0) / 8.8)));
       IntroBoardingBeats.updateExitAndDisembark(t, dt, ctx, this.cam, isPlaying);
       if (t >= 153.2 && !this.completed) { this.completed = true; onFinish(); }
       return;
@@ -53,7 +54,10 @@ export class IntroCutsceneTimeline {
       sfx.updateCityAmbience(earphonesIn ? 0.0 : t >= 131.0 ? 0.2 : 0.42);
       sfx.updateEngine(earphonesIn ? 0.0 : 1.0, earphonesIn ? 0.0 : busSpeed / 18, earphonesIn ? 0.0 : 0.52);
     }
-    if (ctx.audio) ctx.audio.volume = t >= 131.0 ? 0.3 : 0.9;
+    if (ctx.audio) {
+      const duck = smooth((t - 129.5) / 3.0);
+      ctx.audio.volume = 0.88 - duck * 0.53;
+    }
     const busSway = busSpeed > 0.5 ? Math.sin(t * 2.8) * Math.min(1, busSpeed / 12) : 0;
 
     if (t >= 72.5 && !this.countrysideSwitched) {

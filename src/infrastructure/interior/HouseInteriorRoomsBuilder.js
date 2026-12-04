@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { InteriorTextureFactory } from "./InteriorTextureFactory.js";
 import { VietnameseFeastFactory } from "./VietnameseFeastFactory.js";
+import { BedroomFurnishingFactory } from "./BedroomFurnishingFactory.js";
+import { BedroomWindowViewFactory } from "./BedroomWindowViewFactory.js";
 
 /**
  * Furnishes the Kitchen & Dining Wing (right) and Cozy Bedroom Wing (left) of a Tet house interior.
@@ -70,31 +72,11 @@ export class HouseInteriorRoomsBuilder {
     const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.15, 0.42), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.75 }));
     pillow.position.set(-7.1, 0.71, -4.32); scene.add(pillow);
 
-    // Bedside nightstand, prominent 3D vintage family photo frame & warm glowing lamp
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.58), wood);
-    stand.position.set(-5.55, 0.28, -4.28); scene.add(stand);
-    const photoGroup = new THREE.Group();
-    photoGroup.position.set(-5.72, 0.73, -4.12); photoGroup.rotation.set(-0.14, 0.16, 0);
-    photoGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.028), gold));
-    const photoPic = new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.29), new THREE.MeshBasicMaterial({ map: InteriorTextureFactory.createFamilyPhotoTexture() }));
-    photoPic.position.z = 0.016; photoGroup.add(photoPic); scene.add(photoGroup);
-    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 0.9 }));
-    lampShade.position.set(-5.32, 0.78, -4.40); scene.add(lampShade);
-
-    // Wardrobe & study desk + glowing sunset window
-    const wardrobe = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.3, 1.85), wood);
-    wardrobe.position.set(-8.5, 1.15, 1.5); scene.add(wardrobe);
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.74, 0.75), wood);
-    desk.position.set(-6.4, 0.37, 4.7); scene.add(desk);
-    const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.45, 0.48), wood);
-    chair.position.set(-6.4, 0.225, 3.80); scene.add(chair);
-
-    const windowGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: 0xffc68a }));
-    windowGlow.rotation.y = Math.PI / 2; windowGlow.position.set(-8.88, 2.0, -1.2); scene.add(windowGlow);
-    const bLight = new THREE.PointLight(0xffc98b, 14, 10, 1.5);
-    bLight.position.set(-6.8, 3.1, -1.0); scene.add(bLight);
-    const moonLight = new THREE.PointLight(0x93c5fd, 0, 14, 1.4);
-    moonLight.position.set(-8.2, 2.5, -2.2); scene.add(moonLight);
-    return { bedroomLight: bLight, moonLight, lampShade, photoGroup, quilt };
+    const { photoGroup, lampShade } = BedroomFurnishingFactory.buildNightstandAndLamp(scene, { wood, gold });
+    const wardrobeDoors = BedroomFurnishingFactory.buildWardrobeDeskAndDecor(scene, { wood, red, gold });
+    BedroomWindowViewFactory.build(scene, { wood, red });
+    const bLight = new THREE.PointLight(0xffc98b, 14, 12, 1.45); bLight.position.set(-7.2, 3.1, -1.0); scene.add(bLight);
+    const moonLight = new THREE.PointLight(0x93c5fd, 0, 15, 1.35); moonLight.position.set(-9.6, 2.5, -1.4); scene.add(moonLight);
+    return { bedroomLight: bLight, moonLight, lampShade, photoGroup, quilt, wardrobeDoors };
   }
 }

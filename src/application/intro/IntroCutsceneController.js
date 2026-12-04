@@ -63,14 +63,19 @@ export class IntroCutsceneController {
   setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; if (this.nameplate) NameplateSpriteFactory.updateSpriteText(this.nameplate, this.playerName); }
   /** Starts the intro playback after the user clicks the Start button (unlocking audio). */
   startPlayback() { this.isPlaying = true; this.overlay.hideTitleScreen(); this.audio.load(); this.sfx.updateEngine(0, 0, 0); }
-  /** Skips immediately into the Tet Village at the Village Gate. */
-  skipIntro() { this.audio.pause(); this.finishIntro(); }
-  /** Ends the intro cutscene, stops intro music, and hands control to the Tet Village game. */
-  finishIntro() {
-    if (!this.isActive) return;
-    this.isActive = false; this.audio.pause(); this.audio.currentTime = 0;
-    this.sfx.stopAll(); this.overlay.hideAll(); this.onComplete();
+  /** Smoothly fades out the intro song before pausing so music never cuts abruptly. */
+  fadeOutIntroAudio(durationMs = 950) {
+    const startVol = this.audio.volume;
+    if (this.audio.paused || startVol <= 0.01) { this.audio.pause(); this.audio.currentTime = 0; return; }
+    let i = 0; const steps = 18;
+    const timer = setInterval(() => {
+      i += 1; this.audio.volume = Math.max(0, startVol * (1 - i / steps));
+      if (i >= steps) { clearInterval(timer); this.audio.pause(); this.audio.currentTime = 0; }
+    }, Math.max(20, durationMs / steps));
   }
+  /** Skips or finishes the intro with smooth audio fade-out and hands control to Tet Village. */
+  skipIntro() { this.finishIntro(); }
+  finishIntro() { if (!this.isActive) return; this.isActive = false; this.fadeOutIntroAudio(950); this.sfx.stopAll(); this.overlay.hideAll(); this.onComplete(); }
   /** Plays a looping Mixamo clip during the bus-stop waiting and boarding beats. */
   playClip(name) {
     const next = this.actions.get(name);
@@ -86,11 +91,8 @@ export class IntroCutsceneController {
     this.timeline.update(this.elapsed, dt, this.ctx, this.isPlaying);
     if (this.nameplate) this.nameplate.visible = this.elapsed < 30 || this.elapsed >= 144;
     if (this.currentClip) this.mixer.update(dt);
-    if (((this.elapsed >= 19 && this.elapsed < 23.5) || (this.elapsed >= 144 && this.elapsed < 151)) && this.ctx.suitcase.visible) {
-      this.ctx.poseCtrl.applySuitcasePullPose(this.ctx.suitcase, this.ctx.vrm.scene.position.y);
-    }
-    this.ctx.vrm.update(dt);
-    this.renderer.render(this.scene, this.camera);
+    if (((this.elapsed >= 19 && this.elapsed < 23.5) || (this.elapsed >= 144 && this.elapsed < 151)) && this.ctx.suitcase.visible) this.ctx.poseCtrl.applySuitcasePullPose(this.ctx.suitcase, this.ctx.vrm.scene.position.y);
+    this.ctx.vrm.update(dt); this.renderer.render(this.scene, this.camera);
   }
   /** Updates intro camera aspect ratio on window resize. */
   handleResize(width, height) { this.camera.aspect = width / height; this.camera.updateProjectionMatrix(); }

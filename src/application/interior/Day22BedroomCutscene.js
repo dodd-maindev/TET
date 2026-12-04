@@ -1,109 +1,81 @@
 import * as THREE from "three";
 import { WiredEarphonePropFactory } from "../../infrastructure/intro/WiredEarphonePropFactory.js";
+import { BedroomNightAmbience } from "../../infrastructure/interior/BedroomNightAmbience.js";
+import { BedroomCutsceneBeats } from "./BedroomCutsceneBeats.js";
+import { BedroomSleepBeats } from "./BedroomSleepBeats.js";
+
+const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+const dip = (t, center, half) => (t >= center - half && t <= center + half
+  ? smooth(t < center ? (t - (center - half)) / half : (center + half - t) / half) : 0);
 
 /**
- * Self-playing 3D Cinematic Ending Cutscene for Day 22: unpack suitcase, gaze at family photo, tuck in & sleep.
+ * Self-playing ~68s 3D Cinematic Ending Film for Day 22: Wardrobe -> Sit Desk -> Window -> Photo -> Sleep.
  */
 export class Day22BedroomCutscene {
-  /** Initializes cutscene timeline state. */
+  /** Initializes timeline state, night sound synthesizer, and space-free moonlit_lullaby.mp3 audio. */
   constructor() {
-    this.isActive = false; this.elapsed = 0; this.lampClicked = false; this.finished = false;
+    this.isActive = false; this.elapsed = 0; this.finished = false;
+    this.flags = {}; this.camLook = new THREE.Vector3(-9.6, 1.22, 1.8);
+    this.ambience = new BedroomNightAmbience();
+    this.lullaby = new Audio("/music/chapter/day_22/moonlit_lullaby.mp3");
+    this.lullaby.loop = true; this.lullaby.preload = "auto"; this.lullaby.volume = 0.05;
   }
 
-  /** Starts the self-playing 24-second 3D bedroom ending film with letterbox bars & subtitles. */
+  /** Starts the 68s bedroom film immediately inside the F-key gesture so lullaby audio plays reliably. */
   start({ interiorScene, playerCtrl, roomRefs, setCinematicMode, setSubtitle, setFade, onComplete }) {
     if (this.isActive) return;
-    this.isActive = true; this.elapsed = 0; this.lampClicked = false; this.finished = false;
+    this.isActive = true; this.elapsed = 0; this.finished = false;
+    this.flags = { wardOpen: false, wardClose: false, deskSit: false, deskStand: false, phoneSet: false, lampClicked: false };
     this.scene = interiorScene; this.playerCtrl = playerCtrl; this.roomRefs = roomRefs;
     this.setCinematic = setCinematicMode; this.setSub = setSubtitle; this.setFade = setFade; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
 
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d";
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
-    this.suitcase = WiredEarphonePropFactory.createSuitcase(); this.suitcase.position.set(-5.6, 0, -1.6); interiorScene.add(this.suitcase);
-    if (this.roomRefs?.moonLight) this.roomRefs.moonLight.intensity = 0;
+    this.suitcase = WiredEarphonePropFactory.createSuitcase(); this.suitcase.position.set(-5.0, 0, 0.1); interiorScene.add(this.suitcase);
+    this.deskPhone = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.19), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 }));
+    this.deskPhone.position.set(-6.15, 0.77, 4.62); this.deskPhone.rotation.y = 0.25; this.deskPhone.visible = false; interiorScene.add(this.deskPhone);
+    if (roomRefs?.moonLight) roomRefs.moonLight.intensity = 0;
+
+    this.ambience.startNightAmbience();
+    this.lullaby.currentTime = 0; this.lullaby.volume = 0.05; this.lullaby.play().catch((err) => console.warn("Lullaby:", err));
     this.setCinematic(true);
   }
 
-  /** Plays a crisp mechanical bedside lamp switch click via Web Audio API. */
-  playSwitchClick() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(920, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.045);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-      osc.connect(gain).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.055);
-    } catch (_) {}
-  }
-
-  /** Advances the 24s 3D bedroom film: walk & unpack -> clear photo close-up -> sit & tuck under blanket. */
+  /** Advances the 5 emotional beats, dip-to-black cuts, and smooth audio crossfade envelopes. */
   update(dt, camera) {
     if (!this.isActive) return;
     this.elapsed += dt;
     const t = this.elapsed, vrm = this.playerCtrl.vrm;
+    const ctx = {
+      vrm, playerCtrl: this.playerCtrl, roomRefs: this.roomRefs, suitcase: this.suitcase,
+      deskPhone: this.deskPhone, ambience: this.ambience, flags: this.flags, camLook: this.camLook, setSub: this.setSub,
+    };
 
-    // Beat 1 (0 - 6.2s): Walk into bedroom with red suitcase & set belongings down
-    if (t < 6.2) {
-      const p = Math.min(1, t / 4.2);
-      vrm.scene.position.set(-4.8 - p * 1.25, 0, -1.2 - p * 2.0);
-      vrm.scene.rotation.set(0, Math.PI * 0.86, 0);
-      this.suitcase.position.set(-5.2 - p * 0.45, 0, -1.4 - p * 1.4);
-      this.suitcase.rotation.set(t > 4.2 ? Math.min(0.65, (t - 4.2) * 0.5) : 0, 0.4, 0);
-      this.playerCtrl.animState?.update(dt, p < 0.98 ? 1.8 : 0, false);
-      camera.position.lerp(new THREE.Vector3(-4.5, 2.05, -0.6), Math.min(1, dt * 2.5));
-      camera.lookAt(-6.0, 1.22, -3.4);
-      this.setSub("Sau bữa cơm, cậu lên phòng mở vali đặt đồ xuống sau chuyến đi dài…");
-      return;
-    }
+    const introIn = smooth(t / 2.6), endFade = t >= 67.5 ? smooth((t - 67.5) / 4.2) : 0;
+    this.setFade(endFade);
+    this.lullaby.volume = Math.max(0, 0.55 * (0.08 + 0.92 * introIn) * (1 - endFade));
 
-    // Beat 2 (6.2 - 14.5s): Crisp unobstructed close-up onto the Vintage Family Photo Frame on nightstand
-    if (t < 14.5) {
-      this.playerCtrl.animState?.update(dt, 0, false);
-      vrm.scene.position.set(-6.18, 0, -3.45); vrm.scene.rotation.set(0, Math.PI * 0.92, 0);
-      vrm.humanoid?.getNormalizedBoneNode("head")?.rotation.set(0.24, -0.18, 0);
-      const ease = 1 - Math.pow(1 - Math.min(1, (t - 6.2) / 3.2), 3);
-      camera.position.set(-5.32 - ease * 0.24, 1.48 - ease * 0.56, -2.75 - ease * 0.53);
-      camera.lookAt(-5.72, 0.74, -4.12);
-      this.setSub(t < 10.2 ? "Ánh mắt chợt dừng lại nơi tấm ảnh gia đình cũ đặt đầu giường…" : `"Cuối cùng cũng được về nhà..."`);
-      return;
-    }
+    if (t < 14.0) BedroomCutsceneBeats.beatWardrobeStore(t, dt, ctx, camera);
+    else if (t < 28.0) BedroomCutsceneBeats.beatSitAtDesk(t, dt, ctx, camera);
+    else if (t < 44.0) BedroomCutsceneBeats.beatWindowGaze(t, dt, ctx, camera);
+    else if (t < 56.0) BedroomSleepBeats.beatFamilyPhoto(t, dt, ctx, camera);
+    else BedroomSleepBeats.beatSleepAndCrane(t, dt, ctx, camera);
 
-    // Beat 3 (14.5 - 24.4s): Click off lamp -> sit on mattress edge -> recline under warm red Tet blanket
-    if (t >= 15.8 && !this.lampClicked) {
-      this.lampClicked = true; this.playSwitchClick();
-      if (this.roomRefs?.bedroomLight) this.roomRefs.bedroomLight.intensity = 0.35;
-      if (this.roomRefs?.mainLight) this.roomRefs.mainLight.intensity = 2.2;
-      if (this.roomRefs?.lampShade?.material) this.roomRefs.lampShade.material.emissiveIntensity = 0.0;
-      if (this.roomRefs?.moonLight) this.roomRefs.moonLight.intensity = 10.5;
-    }
-    if (t < 17.8) {
-      // Sit gently on the side of the mattress before lying back
-      vrm.scene.position.set(-5.66, 0, -3.35); vrm.scene.rotation.set(0, Math.PI / 2, 0);
-      if (this.playerCtrl.posture !== "sit_edge") { this.playerCtrl.posture = "sit_edge"; this.playerCtrl.animState?.playSitTransition(false); }
-      this.playerCtrl.animState?.mixer.update(dt);
-      vrm.update(dt);
-    } else {
-      // Tucked warmly under the soft curved red duvet with ONLY head resting squarely on the pillow
-      if (this.playerCtrl.posture !== "lie") this.playerCtrl.setPosture("lie", [-7.1, 0.72, -2.46], 0);
-      if (this.roomRefs?.quilt) { this.roomRefs.quilt.position.set(-7.1, 0.66, -2.96); this.roomRefs.quilt.scale.set(1.02, 1.9, 1.02); }
-      vrm.expressionManager?.setValue("blink", Math.min(0.86, ((t - 17.8) / 1.1) * 0.86));
-      vrm.expressionManager?.setValue("happy", 0.14); vrm.update(dt);
-    }
-    camera.position.lerp(new THREE.Vector3(-5.05, 1.78, -2.15), Math.min(1, dt * 2.2)); camera.lookAt(-7.05, 0.82, -3.75);
-    this.setSub(t < 17.6 ? "Cậu tắt đèn đầu giường và kéo chăn ấm ngả lưng xuống giường…" : "✨ Ngày 22 Tháng Chạp — Hoàn thành");
-    if (t >= 21.2) this.setFade(Math.min(1, (t - 21.2) / 2.8));
-    if (t >= 24.4 && !this.finished) { this.finished = true; this.finish(); }
+    vrm.update(dt);
+    if (t >= 72.0 && !this.finished) { this.finished = true; this.finish(); }
   }
 
-  /** Restores blanket, nameplate, room lights, and hands off to Morning 23 Thang Chap. */
+  /** Cleans up cutscene props, closes wardrobe doors, stops audio, and hands off to Morning 23. */
   finish() {
-    this.isActive = false;
+    this.isActive = false; this.lullaby.pause(); this.ambience.stop();
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
-    if (this.roomRefs?.quilt) { this.roomRefs.quilt.position.set(-7.1, 0.65, -2.95); this.roomRefs.quilt.scale.set(1, 1, 1); }
-    if (this.suitcase) this.scene.remove(this.suitcase);
-    if (this.roomRefs?.moonLight) this.roomRefs.moonLight.intensity = 0;
-    if (this.roomRefs?.bedroomLight) this.roomRefs.bedroomLight.intensity = 14;
-    if (this.roomRefs?.mainLight) this.roomRefs.mainLight.intensity = 24;
-    if (this.roomRefs?.lampShade?.material) this.roomRefs.lampShade.material.emissiveIntensity = 0.9;
+    const r = this.roomRefs;
+    if (r?.wardrobeDoors) { r.wardrobeDoors.leftDoor.rotation.y = 0; r.wardrobeDoors.rightDoor.rotation.y = 0; }
+    if (r?.quilt) { r.quilt.position.set(-7.1, 0.65, -2.95); r.quilt.scale.set(1, 1, 1); }
+    if (this.suitcase) this.scene.remove(this.suitcase); if (this.deskPhone) this.scene.remove(this.deskPhone);
+    if (r?.moonLight) r.moonLight.intensity = 0; if (r?.bedroomLight) r.bedroomLight.intensity = 14;
+    if (r?.mainLight) r.mainLight.intensity = 24; if (r?.lampShade?.material) r.lampShade.material.emissiveIntensity = 0.9;
     this.setSub(""); this.setFade(0); this.setCinematic(false); this.onComplete?.();
   }
 }

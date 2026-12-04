@@ -33,6 +33,15 @@ export class QuestDefinition {
         target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
       },
       {
+        id: "light-incense",
+        chapterId: "day-22-homecoming",
+        chapterTitle: "Đường Về Nhà · Tối 22 Tháng Chạp",
+        dayLabel: "Đêm 22 Tháng Chạp · 20:45",
+        title: "Thắp hương bàn thờ gia tiên",
+        objective: "Ra gian giữa tới bàn thờ gia tiên nhấn [F] thắp 3 nén hương, vái 3 vái báo cáo ông bà tổ tiên.",
+        target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
+      },
+      {
         id: "sleep-day-22",
         chapterId: "day-22-homecoming",
         chapterTitle: "Đường Về Nhà · Tối 22 Tháng Chạp",

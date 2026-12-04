@@ -10,9 +10,9 @@ import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
  */
 export class HouseInteriorController {
   /** Initializes portal list, interior scene state, and E/F key bindings. */
-  constructor({ renderer, camera, villageScene, loadingScreen, onWakeDay23 }) {
+  constructor({ renderer, camera, villageScene, loadingScreen, villageMusic, onWakeDay23 }) {
     this.renderer = renderer; this.camera = camera; this.villageScene = villageScene;
-    this.loadingScreen = loadingScreen; this.onWakeDay23 = onWakeDay23;
+    this.loadingScreen = loadingScreen; this.villageMusic = villageMusic; this.onWakeDay23 = onWakeDay23;
     this.portals = HousePortalRegistry.getAllPortals();
     this.interactions = new InteriorInteractionController();
     this.activePortal = null; this.interiorScene = null; this.indoorNpcs = []; this.roomRefs = null;
@@ -25,7 +25,7 @@ export class HouseInteriorController {
       if (document.activeElement?.tagName === "INPUT" || this.isTransitioning) return;
       const k = e.key.toLowerCase();
       if (k === "e") this.triggerActiveDoor();
-      if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, roomRefs: this.roomRefs, onWakeDay23: this.onWakeDay23 });
+      if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, villageMusic: this.villageMusic, roomRefs: this.roomRefs, onWakeDay23: this.onWakeDay23 });
     });
   }
 

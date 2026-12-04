@@ -48,7 +48,7 @@ introOverlay.bindEvents(
 application.setIntroController(introController);
 application.setInteriorController(new HouseInteriorController({
   renderer: application.environment.renderer, camera: application.environment.camera,
-  villageScene: application.environment.scene, loadingScreen,
+  villageScene: application.environment.scene, loadingScreen, villageMusic,
   onWakeDay23: () => { application.setAtmosphere(false); minimap.refreshBackdrop(); },
 }));
 application.setCameraObserver((pos, target, playerPose, questTarget) => minimap.updateCamera(pos, target, playerPose, questTarget));

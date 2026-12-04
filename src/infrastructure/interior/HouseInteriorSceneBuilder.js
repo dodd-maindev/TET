@@ -44,10 +44,11 @@ export class HouseInteriorSceneBuilder {
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(22.4, 12.6), mats.wood);
     ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 4.0; scene.add(ceiling);
 
-    // Outer perimeter walls (22.4m x 12.6m) + wide 3.8m archways separating Living, Kitchen, and Bedroom
+    // Outer perimeter walls (22.4m x 12.6m) with real cutout window on left wall (z: -2.15..-0.25, y: 1.26..2.74)
     const walls = [
-      [22.4, 4, 0.2, 0, 2, -6.3], [22.4, 4, 0.2, 0, 2, 6.3],
-      [0.2, 4, 12.6, -11.2, 2, 0], [0.2, 4, 12.6, 11.2, 2, 0],
+      [22.4, 4, 0.2, 0, 2, -6.3], [22.4, 4, 0.2, 0, 2, 6.3], [0.2, 4, 12.6, 11.2, 2, 0],
+      [0.2, 4, 4.15, -11.2, 2, -4.225], [0.2, 4, 6.55, -11.2, 2, 3.025],
+      [0.2, 1.26, 1.9, -11.2, 0.63, -1.2], [0.2, 1.26, 1.9, -11.2, 3.37, -1.2],
       [0.18, 4, 4.4, -4.2, 2, -4.1], [0.18, 4, 4.4, -4.2, 2, 4.1], [0.18, 1.2, 3.8, -4.2, 3.4, 0],
       [0.18, 4, 4.4, 4.2, 2, -4.1], [0.18, 4, 4.4, 4.2, 2, 4.1], [0.18, 1.2, 3.8, 4.2, 3.4, 0],
     ];
@@ -68,6 +69,15 @@ export class HouseInteriorSceneBuilder {
     altar.position.set(0, 0.64, -4.9); scene.add(altar);
     const cloth = new THREE.Mesh(new THREE.BoxGeometry(2.84, 0.5, 0.94), red); cloth.position.set(0, 1.04, -4.9); scene.add(cloth);
     const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), gold); burner.position.set(0, 1.4, -4.85); scene.add(burner);
+    // Pre-lit smoking incense sticks already standing in the ancestral censer
+    const incFoot = new THREE.MeshStandardMaterial({ color: 0xdc2626 }), incBody = new THREE.MeshStandardMaterial({ color: 0x78350f }), incTip = new THREE.MeshBasicMaterial({ color: 0xff5722 });
+    for (const [rx, rz] of [[-0.08, -0.09], [0.06, 0.08], [-0.04, 0.11], [0.09, -0.05]]) {
+      const st = new THREE.Group(); st.position.set(0, 1.50, -4.85); st.rotation.set(rx, 0, rz);
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.07, 5), incFoot); f.position.y = 0.035; st.add(f);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.18, 5), incBody); b.position.y = 0.16; st.add(b);
+      const t = new THREE.Mesh(new THREE.SphereGeometry(0.005, 5, 5), incTip); t.position.y = 0.255; st.add(t);
+      scene.add(st);
+    }
     const fruitPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.08, 10), gold); fruitPlate.position.set(-0.65, 1.32, -4.85); scene.add(fruitPlate);
     for (const sx of [-0.95, 0.95]) {
       const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), red); candle.position.set(sx, 1.42, -4.9); scene.add(candle);

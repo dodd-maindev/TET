@@ -18,9 +18,9 @@ export class StylizedNpcAvatarFactory {
     const pantsMat = new THREE.MeshStandardMaterial({ color: isMale ? 0x1e293b : 0x27201e, roughness: 0.78 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.55 });
 
-    // Smooth capsule legs
-    const leftLeg = this.createLimb(0.068, 0.68, pantsMat, shoeMat); leftLeg.position.set(0.10, 0.78, 0); root.add(leftLeg);
-    const rightLeg = this.createLimb(0.068, 0.68, pantsMat, shoeMat); rightLeg.position.set(-0.10, 0.78, 0); root.add(rightLeg);
+    // Articulated 2-segment legs with thigh + knee + shin so NPCs bend knees naturally when sitting/walking
+    const leftL = this.createArticulatedLeg(0.066, 0.36, 0.36, pantsMat, shoeMat); leftL.hip.position.set(0.10, 0.78, 0); root.add(leftL.hip);
+    const rightL = this.createArticulatedLeg(0.066, 0.36, 0.36, pantsMat, shoeMat); rightL.hip.position.set(-0.10, 0.78, 0); root.add(rightL.hip);
 
     // Tailored torso + tunic/ao dai hem for women or cardigan for men
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(isMale ? 0.19 : 0.15, isMale ? 0.16 : 0.17, 0.54, 14), outfitMat);
@@ -64,7 +64,21 @@ export class StylizedNpcAvatarFactory {
     rightArm.add(prop);
 
     root.scale.setScalar(role === "grandpa" ? 1.02 : role === "grandma" ? 0.94 : isMale ? 1.07 : 0.99);
-    return { root, limbs: { head, leftArm, rightArm, leftLeg, rightLeg, prop, faceMat, faceTextures } };
+    return { root, limbs: { head, leftArm, rightArm, leftLeg: leftL.hip, rightLeg: rightL.hip, leftKnee: leftL.knee, rightKnee: rightL.knee, prop, faceMat, faceTextures } };
+  }
+
+  /** Creates a 2-segment articulated leg (thigh -> knee pivot -> shin -> shoe). */
+  static createArticulatedLeg(r, upperLen, lowerLen, pantsMat, shoeMat) {
+    const hip = new THREE.Group();
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(r, upperLen - r * 1.4, 6, 10), pantsMat);
+    thigh.position.y = -upperLen * 0.5; thigh.castShadow = true; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.y = -upperLen;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.92, lowerLen - r * 1.4, 6, 10), pantsMat);
+    shin.position.y = -lowerLen * 0.5; shin.castShadow = true; knee.add(shin);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(r * 1.85, r * 1.15, r * 2.9), shoeMat);
+    shoe.position.set(0, -lowerLen, r * 0.55); knee.add(shoe);
+    hip.add(knee);
+    return { hip, knee };
   }
 
   /** Creates a smooth rounded capsule limb with hand/shoe cap. */
