@@ -33,7 +33,7 @@ export class TeaGiftActivity {
     this.props = TeaGiftPropsFactory.build(interiorScene);
     this.hud.show(i18n.pick("🍵 Đang ngồi xuống bàn trà cùng Ông Bà…", "🍵 Sitting at the tea table with Grandpa & Grandma…"), 5);
     this.downFn = (e) => this.handlePointerDown(e); this.moveFn = (e) => this.handlePointerMove(e); this.upFn = () => this.handlePointerUp();
-    window.addEventListener("mousedown", this.downFn); window.addEventListener("mousemove", this.moveFn); window.addEventListener("mouseup", this.upFn);
+    window.addEventListener("pointerdown", this.downFn); window.addEventListener("pointermove", this.moveFn); window.addEventListener("pointerup", this.upFn); window.addEventListener("pointercancel", this.upFn);
   }
 
   /** Raycasts mouse pointer against active interactive 3D items (closest hit wins). */
@@ -114,7 +114,7 @@ export class TeaGiftActivity {
   /** Cleans up pointer listeners, stands up smoothly, and completes the quest. */
   finish() {
     if (!this.isActive) return;
-    this.isActive = false; window.removeEventListener("mousedown", this.downFn); window.removeEventListener("mousemove", this.moveFn); window.removeEventListener("mouseup", this.upFn);
+    this.isActive = false; window.removeEventListener("pointerdown", this.downFn); window.removeEventListener("pointermove", this.moveFn); window.removeEventListener("pointerup", this.upFn); window.removeEventListener("pointercancel", this.upFn);
     if (this.playerCtrl?.nameplate) this.playerCtrl.nameplate.visible = true;
     this.hud.hide(); this.playerCtrl.standUp(); this.onComplete?.();
   }

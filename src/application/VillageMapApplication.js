@@ -77,10 +77,12 @@ export class VillageMapApplication {
   /** Sets Spring Daylight (false) or Warm Evening/Night Lantern Mode (true) and toggles it. */
   setAtmosphere(isNight) { this.isNightMode = isNight; this.environment.setNightMode(isNight, this.lanternLights); return this.isNightMode; }
   toggleAtmosphere() { return this.setAtmosphere(!this.isNightMode); }
-  /** Adjusts camera aspect and renderer dimensions when the viewport resizes. */
+  /** Adjusts camera aspect, crisp pixelRatio, and renderer dimensions on resize/rotation/fullscreen. */
   handleResize() {
     const w = this.containerElement.clientWidth, h = this.containerElement.clientHeight;
+    if (!w || !h) return;
     this.environment.camera.aspect = w / h; this.environment.camera.updateProjectionMatrix();
+    this.environment.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     this.environment.renderer.setSize(w, h); this.introController?.handleResize(w, h);
   }
   /** Updates the displayed player character name above the VRM avatar and in NPC dialogues. */

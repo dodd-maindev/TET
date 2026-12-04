@@ -39,6 +39,8 @@ export class InteriorInteractionController {
   /** Updates active 3D activities/cutscenes or refreshes nearby [F] interaction prompt. */
   update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue) {
     const lockCursor = this.isBusyWith3dActivity() || dialogue.isOpen;
+    const mobilePad = document.getElementById("mobile-controls-layer");
+    if (mobilePad) mobilePad.style.display = lockCursor ? "none" : "";
     if (playerCtrl?.cameraRig) {
       playerCtrl.cameraRig.allowPointerLock = !lockCursor;
       if (this.wasCursorUnlocked && !lockCursor) playerCtrl.cameraRig.requestLock();

@@ -8,6 +8,8 @@ import { HouseInteriorController } from "./application/interior/HouseInteriorCon
 import { VillageMusicController } from "./infrastructure/VillageMusicController.js";
 import { TetHudBarPresenter } from "./presentation/TetHudBarPresenter.js";
 import { Day22MiniGamePresenter } from "./presentation/Day22MiniGamePresenter.js";
+import { MobileControlsPresenter } from "./presentation/MobileControlsPresenter.js";
+import { FullscreenService } from "./infrastructure/FullscreenService.js";
 import { i18n } from "./infrastructure/i18n/LocalizationService.js";
 
 const viewport = document.getElementById("viewport-container");
@@ -19,6 +21,7 @@ const villageMusic = new VillageMusicController();
 const tetHud = new TetHudBarPresenter({ villageMusic, application });
 const cinemaHud = new Day22MiniGamePresenter();
 new GameCursorPresenter();
+new MobileControlsPresenter({ application, tetHudLayer: document.getElementById("tet-hud-layer") });
 
 document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
   btn.addEventListener("click", () => i18n.setLang(btn.getAttribute("data-lang-btn")));
@@ -65,8 +68,8 @@ const introController = new IntroCutsceneController(
 );
 
 introOverlay.bindEvents(
-  (name) => { application.setPlayerName(name); introController.setPlayerName(name); introController.startPlayback(); },
-  (name) => { application.setPlayerName(name); introController.setPlayerName(name); introController.skipToDisembark(); }
+  (name) => { FullscreenService.requestFullscreen(); application.setPlayerName(name); introController.setPlayerName(name); introController.startPlayback(); },
+  (name) => { FullscreenService.requestFullscreen(); application.setPlayerName(name); introController.setPlayerName(name); introController.skipToDisembark(); }
 );
 
 application.setIntroController(introController);

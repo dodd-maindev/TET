@@ -1,4 +1,5 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { FullscreenService } from "../infrastructure/FullscreenService.js";
 
 /**
  * Controls the Vietnamese Tet bottom HUD bar (Bag, Quest Toggle, Audio/Language Settings, Overview).
@@ -79,11 +80,13 @@ export class TetHudBarPresenter {
         </div>
       </div>
       <div class="tet-vol-row"><span>🎵 ${i18n.t("hud.bgm")}</span><input id="bgm-vol-slider" type="range" min="0" max="100" value="${vol}" /><span id="bgm-vol-val">${vol}%</span></div>
+      <div class="tet-vol-row"><span>⛶ ${i18n.pick("Toàn màn hình", "Fullscreen")}</span><button type="button" class="lang-pill active" id="set-fullscreen-btn">${FullscreenService.isFullscreen() ? i18n.pick("Thoát", "Exit") : i18n.pick("Mở toàn màn hình", "Enter Fullscreen")}</button></div>
       <div style="font-size:11.5px;color:#7c2d12;">${i18n.t("hud.tip")}</div>
     `;
     document.getElementById("drawer-x")?.addEventListener("click", () => this.closeDrawer());
     document.getElementById("set-lang-vi")?.addEventListener("click", () => { i18n.setLang("vi"); this.renderSettings(); });
     document.getElementById("set-lang-en")?.addEventListener("click", () => { i18n.setLang("en"); this.renderSettings(); });
+    document.getElementById("set-fullscreen-btn")?.addEventListener("click", async () => { await FullscreenService.toggleFullscreen(); this.renderSettings(); });
     document.getElementById("bgm-vol-slider")?.addEventListener("input", (e) => {
       const v = Number(e.target.value);
       const valEl = document.getElementById("bgm-vol-val"); if (valEl) valEl.textContent = `${v}%`;

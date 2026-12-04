@@ -12,7 +12,6 @@ export class Day22MiniGamePresenter {
     this.musicToast = document.getElementById("music-toast");
     this.subtitleEl = document.getElementById("intro-subtitle");
     this.fadeEl = document.getElementById("intro-fade");
-    this.letterboxBars = this.introOverlay?.querySelectorAll(".letterbox") || [];
     this.questPanel = document.getElementById("quest-panel");
     this.minimapPanel = document.getElementById("minimap-panel");
     this.tetHudLayer = document.getElementById("tet-hud-layer");
@@ -40,7 +39,6 @@ export class Day22MiniGamePresenter {
     if (this.skipBtn) this.skipBtn.style.display = enabled ? "none" : "";
     this.musicToast?.classList.add("hidden");
     if (this.fadeEl) this.fadeEl.style.opacity = "0";
-    this.letterboxBars.forEach((b) => { b.style.display = enabled ? "" : "none"; });
     this.introOverlay.classList.toggle("hidden", !enabled);
     if (this.questPanel) this.questPanel.classList.toggle("hidden", enabled);
     if (this.minimapPanel) this.minimapPanel.style.display = enabled ? "none" : "flex";
@@ -55,7 +53,6 @@ export class Day22MiniGamePresenter {
       this.musicToast?.classList.add("hidden");
       if (this.fadeEl) this.fadeEl.style.opacity = "0";
       if (this.skipBtn) this.skipBtn.style.display = "none";
-      this.letterboxBars.forEach((b) => { b.style.display = "none"; });
       this.introOverlay.classList.remove("hidden");
     } else if (!text && this.minimapPanel?.style.display !== "none") {
       this.introOverlay?.classList.add("hidden");

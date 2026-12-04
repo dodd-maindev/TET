@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Làng Tết Việt Nam 3D | 23 Tháng Chạp - Mùng 7 Tết</title>
   <link rel="stylesheet" href="./styles/main.css" />
   <link rel="stylesheet" href="./styles/hud.css" />
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./styles/quest.css" />
   <link rel="stylesheet" href="./styles/tet-hud.css" />
   <link rel="stylesheet" href="./styles/minigame.css" />
+  <link rel="stylesheet" href="./styles/mobile.css" />
 </head>
 <body>
   <div id="viewport-container"></div>
@@ -26,8 +27,6 @@
   </div>
 
   <div id="intro-overlay" class="intro-overlay">
-    <div class="letterbox top"></div>
-    <div class="letterbox bottom"></div>
     <button id="skip-intro-button" class="skip-intro-button" data-i18n="intro.skip">Bỏ qua Intro &raquo;</button>
     <div id="music-toast" class="music-toast hidden">🎵 Đang phát: <strong>Đi Để Trở Về</strong> · Soobin Hoàng Sơn</div>
     <div id="intro-subtitle" class="intro-subtitle"></div>
@@ -94,7 +93,7 @@
     <span id="dialogue-speaker" class="dialogue-speaker">Mẹ</span>
     <p id="dialogue-text" class="dialogue-text"></p>
     <div id="dialogue-choices" class="dialogue-choices"></div>
-    <button id="dialogue-next-button" class="dialogue-next-btn" data-i18n="dialogue.next">Tiếp tục ▶</button>
+    <span id="dialogue-tap-hint" class="dialogue-tap-hint" aria-hidden="true">▾</span>
   </section>
 
   <div id="minigame-modal" class="minigame-modal hidden">

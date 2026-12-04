@@ -23,9 +23,9 @@ export class SinkWashActivity {
     playerCtrl.animState?.playClip("Walk", false, 0.9);
     this.hud.show(i18n.pick("💧 Đang bước lại gần bồn rửa tay…", "💧 Walking to the kitchen sink…"), 0);
 
-    this.clickFn = (e) => this.handlePointerClick(e);
+    this.clickFn = (e) => { this.prevX = e.clientX; this.prevY = e.clientY; this.handlePointerClick(e); };
     this.moveFn = (e) => this.handlePointerMove(e);
-    window.addEventListener("mousedown", this.clickFn); window.addEventListener("mousemove", this.moveFn);
+    window.addEventListener("pointerdown", this.clickFn); window.addEventListener("pointermove", this.moveFn);
   }
 
   /** Projects mouse coordinates onto the 3D sink basin plane and returns distance to the basin center. */
@@ -58,7 +58,8 @@ export class SinkWashActivity {
       return;
     }
     this.ringMat.color.setHex(0x38bdf8);
-    const delta = Math.hypot(e.movementX || 0, e.movementY || 0);
+    const delta = this.prevX != null ? Math.hypot(e.clientX - this.prevX, e.clientY - this.prevY) : Math.hypot(e.movementX || 0, e.movementY || 0);
+    this.prevX = e.clientX; this.prevY = e.clientY;
     this.progress = Math.min(100, this.progress + Math.min(4.2, delta * 0.085));
     const rub = Math.sin(performance.now() * 0.026) * 0.20;
     const b = (n, x, y, z) => this.playerCtrl.vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
@@ -132,7 +133,7 @@ export class SinkWashActivity {
 
   /** Cleans up 3D water/bubbles/ring, stops tap audio, and returns player control. */
   finish() {
-    this.isActive = false; window.removeEventListener("mousedown", this.clickFn); window.removeEventListener("mousemove", this.moveFn);
+    this.isActive = false; window.removeEventListener("pointerdown", this.clickFn); window.removeEventListener("pointermove", this.moveFn);
     try { this.waterSrc?.stop(); this.audioCtx?.close(); } catch (_) {}
     if (this.fxGroup) this.scene.remove(this.fxGroup);
     this.hud.hide(); this.playerCtrl.standUp(9.65, -2.35); this.onComplete?.();

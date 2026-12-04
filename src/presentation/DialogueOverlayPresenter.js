@@ -14,14 +14,20 @@ export class DialogueOverlayPresenter {
     this.speakerEl = document.getElementById("dialogue-speaker");
     this.textEl = document.getElementById("dialogue-text");
     this.choicesEl = document.getElementById("dialogue-choices");
-    this.nextBtn = document.getElementById("dialogue-next-button");
+    this.tapHintEl = document.getElementById("dialogue-tap-hint");
     this.isOpen = false;
+    this.openedAt = 0;
     this.queue = [];
     this.onFinishCallback = null;
     this.speakerListeners = new Set();
 
-    this.nextBtn?.addEventListener("click", () => this.advance());
     i18n.onChange(() => { if (this.isOpen) this.renderCurrentLine(); });
+    window.addEventListener("pointerdown", (e) => {
+      if (!this.isOpen || this.choicesEl.childElementCount > 0) return;
+      if (performance.now() - this.openedAt < 220) return;
+      if (e.target.closest?.(".dialogue-choice-btn, .tet-action-bar, .tet-quick-drawer, .minimap-panel, .quest-panel, .lang-pill")) return;
+      this.advance();
+    });
     window.addEventListener("keydown", (e) => {
       if (!this.isOpen) return;
       if ((e.key === "Enter" || e.key === " ") && this.choicesEl.childElementCount === 0) {
@@ -43,6 +49,7 @@ export class DialogueOverlayPresenter {
   startDialogue(lines, onFinish) {
     if (!lines?.length) return;
     this.isOpen = true;
+    this.openedAt = performance.now();
     this.queue = [...lines];
     this.onFinishCallback = onFinish;
     this.setPrompt(null);
@@ -67,7 +74,7 @@ export class DialogueOverlayPresenter {
     this.choicesEl.innerHTML = "";
 
     if (line.choices?.length) {
-      this.nextBtn.style.display = "none";
+      if (this.tapHintEl) this.tapHintEl.style.display = "none";
       for (const choice of line.choices) {
         const btn = document.createElement("button");
         btn.className = "dialogue-choice-btn";
@@ -80,7 +87,7 @@ export class DialogueOverlayPresenter {
         this.choicesEl.appendChild(btn);
       }
     } else {
-      this.nextBtn.style.display = "inline-block";
+      if (this.tapHintEl) this.tapHintEl.style.display = "block";
     }
   }
 

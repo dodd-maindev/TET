@@ -1,10 +1,6 @@
 .intro-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 .intro-overlay.hidden { display: none; }
 
-.letterbox { position: fixed; left: 0; right: 0; height: 46px; background: #0c0707; z-index: 42; }
-.letterbox.top { top: 0; }
-.letterbox.bottom { bottom: 0; }
-
 .intro-title-screen {
   position: fixed;
   inset: 0;

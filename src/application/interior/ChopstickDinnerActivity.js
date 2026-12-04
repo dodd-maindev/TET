@@ -52,8 +52,8 @@ export class ChopstickDinnerActivity {
     }
     this.propGroup.visible = false; interiorScene.add(this.propGroup);
     this.hud.show(i18n.pick("🥢 Cả nhà đang bước vào quây quần bên mâm cơm tối…", "🥢 The family is gathering around the Tet dinner table…"), 0);
-    this.moveFn = (e) => this.handlePointerMove(e); this.clickFn = () => this.handleClick();
-    window.addEventListener("mousemove", this.moveFn); window.addEventListener("mousedown", this.clickFn);
+    this.moveFn = (e) => this.handlePointerMove(e); this.clickFn = (e) => { this.handlePointerMove(e); this.handleClick(); };
+    window.addEventListener("pointermove", this.moveFn); window.addEventListener("pointerdown", this.clickFn);
   }
 
   /** Projects mouse cursor onto the 3D tabletop plane to move the bamboo chopsticks smoothly. */
@@ -112,7 +112,7 @@ export class ChopstickDinnerActivity {
   finish() {
     if (!this.isActive) return;
     this.isActive = false; this.isFinishing = false;
-    window.removeEventListener("mousemove", this.moveFn); window.removeEventListener("mousedown", this.clickFn);
+    window.removeEventListener("pointermove", this.moveFn); window.removeEventListener("pointerdown", this.clickFn);
     if (this.propGroup) this.scene.remove(this.propGroup);
     this.npcs?.forEach((n) => n.standFromTable()); if (this.playerCtrl?.nameplate) this.playerCtrl.nameplate.visible = true;
     this.setSub(""); this.hud.hide(); this.playerCtrl.standUp(); this.onComplete?.();

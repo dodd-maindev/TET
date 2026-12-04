@@ -13,11 +13,12 @@
 .quest-panel.collapsed .quest-body { display: none; }
 
 .quest-toggle-btn {
-  position: absolute; top: 18px; right: -12px; width: 26px; height: 26px; border-radius: 50%;
+  position: absolute; top: 14px; left: -17px; right: auto; width: 34px; height: 34px; border-radius: 50%;
   border: 2px solid #fef6e4; background: linear-gradient(135deg, #d95d2b, #b91c1c);
-  color: #fffbeb; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer;
+  color: #fffbeb; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 10px rgba(120, 28, 18, 0.38); transition: transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(120, 28, 18, 0.48); transition: transform 0.2s ease;
+  z-index: 24;
 }
 .quest-panel.collapsed .quest-toggle-btn { transform: rotate(180deg); }
 
