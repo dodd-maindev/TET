@@ -33,6 +33,15 @@ export class QuestDefinition {
         target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
       },
       {
+        id: "tea-gift",
+        chapterId: "day-22-homecoming",
+        chapterTitle: "Đường Về Nhà · Tối 22 Tháng Chạp",
+        dayLabel: "Đêm 22 Tháng Chạp · 20:30",
+        title: "Uống trà & tặng quà Ông Bà",
+        objective: "Ra bàn trà gian giữa nhấn [F] ngồi rót trà nóng và biếu hộp quà Tết cho Ông Bà.",
+        target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
+      },
+      {
         id: "light-incense",
         chapterId: "day-22-homecoming",
         chapterTitle: "Đường Về Nhà · Tối 22 Tháng Chạp",

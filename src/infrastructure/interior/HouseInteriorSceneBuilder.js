@@ -3,6 +3,8 @@ import { FoliagePropFactory } from "../FoliagePropFactory.js";
 import { HouseInteriorRoomsBuilder } from "./HouseInteriorRoomsBuilder.js";
 import { InteriorTextureFactory } from "./InteriorTextureFactory.js";
 import { InteriorAtmosphereParticles } from "./InteriorAtmosphereParticles.js";
+import { LivingRoomTvFactory } from "./LivingRoomTvFactory.js";
+import { LivingRoomPropsFactory } from "./LivingRoomPropsFactory.js";
 
 /**
  * Builds a spacious 3-bay Vietnamese Tet traditional house interior (Living, Kitchen, Bedroom).
@@ -56,10 +58,11 @@ export class HouseInteriorSceneBuilder {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.wall); m.position.set(x, y, z); scene.add(m);
     }
 
-    this.buildLivingAndAltar(scene, portal, mats);
+    const tvController = this.buildLivingAndAltar(scene, portal, mats);
     const roomRefs = HouseInteriorRoomsBuilder.buildSideRooms(scene, mats);
     roomRefs.particles = new InteriorAtmosphereParticles(scene);
     roomRefs.mainLight = mainLight;
+    roomRefs.tvController = tvController;
     return roomRefs;
   }
 
@@ -79,28 +82,35 @@ export class HouseInteriorSceneBuilder {
       scene.add(st);
     }
     const fruitPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.08, 10), gold); fruitPlate.position.set(-0.65, 1.32, -4.85); scene.add(fruitPlate);
-    for (const sx of [-0.95, 0.95]) {
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), red); candle.position.set(sx, 1.42, -4.9); scene.add(candle);
-      const couplet = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.2, 0.05), red); couplet.position.set(sx * 2.1, 2.1, -5.36); scene.add(couplet);
+    const tl = new THREE.TextureLoader();
+    for (const [sx, url] of [[-1, "/images/textures/tet-couplet-left.jpg"], [1, "/images/textures/tet-couplet-right.jpg"]]) {
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), red); candle.position.set(sx * 0.95, 1.42, -4.9); scene.add(candle);
+      const tex = tl.load(url); tex.colorSpace = THREE.SRGBColorSpace;
+      const scroll = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1.75), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffd28a, emissiveIntensity: 0.28, roughness: 0.5 }));
+      scroll.position.set(sx * 1.72, 2.22, -6.17); scene.add(scroll);
+      for (const ry of [3.11, 1.33]) {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.54, 8), gold);
+        rod.rotation.z = Math.PI / 2; rod.position.set(sx * 1.72, ry, -6.16); scene.add(rod);
+      }
     }
 
-    // Living room crimson rug, wooden tea table, sofas, Tet treats, TV cabinet & blossom tree
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.2), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.9 }));
+    // Living room crimson rug, spacious wooden tea table (1.86x1.38), corner Tet treats, sofas & TV
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.5), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.9 }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.015, -0.6); scene.add(rug);
-    const table = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.62, 1.1), wood); table.position.set(0, 0.31, -0.6); scene.add(table);
-    const jamBox = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 8), red); jamBox.position.set(-0.32, 0.66, -0.6); scene.add(jamBox);
-    const melon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0x166534 })); melon.position.set(0.35, 0.74, -0.55); scene.add(melon);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.62, 1.38), wood); table.position.set(0, 0.31, -0.6); scene.add(table);
+    const jamBox = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.08, 8), red); jamBox.position.set(-0.62, 0.66, -1.04); scene.add(jamBox);
+    const melon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshStandardMaterial({ color: 0x166534 })); melon.position.set(0.62, 0.75, -1.04); scene.add(melon);
     for (const sx of [-1.68, 1.68]) {
       const sofa = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 1.85), wood); sofa.position.set(sx, 0.225, -0.6); scene.add(sofa);
       const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 1.75), red); cushion.position.set(sx, 0.5, -0.6); scene.add(cushion);
     }
-    const tvStand = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.58, 0.48), wood); tvStand.position.set(2.8, 0.29, -4.95); scene.add(tvStand);
-    const tvScreen = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.78, 0.06), new THREE.MeshStandardMaterial({ color: 0x18181b, emissive: 0x7c2d12, emissiveIntensity: 0.45 }));
-    tvScreen.position.set(2.8, 1.05, -5.0); scene.add(tvScreen);
+    const tvController = LivingRoomTvFactory.build(scene, { wood, gold });
+    LivingRoomPropsFactory.build(scene, { wood, gold, red });
 
     const blossom = FoliagePropFactory.createBlossomTree(portal?.treeColor || 0xf472b6, 0.76);
     blossom.position.set(-3.1, 0, -4.1); scene.add(blossom);
     const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.5, 0.14), wood); exitDoor.position.set(0, 1.25, 6.18); scene.add(exitDoor);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.65, 0.1), gold); frame.position.set(0, 1.32, 6.22); scene.add(frame);
+    return tvController;
   }
 }

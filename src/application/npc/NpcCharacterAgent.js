@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { StylizedNpcAvatarFactory } from "../../infrastructure/npc/StylizedNpcAvatarFactory.js";
+import { NpcPropFactory } from "../../infrastructure/npc/NpcPropFactory.js";
+import { NpcChoreAnimator } from "./NpcChoreAnimator.js";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { SpeechBubbleSpriteFactory } from "../../infrastructure/SpeechBubbleSpriteFactory.js";
 import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
@@ -36,10 +38,22 @@ export class NpcCharacterAgent {
     } catch (_) {}
   }
 
+  /** Swaps the NPC's right-hand prop to match their current Tet household chore. */
+  setChoreProp(propType) {
+    if (!this.limbs?.rightArm) return;
+    if (this.limbs.prop) this.limbs.rightArm.remove(this.limbs.prop);
+    const next = NpcPropFactory.create(propType || "none");
+    next.position.set(0, -0.46, 0.08);
+    this.limbs.rightArm.add(next); this.limbs.prop = next;
+  }
   /** Triggers the brief joyful homecoming wave when the player first arrives. */
   triggerReunionGreeting() { if (this.state === "busy") this.state = "greeting"; }
-  /** Commands the NPC to walk along obstacle-free waypoints to a chore or seat without waving. */
-  assignTask(x, z, yaw, seatOnArrive = false, via = [], seatHeight = 0.46) { this.standFromTable(); this.taskPath = [...via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)), new THREE.Vector3(x, 0, z)]; this.taskYaw = yaw; this.seatOnArrive = seatOnArrive; this.seatHeight = seatHeight; this.state = "walking_task"; }
+  /** Commands the NPC to walk along obstacle-free waypoints and equip task meta only on arrival. */
+  assignTask(x, z, yaw, seatOnArrive = false, via = [], seatHeight = 0.46, meta = null) {
+    this.standFromTable(); this.currentChoreLabel = ""; this.currentChoreAnim = "idle"; this.setChoreProp("none");
+    this.pendingMeta = meta; this.taskPath = [...via.map(([vx, vz]) => new THREE.Vector3(vx, 0, vz)), new THREE.Vector3(x, 0, z)];
+    this.taskYaw = yaw; this.seatOnArrive = seatOnArrive; this.seatHeight = seatHeight; this.state = "walking_task";
+  }
   /** Commands the NPC to walk into the house doorway, seat/stand at furniture, or toggle talking. */
   walkIntoDoor(x, z) { this.doorTarget = new THREE.Vector3(x, 0.1, z); this.state = "walking_indoor"; }
   sitAtTable(x, z, yaw, seatHeight = 0.46) {
@@ -66,6 +80,8 @@ export class NpcCharacterAgent {
       else {
         this.taskPath.shift();
         if (this.taskPath.length === 0) {
+          const m = this.pendingMeta; this.pendingMeta = null;
+          this.currentChoreLabel = m?.label || ""; this.currentChoreAnim = m?.anim || "idle"; this.setChoreProp(m?.prop || "none");
           if (this.seatOnArrive) { this.sitAtTable(target.x, target.z, this.taskYaw, this.seatHeight ?? 0.46); return; }
           this.group.rotation.y = this.taskYaw; this.state = "busy";
         }
@@ -92,13 +108,12 @@ export class NpcCharacterAgent {
     const t = this.elapsed, { head, hem, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
     if (faceMat && faceTextures) faceMat.map = this.isTalkingFlag && Math.sin(t * 14) > 0.1 ? faceTextures.talk : faceTextures.smile;
     SpeechBubbleSpriteFactory.update(this.speechBubble, this.nameplate.position.y + 0.34, this.isTalkingFlag, t);
-    prop.visible = !this.isSeated && this.state === "busy";
+    prop.visible = this.state === "busy" || (this.isSeated && this.currentChoreLabel && !this.isTalkingFlag);
     if (hem) { hem.scale.y = this.isSeated ? 0.42 : 1; hem.position.y = this.isSeated ? 0.76 : 0.69; }
     if (this.isSeated) {
       leftLeg.rotation.x = -Math.PI / 2; rightLeg.rotation.x = -Math.PI / 2;
       if (leftKnee) leftKnee.rotation.x = Math.PI / 2; if (rightKnee) rightKnee.rotation.x = Math.PI / 2;
-      leftArm.rotation.set(-0.62, 0, 0.1); rightArm.rotation.set(-0.68 + (this.isTalkingFlag ? Math.sin(t * 6) * 0.16 : Math.sin(t * 1.5) * 0.05), 0, -0.1);
-      head.rotation.set(0.06 + Math.sin(t * 2.0) * 0.04, Math.sin(t * 0.8) * 0.12, 0); return;
+      NpcChoreAnimator.apply(this.currentChoreAnim || "idle", this.limbs, t, this.isTalkingFlag); return;
     }
     if (isWalking) {
       const sw = Math.sin(t * 7.5) * 0.55; leftLeg.rotation.x = sw; rightLeg.rotation.x = -sw; leftArm.rotation.x = -sw * 0.7;
@@ -106,7 +121,7 @@ export class NpcCharacterAgent {
       rightArm.rotation.set(this.state === "greeting" ? -2.3 : sw * 0.7, 0, this.state === "greeting" ? -0.35 + Math.sin(t * 9) * 0.25 : 0);
     } else if (this.state === "busy") {
       leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; if (leftKnee) leftKnee.rotation.x = 0; if (rightKnee) rightKnee.rotation.x = 0;
-      leftArm.rotation.set(-0.48 + Math.sin(t * 3.0) * 0.2, 0, 0.14); rightArm.rotation.set(-0.62 + Math.sin(t * 3.0 + 0.8) * 0.28, 0, -0.14); head.rotation.set(0.14, Math.sin(t * 1.2) * 0.22, 0);
+      NpcChoreAnimator.apply(this.currentChoreAnim || "arrange", this.limbs, t, this.isTalkingFlag);
     } else {
       leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; if (leftKnee) leftKnee.rotation.x = 0; if (rightKnee) rightKnee.rotation.x = 0;
       leftArm.rotation.set(-0.1, 0, 0.08); rightArm.rotation.set(this.state === "greeting" ? -2.45 : -0.25, 0, this.state === "greeting" ? -0.32 + Math.sin(t * 8) * 0.28 : -0.08); head.rotation.set(Math.sin(t * 2.2) * 0.05, 0, 0);

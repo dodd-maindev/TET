@@ -14,9 +14,12 @@ export class PlayerCameraRig {
     this.pitch = -0.14;
     this.currentDistance = 5.8;
     this.targetDistance = 5.8;
+    this.effectiveDistance = 5.8;
     this.isHoldingOverview = false;
     this.overviewBlend = 0;
     this.roomBounds = null;
+    this.occluderMeshes = [];
+    this.raycaster = new THREE.Raycaster();
     this.allowPointerLock = true;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
@@ -71,7 +74,16 @@ export class PlayerCameraRig {
 
     const pivot = new THREE.Vector3(playerPos.x, playerPos.y + 1.38, playerPos.z);
     const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(this.pitch, this.yaw, 0, "YXZ"));
-    const thirdPos = pivot.clone().addScaledVector(dir, -this.currentDistance);
+    let allowedDist = this.currentDistance;
+    if (this.occluderMeshes.length > 0) {
+      this.raycaster.set(pivot, dir.clone().negate());
+      this.raycaster.far = this.currentDistance + 0.25;
+      const hits = this.raycaster.intersectObjects(this.occluderMeshes, false);
+      if (hits.length > 0) allowedDist = Math.max(0.58, hits[0].distance - 0.26);
+    }
+    const pullRate = allowedDist < this.effectiveDistance ? 24 : 7;
+    this.effectiveDistance += (allowedDist - this.effectiveDistance) * Math.min(1, dt * pullRate);
+    const thirdPos = pivot.clone().addScaledVector(dir, -this.effectiveDistance);
     thirdPos.y = Math.max(playerPos.y + 0.45, thirdPos.y);
     if (this.roomBounds) {
       thirdPos.x = Math.max(this.roomBounds.minX, Math.min(this.roomBounds.maxX, thirdPos.x));

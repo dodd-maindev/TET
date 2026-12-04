@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { InteriorTextureFactory } from "./InteriorTextureFactory.js";
 import { VietnameseFeastFactory } from "./VietnameseFeastFactory.js";
+import { KitchenFurnishingFactory } from "./KitchenFurnishingFactory.js";
 import { BedroomFurnishingFactory } from "./BedroomFurnishingFactory.js";
 import { BedroomWindowViewFactory } from "./BedroomWindowViewFactory.js";
 
@@ -16,36 +17,13 @@ export class HouseInteriorRoomsBuilder {
 
   /** Builds the spacious right-wing Kitchen & Dining room (x: 4.2 to 11.2) with ample room around table. */
   static buildKitchenWing(scene, { wood, wall, red, gold }) {
-    const tileMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.55 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.35 });
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.9, 0.85), tileMat);
-    counter.position.set(7.3, 0.45, -5.65); scene.add(counter);
-
-    // Gas stove + glowing flame ring + simmering Tet soup pot
-    const stove = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.65), metalMat);
-    stove.position.set(7.5, 0.96, -5.6); scene.add(stove);
-    const flame = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-    flame.rotation.x = Math.PI / 2; flame.position.set(7.5, 1.03, -5.6); scene.add(flame);
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.24, 12), metalMat);
-    pot.position.set(7.5, 1.15, -5.6); scene.add(pot);
-
-    // Tall refrigerator, ceramic sink with curved gooseneck faucet & soap bar (x: 10.65, z: -2.4)
-    const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.05, 0.82), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 }));
-    fridge.position.set(9.95, 1.025, -5.65); scene.add(fridge);
-    const sinkBase = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.86, 1.05), wood); sinkBase.position.set(10.65, 0.43, -2.4); scene.add(sinkBase);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.86), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 })); rim.position.set(10.62, 0.87, -2.4); scene.add(rim);
-    const basin = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.04, 0.72), new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.15 })); basin.position.set(10.60, 0.885, -2.4); scene.add(basin);
-    const spoutCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(10.88, 0.9, -2.4), new THREE.Vector3(10.88, 1.16, -2.4), new THREE.Vector3(10.68, 1.06, -2.4));
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 10, 0.016, 8, false), metalMat));
-    const soap = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.035, 0.12), new THREE.MeshStandardMaterial({ color: 0xfda4af })); soap.position.set(10.62, 0.91, -2.02); scene.add(soap);
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.6, 0.42), wood);
-    shelf.position.set(7.3, 2.25, -5.95); scene.add(shelf);
+    KitchenFurnishingFactory.build(scene, { wood, gold });
 
     // Spacious Family Tet dining table at (7.7, 0.37, 1.8) with 5 chairs around all sides
     const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.74, 1.35), wood);
     dTable.position.set(7.7, 0.37, 1.8); scene.add(dTable);
     VietnameseFeastFactory.populateTable(scene);
-    for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.22]]) {
+    for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.38]]) {
       const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), wood);
       chair.position.set(cx, 0.23, cz); scene.add(chair);
     }

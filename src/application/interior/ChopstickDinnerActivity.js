@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { DinnerFeastConfig } from "../../domain/DinnerFeastConfig.js";
+import { FamilyRoutineController } from "./FamilyRoutineController.js";
 
 /**
  * Diegetic 3D Tet dinner mini-game: control 3D bamboo chopsticks over the feast table to serve family.
@@ -23,13 +24,17 @@ export class ChopstickDinnerActivity {
     this.npcs = indoorNpcs; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
-    const px = playerCtrl.vrm?.scene.position.x ?? 7.7, pz = playerCtrl.vrm?.scene.position.z ?? 3.4;
-    const route = pz > 2.92
-      ? [new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, Math.min(pz, 3.55)), new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, 2.75), new THREE.Vector3(7.70, 0, 2.75)]
+    const px = playerCtrl.vrm?.scene.position.x ?? 7.7, pz = playerCtrl.vrm?.scene.position.z ?? 3.6;
+    const route = pz > 3.05
+      ? [new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, Math.min(pz, 3.72)), new THREE.Vector3(px >= 7.7 ? 8.38 : 7.02, 0, 2.91), new THREE.Vector3(7.70, 0, 2.91)]
       : [6.05, 9.35, 0.55, 2.52];
-    playerCtrl.setPosture("sit", [7.70, 0, 3.22], Math.PI, route);
-    const seats = [[8.15, 0.78, 0, []], [9.12, 1.80, -Math.PI / 2, [[4.3, 0.0], [9.55, 0.2]]], [6.28, 1.80, Math.PI / 2, [[4.3, 0.4]]], [7.25, 0.78, 0, []]];
-    indoorNpcs.forEach((n, i) => { if (seats[i]) n.assignTask(seats[i][0], seats[i][1], seats[i][2], true, seats[i][3]); });
+    playerCtrl.setPosture("sit", [7.70, 0, 3.38], Math.PI, route);
+    const seats = [[8.15, 0.78, 0, null], [9.12, 1.80, -Math.PI / 2, [9.65, 0.2]], [6.28, 1.80, Math.PI / 2, [5.45, 0.4]], [7.25, 0.78, 0, null]];
+    indoorNpcs.forEach((n, i) => {
+      if (!seats[i]) return;
+      const via = FamilyRoutineController.buildSafePath(n.group.position.x, n.group.position.z, { x: seats[i][0], z: seats[i][1], room: "kitchen", approach: seats[i][3] });
+      n.assignTask(seats[i][0], seats[i][1], seats[i][2], true, via, 0.46, { label: "đang ăn cơm tối", anim: "idle", prop: "none" });
+    });
 
     this.propGroup = new THREE.Group();
     const { chopsticks, morsel } = DinnerFeastConfig.createChopsticks();
@@ -93,7 +98,7 @@ export class ChopstickDinnerActivity {
     if (!this.propGroup.visible && this.npcs.every((n) => n.isSeated) && this.playerCtrl.posture === "sit") {
       this.propGroup.visible = true; this.hud.show("🥢 Cả nhà đã đông đủ — Click chọn món ăn rồi gắp mời Ông, Bà, Bố, Mẹ (0/4)", 0);
     }
-    camera.position.lerp(new THREE.Vector3(7.70, 2.46, 4.42), Math.min(1, dt * 3.8)); camera.lookAt(7.70, 0.94, 1.55);
+    camera.position.lerp(new THREE.Vector3(7.70, 2.52, 4.65), Math.min(1, dt * 3.8)); camera.lookAt(7.70, 0.94, 1.65);
     this.chopsticks.position.y += (0.83 - this.chopsticks.position.y) * Math.min(1, dt * 12);
   }
 

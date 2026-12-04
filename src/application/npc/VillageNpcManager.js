@@ -53,6 +53,11 @@ export class VillageNpcManager {
     for (const npc of this.npcs) {
       if (!npc.group.visible) continue;
       npc.update(dt, playerPose);
+      const p = this.playerCtrl?.vrm?.scene.position;
+      if (p && this.playerCtrl.posture === "stand") {
+        const dx = p.x - npc.group.position.x, dz = p.z - npc.group.position.z, dist = Math.hypot(dx, dz);
+        if (dist > 0.001 && dist < 0.62) { p.x = npc.group.position.x + (dx / dist) * 0.62; p.z = npc.group.position.z + (dz / dist) * 0.62; }
+      }
       if (npc.state === "walking_indoor" || npc.state === "indoor") continue;
       const d = Math.hypot(playerPose.x - npc.group.position.x, playerPose.z - npc.group.position.z);
       if (d < bestDist) { bestDist = d; closest = npc; }

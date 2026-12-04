@@ -1,38 +1,74 @@
 import * as THREE from "three";
 
 /**
- * Creates contextual handheld props for Vietnamese Tet NPCs (broom, tray, plate, ladle).
+ * Creates recognizable, task-specific handheld 3D props for Vietnamese Tet family routines.
  */
 export class NpcPropFactory {
-  /** Builds the requested handheld prop mesh group for an NPC's right hand. */
+  /** Builds the exact handheld 3D prop matching an NPC's active Tet household chore. */
   static create(type) {
-    if (type === "none") return new THREE.Group();
-    if (type === "broom") {
-      const g = new THREE.Group();
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.017, 1.12, 6), new THREE.MeshStandardMaterial({ color: 0x92400e }));
-      h.position.y = -0.1; g.add(h);
-      const b = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 8), new THREE.MeshStandardMaterial({ color: 0xca8a04 }));
-      b.position.y = -0.7; g.add(b);
-      return g;
+    const g = new THREE.Group();
+    if (!type || type === "none") return g;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
+    const porcelain = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
+
+    if (type === "brush") {
+      const brush = new THREE.Group();
+      brush.add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.011, 0.28, 8), wood));
+      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.022, 8), metal); ferrule.position.y = -0.145; brush.add(ferrule);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.055, 8), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+      tip.rotation.x = Math.PI; tip.position.y = -0.18; brush.add(tip);
+      brush.rotation.x = 0.55; g.add(brush); return g;
     }
-    if (type === "plate") {
-      const g = new THREE.Group();
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      const food = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-      food.scale.set(1.3, 0.45, 1.3); food.position.y = 0.03; g.add(plate); g.add(food);
-      return g;
+    if (type === "cup") {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.026, 0.05, 10), porcelain); g.add(cup);
+      const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 10), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+      tea.position.y = 0.02; g.add(tea); return g;
+    }
+    if (type === "paper") {
+      const page = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.18), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 }));
+      page.rotation.x = 0.45; page.position.set(-0.08, 0.02, 0.10); g.add(page); return g;
+    }
+    if (type === "betel") {
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.11, 5), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 }));
+      leaf.rotation.x = Math.PI / 2; g.add(leaf);
+      const nut = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshStandardMaterial({ color: 0x65a30d }));
+      nut.position.set(0, 0.02, 0.02); g.add(nut); return g;
+    }
+    if (type === "fan") {
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), wood); g.add(handle);
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.008, 10), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.75 }));
+      blade.rotation.x = Math.PI / 2; blade.position.y = 0.13; g.add(blade); return g;
+    }
+    if (type === "broom") {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 1.05, 6), wood); h.position.y = -0.08; g.add(h);
+      const b = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.30, 8), new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.9 }));
+      b.position.y = -0.66; g.add(b); return g;
+    }
+    if (type === "cloth") {
+      const rag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.022, 0.14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.85 }));
+      rag.rotation.z = 0.2; g.add(rag); return g;
+    }
+    if (type === "tool") {
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.016, 0.11, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }));
+      grip.rotation.x = Math.PI / 2; g.add(grip);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 6), metal);
+      rod.rotation.x = Math.PI / 2; rod.position.z = 0.12; g.add(rod); return g;
     }
     if (type === "ladle") {
-      const g = new THREE.Group();
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.36, 6), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 }));
-      const cup = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6 }));
-      cup.position.y = -0.18; g.add(stick); g.add(cup);
-      return g;
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.34, 6), metal); g.add(stick);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), metal);
+      bowl.position.y = -0.17; g.add(bowl); return g;
     }
-    const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.04, 10), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.05, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-    lid.position.y = 0.04; g.add(base); g.add(lid);
+    if (type === "kettle") {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), porcelain); body.position.y = -0.04; g.add(body);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, 0.09, 6), porcelain);
+      spout.rotation.z = 0.9; spout.position.set(-0.09, -0.02, 0); g.add(spout); return g;
+    }
+    if (type === "bowl") {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), porcelain);
+      b.position.y = 0.04; g.add(b); return g;
+    }
     return g;
   }
 }
