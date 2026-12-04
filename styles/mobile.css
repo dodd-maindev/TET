@@ -20,7 +20,7 @@
   justify-content: center;
   pointer-events: auto;
   touch-action: none;
-  opacity: 0.38;
+  opacity: 0.52;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
   transition: opacity 0.15s, filter 0.15s;
 }
