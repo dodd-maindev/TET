@@ -8,10 +8,8 @@ import { PlayerPostureHelper } from "./PlayerPostureHelper.js";
 export class PlayerAnimationStateMachine {
   /** Initializes the animation mixer and Mixamo retargeter for a loaded VRM scene. */
   constructor(vrm) {
-    this.vrm = vrm; this.mixer = new THREE.AnimationMixer(vrm.scene);
-    this.retargeter = new MixamoVrmRetargeter();
-    this.actions = new Map(); this.currentAction = null; this.activeJumpAction = null;
-    this.activeBowAction = null; this.proceduralBowTime = -1;
+    this.vrm = vrm; this.mixer = new THREE.AnimationMixer(vrm.scene); this.retargeter = new MixamoVrmRetargeter();
+    this.actions = new Map(); this.currentAction = null; this.activeJumpAction = null; this.activeBowAction = null; this.proceduralBowTime = -1;
   }
 
   /** Loads and retargets Idle, Walk, Run, Jump, Sit, and optional Lie/Bow clips. */
@@ -35,45 +33,28 @@ export class PlayerAnimationStateMachine {
     const sit = this.actions.get("Sit");
     if (!sit) return false;
     if (reverse && this.currentAction === sit) {
-      sit.paused = false;
-      sit.time = Math.min(2.85, sit.time > 0.2 ? sit.time : 2.85);
-      sit.timeScale = -1.05;
-      sit.play();
-      return true;
+      sit.paused = false; sit.time = Math.min(2.85, sit.time > 0.2 ? sit.time : 2.85); sit.timeScale = -1.05; sit.play(); return true;
     }
     if (this.currentAction && this.currentAction !== sit) this.currentAction.fadeOut(0.25);
-    sit.reset();
-    sit.setLoop(THREE.LoopOnce, 1);
-    sit.clampWhenFinished = true;
-    sit.timeScale = 0.92;
-    sit.fadeIn(0.2).play();
-    this.currentAction = sit;
-    return true;
+    sit.reset(); sit.setLoop(THREE.LoopOnce, 1); sit.clampWhenFinished = true; sit.timeScale = 0.92; sit.fadeIn(0.2).play();
+    this.currentAction = sit; return true;
   }
 
   /** Triggers Forward Jump when moving or Standing Jump when idle without T-pose flash. */
   triggerJump(isMoving) {
     if (this.activeJumpAction) return;
     const clipName = isMoving && this.actions.has("JumpForward") ? "JumpForward" : "JumpStand";
-    const action = this.actions.get(clipName);
-    if (!action) return;
-    action.clampWhenFinished = true; this.activeJumpAction = action;
-    this.playClip(clipName, true, 1.0);
+    const action = this.actions.get(clipName); if (!action) return;
+    action.clampWhenFinished = true; this.activeJumpAction = action; this.playClip(clipName, true, 1.0);
   }
-
-  /** Plays a looping or one-shot animation clip without timeScale warping bugs. */
+  /** Plays a looping or one-shot animation clip cleanly. */
   playClip(name, oneShot = false, speed = 1) {
-    const next = this.actions.get(name);
-    if (!next) return;
+    const next = this.actions.get(name); if (!next) return;
     if (next === this.currentAction) { next.timeScale = speed; return; }
     if (this.currentAction) this.currentAction.fadeOut(oneShot ? 0.14 : 0.2);
-    next.reset();
-    next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
-    next.timeScale = speed;
-    next.fadeIn(oneShot ? 0.14 : 0.2).play();
-    this.currentAction = next;
+    next.reset(); next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
+    next.timeScale = speed; next.fadeIn(oneShot ? 0.14 : 0.2).play(); this.currentAction = next;
   }
-
   /** Returns jump phase state so movement stops during crouch (<24%) and landing (>49%). */
   getJumpMotionState() {
     if (!this.activeJumpAction) return { isJumping: false, isForward: false, airborneFactor: 0 };
@@ -81,19 +62,23 @@ export class PlayerAnimationStateMachine {
     const isForward = clip.name === "JumpForward";
     return { isJumping: true, isForward, airborneFactor: isForward && p >= 0.24 && p <= 0.49 ? 1.0 : 0.0 };
   }
+  /** Returns true while a polite Mixamo or procedural bow animation is actively playing. */
+  isBowing() { return Boolean(this.activeBowAction || this.proceduralBowTime >= 0); }
 
-  /** Triggers a calm polite bow using Mixamo Quick Formal Bow.fbx if available, or procedural VRM fallback. */
+  /** Triggers a calm polite bow using Quick Informal Bow.fbx if available, or procedural VRM fallback. */
   triggerBow() {
     const bow = this.actions.get("Bow");
-    if (bow) { bow.clampWhenFinished = true; this.activeBowAction = bow; this.playClip("Bow", true, 0.88); }
+    if (bow) { bow.clampWhenFinished = true; this.activeBowAction = bow; this.playClip("Bow", true, 0.95); }
     else { this.playClip("Idle", false, 1.0); this.proceduralBowTime = 0; }
   }
 
-  /** Updates locomotion/jump/bow state blending and advances the AnimationMixer. */
+  /** Updates locomotion/jump/bow state blending; cancels bow immediately if externally moved. */
   update(dt, speed, isSprinting = false) {
     const useRun = isSprinting && speed > 2.6 && this.actions.has("Run");
+    if (speed > 0.25 && this.isBowing()) { this.activeBowAction = null; this.proceduralBowTime = -1; }
     if (this.activeBowAction) {
-      if (this.activeBowAction.time >= Math.max(0.1, this.activeBowAction.getClip().duration - 0.16)) { this.activeBowAction = null; this.playClip("Idle", false, 1.0); }
+      const doneAt = Math.min(1.05, Math.max(0.1, this.activeBowAction.getClip().duration - 0.18));
+      if (this.activeBowAction.time >= doneAt) { this.activeBowAction = null; this.playClip("Idle", false, 1.0); }
     } else if (this.activeJumpAction) {
       if (this.activeJumpAction.time >= Math.max(0.1, this.activeJumpAction.getClip().duration - 0.16)) {
         this.activeJumpAction = null;

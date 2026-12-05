@@ -4,30 +4,26 @@ import * as THREE from "three";
  * Builds detailed multi-part Vietnamese bedroom furniture: 2-door wardrobe, study desk with books, lamp & rug.
  */
 export class BedroomFurnishingFactory {
-  /** Builds a detailed bedside nightstand with carved wood drawers, 4:3 family photo & warm ceramic lamp. */
+  /** Builds a wide 3-drawer bedside cabinet (1.68m) fitting 4 framed photos & ceramic lamp. */
   static buildNightstandAndLamp(scene, { wood, gold }) {
     const darkWood = new THREE.MeshStandardMaterial({ color: 0x3b1a0a, roughness: 0.55 });
-    const stand = new THREE.Group(); stand.position.set(-5.55, 0, -4.28);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.50, 0.56), wood); body.position.y = 0.31; stand.add(body);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.045, 0.62), darkWood); top.position.y = 0.57; stand.add(top);
-    for (const dy of [0.18, 0.40]) {
-      const drw = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.17, 0.03), darkWood); drw.position.set(0, dy, 0.285); stand.add(drw);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), gold); knob.position.set(0, dy, 0.31); stand.add(knob);
+    const stand = new THREE.Group(); stand.position.set(-5.16, 0, -4.28);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.50, 0.56), wood); body.position.y = 0.31; stand.add(body);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.045, 0.64), darkWood); top.position.y = 0.57; stand.add(top);
+    for (const dx of [-0.52, 0, 0.52]) for (const dy of [0.18, 0.40]) {
+      const drw = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.17, 0.03), darkWood); drw.position.set(dx, dy, 0.285); stand.add(drw);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), gold); knob.position.set(dx, dy, 0.31); stand.add(knob);
     }
-    for (const [lx, lz] of [[-0.32, -0.22], [0.32, -0.22], [-0.32, 0.22], [0.32, 0.22]]) {
+    for (const [lx, lz] of [[-0.75, -0.22], [0.75, -0.22], [-0.75, 0.22], [0.75, 0.22]]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.05), darkWood); leg.position.set(lx, 0.04, lz); stand.add(leg);
     }
     scene.add(stand);
-
-    // Crisp 4:3 framed family photo portrait
-    const photoGroup = new THREE.Group(); photoGroup.position.set(-5.78, 0.74, -4.14); photoGroup.rotation.set(-0.14, 0.14, 0);
-    photoGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.026), gold));
+    const photoGroup = new THREE.Group(); photoGroup.position.set(-5.78, 0.70, -4.14); photoGroup.rotation.set(-0.14, 0.16, 0);
+    photoGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.21, 0.024), gold));
     const tex = new THREE.TextureLoader().load("/images/family_photo.jpg"); tex.colorSpace = THREE.SRGBColorSpace;
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.232), new THREE.MeshBasicMaterial({ map: tex }));
-    pic.position.z = 0.016; photoGroup.add(pic); scene.add(photoGroup);
-
-    // Multi-part warm ceramic bedside lamp with brass rings & glowing linen shade
-    const lamp = new THREE.Group(); lamp.position.set(-5.30, 0.59, -4.36);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.172), new THREE.MeshBasicMaterial({ map: tex }));
+    pic.position.z = 0.015; photoGroup.add(pic); scene.add(photoGroup);
+    const lamp = new THREE.Group(); lamp.position.set(-4.46, 0.59, -4.42);
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.03, 14), gold); foot.position.y = 0.015; lamp.add(foot);
     const vase = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 12), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.28 }));
     vase.scale.set(1, 1.35, 1); vase.position.y = 0.11; lamp.add(vase);
@@ -51,15 +47,13 @@ export class BedroomFurnishingFactory {
     for (const sy of [0.08, 1.02, 2.26]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.05, 1.78), darkWood); sh.position.set(0, sy, 0); ward.add(sh); }
     const crown = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.08, 1.94), darkWood); crown.position.y = 2.32; ward.add(crown);
     const leftDoor = new THREE.Group(); leftDoor.position.set(0.36, 1.16, -0.88);
-    const lPanel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.12, 0.86), darkWood); lPanel.position.set(0, 0, 0.43); leftDoor.add(lPanel);
-    const lHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), gold); lHandle.position.set(0.035, 0, 0.78); leftDoor.add(lHandle);
-    ward.add(leftDoor);
+    const lPanel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.12, 0.86), darkWood); lPanel.position.set(0, 0, 0.43);
+    const lHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), gold); lHandle.position.set(0.035, 0, 0.78); leftDoor.add(lPanel, lHandle);
     const rightDoor = new THREE.Group(); rightDoor.position.set(0.36, 1.16, 0.88);
-    const rPanel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.12, 0.86), darkWood); rPanel.position.set(0, 0, -0.43); rightDoor.add(rPanel);
-    const rHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), gold); rHandle.position.set(0.035, 0, -0.78); rightDoor.add(rHandle);
-    ward.add(rightDoor);
-    const giftBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.42), red); giftBox.position.set(0, 2.48, -0.35); ward.add(giftBox);
-    scene.add(ward);
+    const rPanel = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.12, 0.86), darkWood); rPanel.position.set(0, 0, -0.43);
+    const rHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 8), gold); rHandle.position.set(0.035, 0, -0.78); rightDoor.add(rPanel, rHandle);
+    const giftBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.42), red); giftBox.position.set(0, 2.48, -0.35);
+    ward.add(leftDoor, rightDoor, giftBox); scene.add(ward);
 
     // 2. Detailed study desk with drawers, books, open notebook, articulated desk lamp & 2-tier wall bookshelf
     const desk = new THREE.Group(); desk.position.set(-6.4, 0, 4.7);

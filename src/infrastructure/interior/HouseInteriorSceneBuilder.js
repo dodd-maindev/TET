@@ -5,6 +5,7 @@ import { InteriorTextureFactory } from "./InteriorTextureFactory.js";
 import { InteriorAtmosphereParticles } from "./InteriorAtmosphereParticles.js";
 import { LivingRoomTvFactory } from "./LivingRoomTvFactory.js";
 import { LivingRoomPropsFactory } from "./LivingRoomPropsFactory.js";
+import { AncestralAltarBuilder } from "./AncestralAltarBuilder.js";
 
 /**
  * Builds a spacious 3-bay Vietnamese Tet traditional house interior (Living, Kitchen, Bedroom).
@@ -30,8 +31,8 @@ export class HouseInteriorSceneBuilder {
   /** Populates the 18m x 11m 3-bay Vietnamese Tet house interior scene. */
   static build(scene, portal) {
     scene.background = new THREE.Color(0x1a0e0a);
-    scene.add(new THREE.HemisphereLight(0xffe6bd, 0x3b1f14, 1.15));
-    const mainLight = new THREE.PointLight(0xffc378, 24, 16, 1.4);
+    scene.add(new THREE.HemisphereLight(0xffe6bd, 0x3b1f14, 0.82));
+    const mainLight = new THREE.PointLight(0xffc378, 15, 16, 1.4);
     mainLight.position.set(0, 3.3, 0); scene.add(mainLight);
 
     const mats = {
@@ -68,31 +69,7 @@ export class HouseInteriorSceneBuilder {
 
   /** Furnishes the central Living Room & Ancestral Altar bay (x: -4.2 to +4.2). */
   static buildLivingAndAltar(scene, portal, { wood, gold, red }) {
-    const altar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.28, 0.9), wood);
-    altar.position.set(0, 0.64, -4.9); scene.add(altar);
-    const cloth = new THREE.Mesh(new THREE.BoxGeometry(2.84, 0.5, 0.94), red); cloth.position.set(0, 1.04, -4.9); scene.add(cloth);
-    const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), gold); burner.position.set(0, 1.4, -4.85); scene.add(burner);
-    // Pre-lit smoking incense sticks already standing in the ancestral censer
-    const incFoot = new THREE.MeshStandardMaterial({ color: 0xdc2626 }), incBody = new THREE.MeshStandardMaterial({ color: 0x78350f }), incTip = new THREE.MeshBasicMaterial({ color: 0xff5722 });
-    for (const [rx, rz] of [[-0.08, -0.09], [0.06, 0.08], [-0.04, 0.11], [0.09, -0.05]]) {
-      const st = new THREE.Group(); st.position.set(0, 1.50, -4.85); st.rotation.set(rx, 0, rz);
-      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.07, 5), incFoot); f.position.y = 0.035; st.add(f);
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.18, 5), incBody); b.position.y = 0.16; st.add(b);
-      const t = new THREE.Mesh(new THREE.SphereGeometry(0.005, 5, 5), incTip); t.position.y = 0.255; st.add(t);
-      scene.add(st);
-    }
-    const fruitPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.08, 10), gold); fruitPlate.position.set(-0.65, 1.32, -4.85); scene.add(fruitPlate);
-    const tl = new THREE.TextureLoader();
-    for (const [sx, url] of [[-1, "/images/textures/tet-couplet-left.jpg"], [1, "/images/textures/tet-couplet-right.jpg"]]) {
-      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), red); candle.position.set(sx * 0.95, 1.42, -4.9); scene.add(candle);
-      const tex = tl.load(url); tex.colorSpace = THREE.SRGBColorSpace;
-      const scroll = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 1.75), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffd28a, emissiveIntensity: 0.28, roughness: 0.5 }));
-      scroll.position.set(sx * 1.72, 2.22, -6.17); scene.add(scroll);
-      for (const ry of [3.11, 1.33]) {
-        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.54, 8), gold);
-        rod.rotation.z = Math.PI / 2; rod.position.set(sx * 1.72, ry, -6.16); scene.add(rod);
-      }
-    }
+    AncestralAltarBuilder.build(scene, { wood, gold, red });
 
     // Living room crimson rug, spacious wooden tea table (1.86x1.38), corner Tet treats, sofas & TV
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.5), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.9 }));

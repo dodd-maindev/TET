@@ -40,10 +40,10 @@ export class TetClockAndFireworkService {
     }
   }
 
-  /** Sets the clock forward to at least targetMin (e.g. moving from dinner to evening tea) and updates checkpoint. */
-  advanceTo(targetMin, checkpoint = null) {
+  /** Sets the clock forward to at least targetMin and optionally updates the active checkpoint. */
+  advanceTo(targetMin, checkpoint = undefined) {
     if (targetMin > this.minutesOfDay) this.minutesOfDay = targetMin;
-    this.checkpoint = checkpoint;
+    if (checkpoint !== undefined) this.checkpoint = checkpoint;
     this.emit();
   }
 

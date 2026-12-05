@@ -5,12 +5,21 @@ import * as THREE from "three";
  * expressive eyes, rosy cheeks, and smile/talking mouth states.
  */
 export class NpcFaceTextureFactory {
-  /** Creates a paired smile and open-mouth talking CanvasTexture set tailored by gender & age. */
+  /** Returns cached smile and open-mouth CanvasTexture and shared materials per gender & age. */
   static createFaceTextures(isMale, isElder = false) {
-    return {
-      smile: this.drawFace(isMale, isElder, false),
-      talk: this.drawFace(isMale, isElder, true),
+    this._cache ??= new Map();
+    const key = `${isMale ? 1 : 0}:${isElder ? 1 : 0}`;
+    if (this._cache.has(key)) return this._cache.get(key);
+    const smile = this.drawFace(isMale, isElder, false);
+    const talk = this.drawFace(isMale, isElder, true);
+    const entry = {
+      smile,
+      talk,
+      smileMat: new THREE.MeshStandardMaterial({ map: smile, roughness: 0.48 }),
+      talkMat: new THREE.MeshStandardMaterial({ map: talk, roughness: 0.48 }),
     };
+    this._cache.set(key, entry);
+    return entry;
   }
 
   /** Renders a crisp 256x256 anime-inspired face harmonized with the player's VRM style. */

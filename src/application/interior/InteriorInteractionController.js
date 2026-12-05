@@ -10,6 +10,9 @@ import { ClearTableActivity } from "./ClearTableActivity.js";
 import { AltarIncenseActivity } from "./AltarIncenseActivity.js";
 import { WardrobeStorageActivity } from "./WardrobeStorageActivity.js";
 import { Day22BedroomCutscene } from "./Day22BedroomCutscene.js";
+import { day23State } from "../../domain/day23/Day23StateService.js";
+import { Day23IndoorController } from "../day23/Day23IndoorController.js";
+import { IndoorAmbientInteractionService } from "./IndoorAmbientInteractionService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -22,7 +25,8 @@ export class InteriorInteractionController {
     this.dinnerActivity = new ChopstickDinnerActivity(); this.teaGiftActivity = new TeaGiftActivity();
     this.clearTableActivity = new ClearTableActivity();
     this.incenseActivity = new AltarIncenseActivity(); this.wardrobeActivity = new WardrobeStorageActivity();
-    this.bedroomCutscene = new Day22BedroomCutscene();
+    this.ambient = new IndoorAmbientInteractionService({ sinkActivity: this.sinkActivity, wardrobeActivity: this.wardrobeActivity, incenseActivity: this.incenseActivity, hud: this.hud });
+    this.bedroomCutscene = new Day22BedroomCutscene(); this.day23Indoor = new Day23IndoorController(this.ambient);
     this.hasWashedHands = false; this.hasEatenDinner = false; this.hasGivenTeaGift = false; this.hasLitIncense = false;
     this.hasTurnedOffTv = false; this.hasStoredWardrobe = false; this.isTableCleared = false; this.momClearTimer = 0; this.momAtTable = false;
     this.spots = [
@@ -34,16 +38,16 @@ export class InteriorInteractionController {
       { id: "wardrobe", x: -9.5, z: 1.8, radius: 2.35, label: "Mở tủ cất quần áo vào tủ", type: "wardrobe" },
       { id: "bed", x: -7.1, z: -3.5, radius: 3.0, label: "Lên giường đi ngủ (Kết thúc Ngày 22)", type: "sleep" },
       { id: "desk", x: -6.4, z: 3.6, radius: 2.1, label: "Ngồi vào bàn học", type: "sit", seat: [-6.4, 0, 3.55], yaw: 0, box: [-6.66, -6.14, 3.28, 3.82] },
-      { id: "altar", x: 0, z: -4.2, radius: 2.6, label: "Thắp hương bàn thờ gia tiên", type: "altar" },
+      { id: "altar", x: 0, z: -4.25, radius: 2.45, label: "Thắp hương tổ tiên", type: "altar" },
       { id: "tv-off", x: 2.45, z: -4.15, radius: 2.35, label: "Tắt TV phòng khách trước khi đi ngủ", type: "tv-off" },
     ];
     this.activeSpot = null;
   }
 
   /** Returns true when any 3D activity or cutscene is actively controlling the camera. */
-  isBusyWith3dActivity() { return this.sinkActivity.isActive || this.dinnerActivity.isActive || this.teaGiftActivity.isActive || this.clearTableActivity.isActive || this.incenseActivity.isActive || this.wardrobeActivity.isActive || this.bedroomCutscene.isActive; }
+  isBusyWith3dActivity() { return this.sinkActivity.isActive || this.dinnerActivity.isActive || this.teaGiftActivity.isActive || this.clearTableActivity.isActive || this.incenseActivity.isActive || this.wardrobeActivity.isActive || this.bedroomCutscene.isActive || this.day23Indoor.isBusy(); }
   /** Updates active 3D activities/cutscenes, autonomous Mom dish-clearing, or nearby [F] interaction prompt. */
-  update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue, roomRefs = null) {
+  update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue, roomRefs = null, portalId = "character-home") {
     const lockCursor = this.isBusyWith3dActivity() || dialogue.isOpen;
     const mobilePad = document.getElementById("mobile-controls-layer");
     if (mobilePad) mobilePad.style.display = lockCursor ? "none" : "";
@@ -53,6 +57,9 @@ export class InteriorInteractionController {
     }
     this.wasCursorUnlocked = lockCursor;
     if (lockCursor && document.pointerLockElement) document.exitPointerLock?.();
+    if (day23State.isDay23 && portalId === "character-home") {
+      this.day23Indoor.update(dt, camera, playerPose, playerCtrl, indoorNpcs, dialogue, roomRefs); return;
+    }
     if (this.isBusyWith3dActivity()) {
       this.sinkActivity.update(dt, camera); this.dinnerActivity.update(dt, camera); this.teaGiftActivity.update(dt, camera);
       this.clearTableActivity.update(dt, camera); this.incenseActivity.update(dt, camera); this.wardrobeActivity.update(dt, camera); this.bedroomCutscene.update(dt, camera); return;
@@ -63,20 +70,22 @@ export class InteriorInteractionController {
     let closest = null, best = Infinity;
     for (const npc of indoorNpcs) {
       const d = Math.hypot(playerPose.x - npc.group.position.x, playerPose.z - npc.group.position.z);
-      const chore = !i18n.isEn() && npc.currentChoreLabel ? ` (${npc.currentChoreLabel})` : "";
-      if (d < 2.2 && d < best) { best = d; closest = { type: "npc", npc, label: `${i18n.pick("Trò chuyện với", "Talk to")} ${npc.name}${chore}` }; }
+      if (d < 2.2 && d < best) { best = d; closest = { type: "npc", npc, label: this.ambient.formatNpcLabel(npc) }; }
     }
     const teaQuestActive = this.hasEatenDinner && !this.hasGivenTeaGift;
-    const enLabels = { sink: "Wash hands at kitchen sink", dinner: "Sit for Tet reunion dinner", "tea-table": "Pour tea & gift Grandparents", "sofa-l": "Sit on living-room sofa", "sofa-r": "Sit on living-room sofa", wardrobe: "Open wardrobe & store clothes", bed: "Rest & sleep (End Day 22)", desk: "Sit at study desk", altar: "Light ancestral incense", "tv-off": "Turn off living-room TV before bed" };
+    const altarQuestActive = this.hasEatenDinner && !this.hasLitIncense && portalId === "character-home";
+    const tvOff = Boolean(roomRefs?.tvController?.isOff);
+    const enLabels = { sink: "Wash hands at kitchen sink", dinner: "Sit for Tet reunion dinner", "tea-table": "Pour tea & gift Grandparents", "sofa-l": "Sit on living-room sofa", "sofa-r": "Sit on living-room sofa", wardrobe: "Open wardrobe & store clothes", bed: "Rest & sleep (End Day 22)", desk: "Sit at study desk", altar: altarQuestActive ? "Light incense to report home to ancestors" : "Light incense for ancestors", "tv-off": tvOff ? "Turn on living-room TV" : "Turn off living-room TV" };
     for (const s of this.spots) {
       if (s.type === "tea-gift" && !teaQuestActive) continue;
-      if (s.type === "tv-off" && (!this.hasLitIncense || this.hasTurnedOffTv)) continue;
       if (s.type === "dinner" && this.hasEatenDinner && this.isTableCleared) continue;
       if (teaQuestActive && (s.id === "sofa-l" || s.id === "sofa-r")) continue;
       const d = Math.hypot(playerPose.x - s.x, playerPose.z - s.z);
       const customLbl = s.type === "dinner" && this.hasEatenDinner && !this.isTableCleared
         ? i18n.pick("Phụ Mẹ dọn sạch bát đĩa trên mâm cơm", "Help Mom clear the dinner table")
-        : (i18n.isEn() ? (enLabels[s.id] || s.label) : s.label);
+        : s.type === "tv-off" && !i18n.isEn()
+          ? (tvOff ? "Bật TV phòng khách" : (this.hasLitIncense && !this.hasTurnedOffTv ? "Tắt TV phòng khách trước khi đi ngủ" : "Tắt TV phòng khách"))
+          : (s.type === "altar" && altarQuestActive && !i18n.isEn() ? "Thắp hương báo cáo tổ tiên con đã về ăn Tết" : (i18n.isEn() ? (enLabels[s.id] || s.label) : s.label));
       if (d < s.radius && d < best) { best = d; closest = { ...s, label: customLbl }; }
     }
     this.activeSpot = closest; dialogue.setPrompt(closest ? closest.label : null);
@@ -117,7 +126,10 @@ export class InteriorInteractionController {
   }
 
   /** Triggers the active 3D interaction (Sink, Dinner, Altar Incense, Wardrobe, Sleep Film, or NPC chat). */
-  interact({ interiorScene, camera, playerCtrl, indoorNpcs, dialogue, questManager, loadingScreen, villageMusic, roomRefs, onWakeDay23 }) {
+  interact({ interiorScene, camera, playerCtrl, indoorNpcs, dialogue, questManager, loadingScreen, villageMusic, roomRefs, portalId = "character-home", onWakeDay23, onExitToYard = null }) {
+    if (day23State.isDay23 && portalId === "character-home") {
+      this.day23Indoor.interact({ interiorScene, camera, playerCtrl, indoorNpcs, dialogue, questManager, loadingScreen, roomRefs, hud: this.hud, onExitToYard }); return;
+    }
     if (!this.activeSpot || dialogue.isOpen || this.isBusyWith3dActivity()) return;
     const spot = this.activeSpot, name = playerCtrl.playerName || "con";
     if (spot.type === "stand") { playerCtrl.standUp(); return; }
@@ -138,10 +150,8 @@ export class InteriorInteractionController {
       dialogue.startDialogue(dMap[spot.npc.role] || Day22FamilyDialogue.getGrandpaDialogue(name), () => spot.npc.setTalking(false)); return;
     }
     if (spot.type === "tv-off") {
-      this.hasTurnedOffTv = true; dialogue.setPrompt(null);
-      if (roomRefs?.tvController) roomRefs.tvController.isOff = true;
-      interiorScene.traverse((o) => { if (o.isMesh && o.userData?.isTvScreen) o.material.color.setHex(0x0b0f14); });
-      tetClockService.awardBonus("d22-tv-off", 1, "Tiết kiệm & chu đáo tắt TV", "Turned off TV before bed");
+      dialogue.setPrompt(null);
+      this.ambient.handleInteract({ type: "tv-toggle" }, { interiorScene, playerCtrl, roomRefs, onTvToggled: (isOff) => { if (isOff && this.hasLitIncense && !this.hasTurnedOffTv) { this.hasTurnedOffTv = true; tetClockService.awardBonus("d22-tv-off", 1, "Tiết kiệm & chu đáo tắt TV", "Turned off TV before bed"); } } });
       return;
     }
     if (spot.type === "sink") {
@@ -162,8 +172,9 @@ export class InteriorInteractionController {
       this.teaGiftActivity.start({ interiorScene, camera, playerCtrl, indoorNpcs, dialogue, hudBanner: this.hud, onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.hasGivenTeaGift = true; questManager?.completeQuest("tea-gift"); } }); return;
     }
     if (spot.type === "altar") {
+      const altarQuestActive = this.hasEatenDinner && !this.hasLitIncense && portalId === "character-home";
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true;
-      this.incenseActivity.start({ interiorScene, playerCtrl, hudBanner: this.hud, subtitleSetter: (t) => this.hud.setSubtitle(t), onComplete: () => { playerCtrl.cameraLockedByActivity = false; this.hasLitIncense = true; questManager?.completeQuest("light-incense"); } }); return;
+      this.incenseActivity.start({ interiorScene, playerCtrl, hudBanner: this.hud, subtitleSetter: (t) => this.hud.setSubtitle(t), isQuestMode: altarQuestActive, onComplete: () => { playerCtrl.cameraLockedByActivity = false; if (altarQuestActive) { this.hasLitIncense = true; questManager?.completeQuest("light-incense"); } } }); return;
     }
     if (spot.type === "wardrobe") {
       dialogue.setPrompt(null); playerCtrl.cameraLockedByActivity = true;

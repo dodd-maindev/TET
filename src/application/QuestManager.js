@@ -1,4 +1,5 @@
 import { QuestDefinition } from "../domain/QuestDefinition.js";
+import { day23State } from "../domain/day23/Day23StateService.js";
 import { QuestWaypointBeacon } from "../infrastructure/QuestWaypointBeacon.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 
@@ -13,7 +14,9 @@ export class QuestManager {
     this.presenter = panelPresenter;
     this.beacon = new QuestWaypointBeacon(scene);
     this.syncActiveQuest();
-    i18n.onChange(() => { this.quests = QuestDefinition.getInitialQuests(); this.syncActiveQuest(); });
+    const refresh = () => { this.quests = QuestDefinition.getInitialQuests(); this.syncActiveQuest(); };
+    i18n.onChange(refresh);
+    day23State.onChange(refresh);
   }
 
   /** Returns the currently active quest object or null if all quests are complete. */

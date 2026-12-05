@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ProceduralTextureFactory } from "../ProceduralTextureFactory.js";
 import { FoliagePropFactory } from "../FoliagePropFactory.js";
+import { CourtyardStoneTeaSetFactory } from "./CourtyardStoneTeaSetFactory.js";
 
 /**
  * Builds the central Character Home zone (Nha nhan vat) enclosed by a brick garden wall.
@@ -28,7 +29,7 @@ export class CentralHomeZoneBuilder {
     this.addGardenWalls(group, archFactory);
     this.addCoupletsAndLanterns(group, archFactory, lanternLights, swayTargets);
     this.addFrontDoors(group, scene);
-    this.addCourtyardProps(group);
+    this.addCourtyardProps(group, scene);
     scene.add(group);
   }
 
@@ -89,8 +90,8 @@ export class CentralHomeZoneBuilder {
     }
   }
 
-  /** Adds apricot/peach trees, kumquat pots, and a stone tea table in the courtyard. */
-  addCourtyardProps(group) {
+  /** Adds apricot/peach trees, kumquat pots, and a sculpted 5-seat granite stone tea set. */
+  addCourtyardProps(group, scene) {
     const maiTree = FoliagePropFactory.createBlossomTree(0xfacc15, 1.0);
     maiTree.position.set(-5.2, 0.1, 2.2);
     group.add(maiTree);
@@ -106,12 +107,6 @@ export class CentralHomeZoneBuilder {
       group.add(kumquat);
     }
 
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.8 });
-    const table = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.66, 0.65, 14), stoneMat);
-    table.position.set(2.3, 0.42, 3.0); table.castShadow = true; group.add(table);
-    for (const sx of [1.15, 3.45]) {
-      const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.44, 12), stoneMat);
-      stool.position.set(sx, 0.32, 3.0); stool.castShadow = true; group.add(stool);
-    }
+    CourtyardStoneTeaSetFactory.attachToCourtyard(group, scene);
   }
 }

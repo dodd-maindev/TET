@@ -54,6 +54,7 @@ export class LivingRoomTvFactory {
           }
           return;
         }
+        if (tvLed.material.color.getHex() !== 0x22c55e) tvLed.material.color.setHex(0x22c55e);
         if (accum < 0.065) return; // Smooth ~15 FPS broadcast ticker & sparkles
         accum = 0;
         if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, 0, 0, 640, 360);
@@ -64,7 +65,7 @@ export class LivingRoomTvFactory {
         if (Math.floor(elapsed * 2.2) % 2 === 0) {
           ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(28, 26, 5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = "#fef3c7"; ctx.font = "bold 12px sans-serif"; ctx.fillText("TRỰC TIẾP", 40, 30);
+        ctx.fillStyle = "#fef3c7"; ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif'; ctx.fillText("TRỰC TIẾP", 40, 30);
 
         // Gentle twinkling stage bokeh sparkles
         for (let i = 0; i < 6; i += 1) {
@@ -77,7 +78,7 @@ export class LivingRoomTvFactory {
         // Smooth scrolling Vietnamese Tet broadcast news ticker at bottom
         ctx.fillStyle = "rgba(127, 29, 29, 0.88)"; ctx.fillRect(0, 332, 640, 28);
         ctx.fillStyle = "#fde047"; ctx.fillRect(0, 331, 640, 2);
-        ctx.fillStyle = "#fffbeb"; ctx.font = "bold 14px sans-serif";
+        ctx.fillStyle = "#fffbeb"; ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
         const offset = (elapsed * 62) % 1180;
         ctx.fillText(ticker, 640 - offset, 351);
         screenTex.needsUpdate = true;

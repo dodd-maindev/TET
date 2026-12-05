@@ -46,11 +46,17 @@
 }
 
 .tet-quick-drawer {
-  position: fixed; bottom: 86px; right: 20px; width: 278px; padding: 14px 16px; border-radius: 16px;
+  position: fixed; bottom: 86px; right: 20px; width: 292px; max-height: 70vh; overflow-y: auto; padding: 14px 16px; border-radius: 16px;
   background: linear-gradient(155deg, rgba(254, 246, 228, 0.97), rgba(246, 231, 200, 0.95));
   border: 1.5px solid rgba(217, 152, 86, 0.75); color: #4a2312; pointer-events: auto;
   box-shadow: 0 14px 32px rgba(28, 10, 6, 0.42); display: flex; flex-direction: column; gap: 10px;
 }
+.tet-bag-section-title { font-size: 11.5px; font-weight: 800; color: #7c2d12; margin-top: 2px; }
+.tet-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tet-photo-card { display: flex; flex-direction: column; gap: 3px; background: rgba(255,255,255,0.6); padding: 3px; border-radius: 7px; border: 1px solid rgba(180, 114, 58, 0.4); }
+.tet-photo-card img { width: 100%; height: 48px; object-fit: cover; border-radius: 4px; }
+.tet-photo-card span { font-size: 9.5px; font-weight: 700; text-align: center; color: #5c2512; line-height: 1.15; }
+.tet-bag-empty { grid-column: 1 / -1; font-size: 11px; color: #78350f; opacity: 0.85; padding: 4px 0; }
 .tet-quick-drawer.hidden { display: none; }
 .tet-drawer-title {
   display: flex; justify-content: space-between; align-items: center;

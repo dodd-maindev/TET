@@ -1,7 +1,9 @@
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
+import { DynamicBodyCollisionResolver } from "../DynamicBodyCollisionResolver.js";
 import { ReunionDialogueScript } from "../../domain/day22/ReunionDialogueScript.js";
 import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -25,7 +27,11 @@ export class VillageNpcManager {
 
     window.addEventListener("keydown", (e) => {
       if (document.activeElement?.tagName === "INPUT" || this.dialogue.isOpen || this.playerCtrl?.isIndoor) return;
-      if (e.key.toLowerCase() !== "f") return;
+      const k = e.key.toLowerCase();
+      if (k === "q" && this.day23?.handleEscortKey()) return;
+      if (k !== "f") return;
+      if (this.day23?.handleInteract()) return;
+      if (this.day23?.isBusy() || this.playerCtrl?.cameraLockedByActivity || this.playerCtrl?.posture === "busy_3d") return;
       if (this.playerCtrl && this.playerCtrl.posture !== "stand") { this.playerCtrl.standUp(); return; }
       if (this.nearestNpc) this.startConversation(this.nearestNpc);
       else if (this.nearestSeat && this.playerCtrl) this.playerCtrl.setPosture("sit", [this.nearestSeat.x, this.nearestSeat.y, this.nearestSeat.z], this.nearestSeat.yaw);
@@ -47,7 +53,9 @@ export class VillageNpcManager {
   /** Moves the village neighbor smoothly along the evening lane and reveals a subtle hint only when nearby. */
   updateNeighborStroll(dt, playerPose) {
     const nb = this.neighbor;
-    if (!nb || !nb.group.visible) return;
+    if (!nb) return;
+    if (day23State.isDay23) { nb.group.visible = false; nb.setSpecialHint(false); return; }
+    if (!nb.group.visible) return;
     const distToPlayer = Math.hypot(playerPose.x - nb.group.position.x, playerPose.z - nb.group.position.z);
     nb.setSpecialHint(!this.neighborGreeted && distToPlayer < 11.5);
     if (nb.isTalkingFlag || this.dialogue.isOpen) return;
@@ -64,12 +72,18 @@ export class VillageNpcManager {
     }
   }
 
+  /** Attaches the outdoor Day 23 coordinator for village prompts and interactions. */
+  setDay23Coordinator(coord) { this.day23 = coord; }
   /** Updates the stored player name used in personalized NPC dialogues. */
   setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; }
 
   /** Updates outdoor NPCs, checks outdoor stone stools, and refreshes the [F] prompt. */
-  update(dt, playerPose) {
+  update(dt, playerPose, isOverview = false) {
     if (!playerPose) return;
+    if (this.day23 && day23State.isDay23) {
+      this.day23.update(dt, playerPose, isOverview);
+      if (this.day23.isBusy()) { this.dialogue.setPrompt(null); return; }
+    }
     if (this.dialogue.isOpen) { for (const n of this.npcs) if (n.group.visible) n.update(dt, playerPose); return; }
     if (this.playerCtrl && this.playerCtrl.posture !== "stand") {
       this.dialogue.setPrompt(this.playerCtrl.posture === "busy_3d" ? null : i18n.pick("Đứng dậy (Nhấn F hoặc WASD)", "Stand up (Press F or WASD)"));
@@ -82,14 +96,14 @@ export class VillageNpcManager {
       if (!npc.group.visible) continue;
       if (npc !== this.neighbor) npc.update(dt, playerPose);
       else npc.elapsed += dt;
-      const p = this.playerCtrl?.vrm?.scene.position;
-      if (p && this.playerCtrl.posture === "stand") {
-        const dx = p.x - npc.group.position.x, dz = p.z - npc.group.position.z, dist = Math.hypot(dx, dz);
-        if (dist > 0.001 && dist < 0.62) { p.x = npc.group.position.x + (dx / dist) * 0.62; p.z = npc.group.position.z + (dz / dist) * 0.62; }
-      }
       if (npc.state === "walking_indoor" || npc.state === "indoor") continue;
       const d = Math.hypot(playerPose.x - npc.group.position.x, playerPose.z - npc.group.position.z);
       if (d < bestDist) { bestDist = d; closest = npc; }
+    }
+    const p = this.playerCtrl?.vrm?.scene.position;
+    if (p && this.playerCtrl.posture === "stand") {
+      DynamicBodyCollisionResolver.resolvePlayerAgainstNpcs(p, this.playerCtrl.velocity, this.npcs, 0.72);
+      this.playerCtrl.collisionSystem?.resolvePosition(p, 0.36);
     }
     this.nearestNpc = closest;
     this.nearestSeat = null;
@@ -101,7 +115,8 @@ export class VillageNpcManager {
       }
       return;
     }
-    for (const s of this.outdoorSeats) {
+    if (this.day23?.activeSpot) { this.dialogue.setPrompt(this.day23.activeSpot.label, this.day23.activeSpot.key || "F"); return; }
+    for (const s of (this.scene?.userData?.courtyardStoneTeaSet?.seats || this.outdoorSeats)) {
       if (Math.hypot(playerPose.x - s.x, playerPose.z - s.z) < 2.1) { this.nearestSeat = s; break; }
     }
     this.dialogue.setPrompt(this.nearestSeat ? i18n.pick(this.nearestSeat.label, "Sit on courtyard stone stool") : null);

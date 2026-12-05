@@ -5,6 +5,7 @@ import { NpcChoreAnimator } from "./NpcChoreAnimator.js";
 import { NameplateSpriteFactory } from "../../infrastructure/NameplateSpriteFactory.js";
 import { SpeechBubbleSpriteFactory } from "../../infrastructure/SpeechBubbleSpriteFactory.js";
 import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
+import { NpcObstacleAvoidanceHelper } from "./NpcObstacleAvoidanceHelper.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const NPC_NAME_EN = { "Ông": "Grandpa", "Bà": "Grandma", "Bố": "Dad", "Ba": "Dad", "Mẹ": "Mom" };
@@ -82,9 +83,13 @@ export class NpcCharacterAgent {
       if (d.length() > 0.3) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(1.85 * dt, d.length())); this.turnToward(d.x, d.z, dt * 8); }
       else { this.state = "indoor"; this.group.visible = false; return; }
     } else if (this.state === "walking_task" && this.taskPath.length > 0) {
-      const target = this.taskPath[0], d = new THREE.Vector3().subVectors(target, this.group.position); d.y = 0;
-      if (d.length() > 0.14) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(2.2 * dt, d.length())); this.turnToward(d.x, d.z, dt * 9); }
-      else {
+      const target = this.taskPath[0], dist = Math.hypot(target.x - this.group.position.x, target.z - this.group.position.z);
+      const obs = this.taskPath.length === 1 && dist < 0.7 ? [] : [playerPos];
+      const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.group.position, target.x, target.z, 2.2, dt, obs);
+      if (!res.arrived) {
+        isWalking = true;
+        this.turnToward(res.steerX, res.steerZ, dt * 9);
+      } else {
         this.taskPath.shift();
         if (this.taskPath.length === 0) {
           const m = this.pendingMeta; this.pendingMeta = null;
@@ -94,9 +99,12 @@ export class NpcCharacterAgent {
         }
       }
     } else if (this.state === "greeting") {
-      const d = new THREE.Vector3().subVectors(this.greetPos, this.group.position); d.y = 0;
-      if (d.length() > 0.15) { isWalking = true; d.normalize(); this.group.position.addScaledVector(d, Math.min(2.1 * dt, d.length())); this.turnToward(d.x, d.z, dt * 8); }
-      else if (playerPos) this.turnToward(playerPos.x - this.group.position.x, playerPos.z - this.group.position.z, dt * 7);
+      const dist = Math.hypot(this.greetPos.x - this.group.position.x, this.greetPos.z - this.group.position.z);
+      if (dist > 0.15) {
+        isWalking = true;
+        const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.group.position, this.greetPos.x, this.greetPos.z, 2.1, dt, [playerPos]);
+        this.turnToward(res.steerX, res.steerZ, dt * 8);
+      } else if (playerPos) this.turnToward(playerPos.x - this.group.position.x, playerPos.z - this.group.position.z, dt * 7);
     } else if (this.isTalkingFlag && playerPos) {
       this.turnToward(playerPos.x - this.group.position.x, playerPos.z - this.group.position.z, dt * 6);
     }
@@ -112,8 +120,12 @@ export class NpcCharacterAgent {
 
   /** Animates seated knee-bent pose, busy Tet chores, walking swing, brief greeting wave, and talking mouth. */
   animateLimbs(isWalking) {
-    const t = this.elapsed, { head, hem, lapFlap, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, faceMat, faceTextures } = this.limbs;
-    if (faceMat && faceTextures) faceMat.map = this.isTalkingFlag && Math.sin(t * 14) > 0.1 ? faceTextures.talk : faceTextures.smile;
+    const t = this.elapsed, { head, hem, lapFlap, leftArm, rightArm, leftLeg, rightLeg, leftKnee, rightKnee, prop, facePlate, faceMaterials, faceMat, faceTextures } = this.limbs;
+    const isMouthOpen = this.isTalkingFlag && Math.sin(t * 14) > 0.1;
+    if (facePlate && faceMaterials) {
+      const nextMat = isMouthOpen ? faceMaterials.talk : faceMaterials.smile;
+      if (facePlate.material !== nextMat) facePlate.material = nextMat;
+    } else if (faceMat && faceTextures) faceMat.map = isMouthOpen ? faceTextures.talk : faceTextures.smile;
     const showBubble = this.isTalkingFlag || this.hasSpecialHint;
     SpeechBubbleSpriteFactory.update(this.speechBubble, this.nameplate.position.y + 0.34, showBubble, t);
     if (this.speechBubble?.material) this.speechBubble.material.color.setHex(this.hasSpecialHint && !this.isTalkingFlag ? 0xfde047 : 0xffffff);

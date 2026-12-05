@@ -95,7 +95,7 @@ export class BusModelFactory {
     ctx.fillStyle = "#0b0f14"; ctx.fillRect(0, 0, 512, 72);
     ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 508, 68);
     ctx.fillStyle = "#ff3b1f"; ctx.font = "900 42px monospace"; ctx.textBaseline = "middle"; ctx.fillText("103A", 18, 38);
-    ctx.fillStyle = "#4ade80"; ctx.font = "bold 25px monospace"; ctx.fillText("BX MỸ ĐÌNH ➔ HƯƠNG SƠN", 142, 38);
+    ctx.fillStyle = "#4ade80"; ctx.font = 'bold 25px "Consolas", "Segoe UI", monospace'; ctx.fillText("BX MỸ ĐÌNH ➔ HƯƠNG SƠN", 142, 38);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const board = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.32, 0.08), new THREE.MeshBasicMaterial({ map: tex }));
     board.position.set(0, 2.86, 4.82); return board;

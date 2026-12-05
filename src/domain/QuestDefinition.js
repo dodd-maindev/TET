@@ -1,4 +1,5 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { Day23QuestCatalog } from "./day23/Day23QuestCatalog.js";
 
 /**
  * Defines bilingual (VI/EN) hierarchical Vietnamese Tet chapters (main quests) and ordered sub-quests.
@@ -52,13 +53,7 @@ export class QuestDefinition {
         objective: p("Sang phòng ngủ bên trái, đến giường nhấn [F] cất đồ, tắt đèn và đi ngủ.", "Go to the left bedroom, approach the bed and press [F] to unpack and sleep."),
         target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
       },
-      {
-        id: "market-with-mom", chapterId: "day-23-kitchen-god", chapterTitle: ch23,
-        dayLabel: p("Sáng 23 Tháng Chạp · 07:30", "23rd Lunar Dec · 07:30"),
-        title: p("Đi Chợ Tết cùng Mẹ", "Visit the Tet Market with Mom"),
-        objective: p("Ra khỏi nhà đi tới Chợ Tết phía Tây mua lá dong, gạo nếp gói bánh chưng.", "Step outside and head west to the Tet Market to shop for Banh Chung ingredients."),
-        target: { x: -56, z: 8 }, autoCompleteRadius: 10.0,
-      },
+      ...Day23QuestCatalog.getQuests(),
     ];
   }
 }

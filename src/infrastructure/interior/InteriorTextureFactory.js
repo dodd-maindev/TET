@@ -62,7 +62,7 @@ export class InteriorTextureFactory {
       ctx.fillStyle = "#f6d0b4"; ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(x, y - 3, 15.5, Math.PI, 0); ctx.fill();
     }
-    ctx.fillStyle = "#451a03"; ctx.font = "italic bold 18px Georgia, serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#451a03"; ctx.font = 'italic bold 18px "Times New Roman", "Segoe UI", serif'; ctx.textAlign = "center";
     ctx.fillText("Gia Đình · Tết Sum Vầy", 128, 292);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     return tex;

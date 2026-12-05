@@ -34,7 +34,7 @@ export class LanternFactory {
     tassel.rotation.x = Math.PI;
     lantern.add(tassel);
 
-    if (withPointLight) {
+    if (withPointLight && lanternLights.length < 4) {
       const light = new THREE.PointLight(0xff7b29, 2.5, 9);
       light.position.y = -0.1;
       lantern.add(light);

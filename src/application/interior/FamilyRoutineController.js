@@ -1,4 +1,5 @@
 import { FamilyRoutineSchedule } from "../../domain/FamilyRoutineSchedule.js";
+import { day23State } from "../../domain/day23/Day23StateService.js";
 
 /**
  * Rotates indoor family NPCs through 24 authentic Vietnamese Tet household routines with obstacle-free routing.
@@ -7,15 +8,32 @@ export class FamilyRoutineController {
   /** Initializes per-NPC routine indices and staggered transition timers. */
   constructor() { this.states = new Map(); this.isEnabled = false; }
 
-  /** Activates autonomous rotating Tet routines and dispatches every NPC to their exact initial chore. */
+  /** Returns eligible rotating tasks, keeping Mom clear of the gas stove until Day 23 stove scrubbing completes. */
+  static getEligibleTasks(role) {
+    const all = FamilyRoutineSchedule.getRoutinesForRole(role);
+    if (role !== "mom" || !day23State.isDay23 || day23State.stoveCleaned) return all;
+    return all.filter((t) => !(t.z < -4.0 && t.x < 8.4));
+  }
+
+  /** Activates autonomous rotating Tet routines and dispatches eligible NPCs to their initial chore. */
   enable(npcs) {
-    this.isEnabled = true;
+    this.states.clear(); this.isEnabled = true;
     npcs.forEach((npc, idx) => {
-      this.states.set(npc.id, { index: 0, timer: 16 + idx * 4.5 });
-      const task = FamilyRoutineSchedule.getRoutinesForRole(npc.role)[0];
+      this.states.set(npc.id, { index: 0, timer: 12 + idx * 3.5 });
+      if (!npc.group?.visible || npc.lockRoutine) return;
+      const task = FamilyRoutineController.getEligibleTasks(npc.role)[0];
       if (!task) return;
       const via = FamilyRoutineController.buildSafePath(npc.group.position.x, npc.group.position.z, task);
       npc.assignTask(task.x, task.z, task.yaw, Boolean(task.seat), via, task.seatH || 0.46, task);
+    });
+  }
+
+  /** Ensures autonomous routines are active and registers any newly unlocked family members. */
+  ensureActive(npcs, preserveWalking = false) {
+    if (!this.isEnabled && !preserveWalking) { this.enable(npcs); return; }
+    this.isEnabled = true;
+    npcs.forEach((npc, idx) => {
+      if (!this.states.has(npc.id)) this.states.set(npc.id, { index: 0, timer: preserveWalking ? 5 + idx * 3.5 : 10 + idx * 3 });
     });
   }
 
@@ -23,6 +41,7 @@ export class FamilyRoutineController {
   static buildSafePath(fromX, fromZ, task) {
     const via = [];
     const fromKitchen = fromX > 4.2, toKitchen = task.room === "kitchen";
+    if (fromX > 8.6 && fromZ > 0.5) via.push([9.65, 0.0]);
     if (fromKitchen && fromZ > 0.35) via.push([5.45, 0.0]);
     if (fromKitchen && !toKitchen) via.push([4.20, -1.55], [2.55, -2.15]);
     else if (!fromKitchen && toKitchen) {
@@ -44,14 +63,15 @@ export class FamilyRoutineController {
   update(dt, npcs, isPaused) {
     if (!this.isEnabled || isPaused) return;
     for (const npc of npcs) {
-      if (npc.state === "walking_task" || npc.isTalkingFlag) continue;
+      if (!npc.group?.visible || npc.lockRoutine || npc.state === "walking_task" || npc.isTalkingFlag) continue;
       const st = this.states.get(npc.id);
       if (!st) continue;
+      const nearStove = npc.role === "mom" && day23State.isDay23 && !day23State.stoveCleaned && npc.group.position.z < -4.0 && npc.group.position.x < 8.4;
       st.timer -= dt;
-      if (st.timer > 0) continue;
-      const list = FamilyRoutineSchedule.getRoutinesForRole(npc.role);
+      if (!nearStove && st.timer > 0) continue;
+      const list = FamilyRoutineController.getEligibleTasks(npc.role);
       if (!list.length) continue;
-      st.index = (st.index + 1) % list.length;
+      st.index = nearStove ? 0 : (st.index + 1) % list.length;
       st.timer = 15 + Math.random() * 8;
       const task = list[st.index];
       const via = FamilyRoutineController.buildSafePath(npc.group.position.x, npc.group.position.z, task);

@@ -15,6 +15,7 @@ import { FamilyNeighborhoodBuilder } from "../infrastructure/zones/FamilyNeighbo
 import { VillageBorderBuilder } from "../infrastructure/zones/VillageBorderBuilder.js";
 import { TetVillageDecorZoneBuilder } from "../infrastructure/zones/TetVillageDecorZoneBuilder.js";
 import { MinimapSnapshotService } from "../infrastructure/MinimapSnapshotService.js";
+import { StaticMeshBatcher } from "../infrastructure/StaticMeshBatcher.js";
 import { VillageAnimationSystem } from "./VillageAnimationSystem.js";
 import { VillageEntryFlyover } from "./VillageEntryFlyover.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
@@ -22,6 +23,7 @@ import { PlayerCharacterController } from "./PlayerCharacterController.js";
 import { VillageCollisionSystem } from "./VillageCollisionSystem.js";
 import { VillageNpcManager } from "./npc/VillageNpcManager.js";
 import { QuestManager } from "./QuestManager.js";
+import { Day23Coordinator } from "./day23/Day23Coordinator.js";
 import { DialogueOverlayPresenter } from "../presentation/DialogueOverlayPresenter.js";
 import { QuestPanelPresenter } from "../presentation/QuestPanelPresenter.js";
 
@@ -50,16 +52,28 @@ export class VillageMapApplication {
       () => { new CommunalHouseZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new BambooGroveZoneBuilder().build(scene, archFactory); },
       () => { carpList = new CarpPondZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); boat = new RiverDockZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
       () => { new FamilyNeighborhoodBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new VillageBorderBuilder().build(scene, archFactory); twinkleMats = new TetVillageDecorZoneBuilder().build(scene, this.swayTargets); },
-      () => { this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene); },
+      () => {
+        this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
+        const doors = scene.userData.homeDoors;
+        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome].filter(Boolean);
+        const shadowBox = new THREE.Box3(), shadowSz = new THREE.Vector3();
+        scene.traverse((o) => {
+          if (!o.isMesh || o.material?.transparent || dynamicSkip.includes(o)) return;
+          if (o.geometry?.type !== "PlaneGeometry" && o.geometry?.type !== "ShapeGeometry" && shadowBox.setFromObject(o).getSize(shadowSz).y > 0.85) o.castShadow = true;
+        });
+        StaticMeshBatcher.batchStaticMeshes(scene, [...this.swayTargets, ...carpList, ...petals, boat, doors?.leftPivot, doors?.rightPivot, ...dynamicSkip], twinkleMats, 48);
+      },
     ];
     for (let i = 0; i < stages.length; i += 1) {
       stages[i](); onProgress?.(10 + Math.round(((i + 1) / stages.length) * 38));
       await yieldFrame();
     }
-    this.animationSystem = new VillageAnimationSystem({ carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
+    this.animationSystem = new VillageAnimationSystem({ scene, carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
     this.playerController = new PlayerCharacterController(scene, this.environment, this.collisionSystem);
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());
     this.npcManager = new VillageNpcManager(scene, new DialogueOverlayPresenter(), this.questManager, this.playerController);
+    this.day23Coordinator = new Day23Coordinator({ environment: this.environment, playerController: this.playerController, dialogue: this.npcManager.dialogue, questManager: this.questManager });
+    this.npcManager.setDay23Coordinator(this.day23Coordinator);
     if (this.playerName) { this.playerController.setPlayerName(this.playerName); this.npcManager.setPlayerName(this.playerName); }
     this.interiorController?.bindSystems(this.playerController, this.npcManager, this.questManager);
     window.addEventListener("resize", () => this.handleResize());
@@ -83,8 +97,7 @@ export class VillageMapApplication {
     const w = this.containerElement.clientWidth, h = this.containerElement.clientHeight;
     if (!w || !h) return;
     this.environment.camera.aspect = w / h; this.environment.camera.updateProjectionMatrix();
-    this.environment.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
-    this.environment.renderer.setSize(w, h); this.introController?.handleResize(w, h);
+    this.environment.handleResize(w, h); this.introController?.handleResize(w, h);
   }
   /** Updates the displayed player character name above the VRM avatar and in NPC dialogues. */
   setPlayerName(name) { this.playerName = name; this.playerController?.setPlayerName(name); this.npcManager?.setPlayerName(name); }
@@ -95,7 +108,7 @@ export class VillageMapApplication {
   /** Starts the sweeping 12.5s cinematic arrival flyover around Tet Village and renders the first aerial frame. */
   startEntryFlyover(presenter, onComplete) {
     this.entryFlyover.start({ playerCtrl: this.playerController, camera: this.environment.camera, presenter, onComplete });
-    this.environment.renderer.render(this.environment.scene, this.environment.camera);
+    this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
   }
   /** Executes the per-frame intro cutscene or main Tet Village render loop. */
   animate() {
@@ -106,21 +119,28 @@ export class VillageMapApplication {
     if (this.entryFlyover.isActive) {
       this.animationSystem.update(dt); this.playerController?.animState?.mixer.update(dt); this.playerController?.vrm?.update(dt);
       this.entryFlyover.update(dt, this.environment.camera);
-      this.environment.renderer.render(this.environment.scene, this.environment.camera); return;
+      this.environment.renderScene(this.environment.scene, this.environment.camera, dt, false); return;
     }
     const isDialogueOpen = Boolean(this.npcManager?.dialogue?.isOpen);
-    const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning);
+    const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning || this.day23Coordinator?.isBusy());
     tetClockService.setPaused(clockPaused);
     tetClockService.update(dt);
-    if (this.playerController) this.playerController.isMovementLocked = isDialogueOpen;
+    if (this.playerController) this.playerController.isMovementLocked = (isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || Boolean(this.day23Coordinator?.isBusy());
     this.playerController?.update(dt);
     const playerPose = this.playerController?.getPlayerPose();
     if (this.interiorController?.isInside()) {
-      this.interiorController.update(dt, playerPose); this.questManager?.update(dt, playerPose, true); return;
+      this.interiorController.update(dt, playerPose); this.questManager?.update(dt, playerPose, true);
+      this.cameraObserver?.(this.environment.camera.position, this.environment.controls.target, { x: 0, y: 0, z: -3.5, yaw: 0 }, this.questManager?.getActiveTarget());
+      return;
     }
-    this.animationSystem.update(dt); this.npcManager?.update(dt, playerPose);
+    const cam = this.environment.camera, rig = this.playerController?.cameraRig;
+    const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
+    const targetFar = isOverview ? 460 : 155;
+    if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
+    this.animationSystem.update(dt, playerPose, isOverview); this.npcManager?.update(dt, playerPose, isOverview);
     this.interiorController?.update(dt, playerPose); this.questManager?.update(dt, playerPose, false);
-    this.environment.updateAndRender();
+    this.environment.updateShadowFocus(playerPose?.x || 0, playerPose?.z || 0, isOverview);
+    this.environment.updateAndRender(dt);
     this.cameraObserver?.(this.environment.camera.position, this.environment.controls.target, playerPose, this.questManager?.getActiveTarget());
   }
 }

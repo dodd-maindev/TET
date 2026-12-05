@@ -1,83 +1,96 @@
 import * as THREE from "three";
 
 /**
- * Generates stylized 3D Vietnamese Koi/Carp fish with curved Lathe bodies, fins, eyes, and wagging tails.
+ * Generates high-detail articulated 3D Vietnamese Koi/Carp fish with tricolor/gold scale textures,
+ * 2-segment undulating S-wave tail body, translucent fins, glossy eyes, and snout barbels.
  */
 export class CarpFishFactory {
-  /** Creates a procedural koi scale/pattern texture (orange, gold, or Kohaku). */
+  /** Creates a procedural koi scale & blotch texture (orange, gold, kohaku, or sanke). */
   static createKoiTexture(variant) {
+    if (typeof document === "undefined") return null;
     const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = variant === "kohaku" ? "#fff7ed" : variant === "gold" ? "#facc15" : "#f97316";
+    canvas.width = 128; canvas.height = 128;
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx?.fillRect) return null;
+    ctx.fillStyle = variant === "kohaku" || variant === "sanke" ? "#fff7ed" : variant === "gold" ? "#facc15" : "#f97316";
     ctx.fillRect(0, 0, 128, 128);
-    if (variant === "kohaku") {
+    if (variant === "kohaku" || variant === "sanke") {
       ctx.fillStyle = "#ea580c";
-      ctx.beginPath();
-      ctx.ellipse(64, 34, 42, 22, 0.2, 0, Math.PI * 2);
-      ctx.ellipse(58, 86, 36, 18, -0.15, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse?.(64, 34, 40, 22, 0.2, 0, Math.PI * 2);
+      ctx.ellipse?.(58, 84, 34, 18, -0.15, 0, Math.PI * 2); ctx.fill();
+      if (variant === "sanke") {
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath(); ctx.ellipse?.(42, 62, 16, 11, 0.3, 0, Math.PI * 2); ctx.fill();
+      }
     } else {
       ctx.fillStyle = variant === "gold" ? "#f59e0b" : "#dc2626";
-      ctx.fillRect(0, 20, 128, 35);
+      ctx.fillRect(0, 16, 128, 42);
     }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
+    ctx.strokeStyle = "rgba(255,245,220,0.32)"; ctx.lineWidth = 1.4;
+    for (let y = 12; y < 120; y += 14) {
+      for (let x = ((y / 14) % 2) * 8; x < 128; x += 16) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI); ctx.stroke(); }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
 
-  /** Builds a complete 3D carp mesh with an articulated tail pivot for swimming animation. */
+  /** Builds a 2-segment articulated 3D carp mesh (anterior body + undulating rear peduncle + flowing swallowtail). */
   static createCarp(variant = "orange", scale = 1) {
-    const carp = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ map: this.createKoiTexture(variant), roughness: 0.28, metalness: 0.08 });
+    const carp = new THREE.Group(), tex = this.createKoiTexture(variant);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : 0xf97316, map: tex, roughness: 0.24, metalness: 0.14 });
     const finMat = new THREE.MeshStandardMaterial({
-      color: variant === "gold" ? 0xfef08a : 0xffedd5,
-      roughness: 0.4, transparent: true, opacity: 0.85, side: THREE.DoubleSide,
+      color: variant === "gold" ? 0xfef08a : variant === "orange" ? 0xfdba74 : 0xffe4cc,
+      roughness: 0.34, transparent: true, opacity: 0.92, side: THREE.DoubleSide,
     });
 
-    const profile = [
-      new THREE.Vector2(0.0, -0.45), new THREE.Vector2(0.04, -0.34),
-      new THREE.Vector2(0.11, -0.15), new THREE.Vector2(0.17, 0.08),
-      new THREE.Vector2(0.16, 0.28), new THREE.Vector2(0.10, 0.42), new THREE.Vector2(0.0, 0.48),
-    ];
-    const bodyGeo = new THREE.LatheGeometry(profile, 14);
-    bodyGeo.rotateX(Math.PI / 2);
-    const body = new THREE.Mesh(bodyGeo, bodyMat);
-    body.scale.set(0.82, 1.05, 1.0);
-    carp.add(body);
+    const frontProf = [new THREE.Vector2(0.14, -0.04), new THREE.Vector2(0.178, 0.10), new THREE.Vector2(0.165, 0.28), new THREE.Vector2(0.102, 0.42), new THREE.Vector2(0.0, 0.49)];
+    const frontGeo = new THREE.LatheGeometry(frontProf, 18); frontGeo.rotateX(Math.PI / 2);
+    const front = new THREE.Mesh(frontGeo, bodyMat); front.scale.set(0.84, 1.06, 1.0); carp.add(front);
 
     const dorsal = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([
-      new THREE.Vector2(0, 0), new THREE.Vector2(0.32, 0.02),
-      new THREE.Vector2(0.22, 0.16), new THREE.Vector2(0.04, 0.14),
+      new THREE.Vector2(0, 0), new THREE.Vector2(0.32, 0.02), new THREE.Vector2(0.24, 0.18), new THREE.Vector2(0.04, 0.15),
     ])), finMat);
-    dorsal.rotation.y = Math.PI / 2;
-    dorsal.position.set(0, 0.13, 0.14);
-    carp.add(dorsal);
+    dorsal.rotation.y = Math.PI / 2; dorsal.position.set(0, 0.135, 0.16); carp.add(dorsal);
 
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.15 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.12 }), ringMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.3 });
+    const barbelMat = new THREE.MeshStandardMaterial({ color: variant === "gold" ? 0xf59e0b : 0xea580c, roughness: 0.4 });
     for (const side of [-1, 1]) {
-      const pec = new THREE.Mesh(new THREE.CircleGeometry(0.13, 8, 0, Math.PI), finMat);
-      pec.scale.set(1.2, 0.7, 1);
-      pec.rotation.set(Math.PI / 2, 0, side * 0.6);
-      pec.position.set(side * 0.13, -0.02, 0.18);
-      carp.add(pec);
-
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), eyeMat);
-      eye.position.set(side * 0.095, 0.05, 0.36);
-      carp.add(eye);
+      const pec = new THREE.Mesh(new THREE.CircleGeometry(0.15, 10, 0, Math.PI), finMat);
+      pec.scale.set(1.25, 0.72, 1); pec.rotation.set(Math.PI / 2, 0, side * 0.58); pec.position.set(side * 0.135, -0.02, 0.18); carp.add(pec);
+      const scl = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), ringMat); scl.position.set(side * 0.095, 0.05, 0.36);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat); eye.position.set(side * 0.106, 0.052, 0.365); carp.add(scl, eye);
+      const barbel = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.009, 0.12, 5), barbelMat);
+      barbel.position.set(side * 0.048, -0.03, 0.47); barbel.rotation.set(0.65, 0, side * 0.55); carp.add(barbel);
     }
 
-    const tailPivot = new THREE.Group();
-    tailPivot.position.set(0, 0, -0.42);
-    const tail = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([
-      new THREE.Vector2(0, 0), new THREE.Vector2(-0.30, 0.22),
-      new THREE.Vector2(-0.18, 0), new THREE.Vector2(-0.30, -0.22),
-    ])), finMat);
-    tail.rotation.y = Math.PI / 2;
-    tailPivot.add(tail);
-    carp.add(tailPivot);
+    const bodyMidPivot = new THREE.Group(); bodyMidPivot.position.set(0, 0, -0.04);
+    const rearProf = [new THREE.Vector2(0.0, -0.42), new THREE.Vector2(0.044, -0.32), new THREE.Vector2(0.105, -0.15), new THREE.Vector2(0.14, 0.0)];
+    const rearGeo = new THREE.LatheGeometry(rearProf, 16); rearGeo.rotateX(Math.PI / 2);
+    const rear = new THREE.Mesh(rearGeo, bodyMat); rear.scale.set(0.82, 1.04, 1.0); bodyMidPivot.add(rear);
+    for (const side of [-1, 1]) {
+      const pelv = new THREE.Mesh(new THREE.CircleGeometry(0.08, 7, 0, Math.PI), finMat);
+      pelv.rotation.set(Math.PI / 2, 0, side * 0.55); pelv.position.set(side * 0.07, -0.05, -0.08); bodyMidPivot.add(pelv);
+    }
 
+    const tailPivot = new THREE.Group(); tailPivot.position.set(0, 0, -0.39);
+    const tailShape = new THREE.Shape([
+      new THREE.Vector2(0, 0), new THREE.Vector2(-0.42, 0.25), new THREE.Vector2(-0.22, 0.03),
+      new THREE.Vector2(-0.28, 0), new THREE.Vector2(-0.22, -0.03), new THREE.Vector2(-0.42, -0.25),
+    ]);
+    const tailGeo = new THREE.ShapeGeometry(tailShape);
+    for (const side of [-1, 1]) {
+      const veil = new THREE.Mesh(tailGeo, finMat);
+      veil.rotation.order = "YXZ";
+      veil.rotation.set(side * 0.14, -Math.PI / 2 + side * 0.20, 0);
+      veil.position.y = side * 0.012;
+      tailPivot.add(veil);
+    }
+    const midFin = new THREE.Mesh(tailGeo, finMat);
+    midFin.rotation.y = -Math.PI / 2; midFin.scale.set(0.85, 0.72, 1);
+    tailPivot.add(midFin); bodyMidPivot.add(tailPivot); carp.add(bodyMidPivot);
+
+    carp.userData.bodyMidPivot = bodyMidPivot;
     carp.userData.tailPivot = tailPivot;
     carp.scale.setScalar(scale);
     return carp;

@@ -1,6 +1,6 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 
-const SPEAKER_EN = { "Bà": "Grandma", "Ông": "Grandpa", "Mẹ": "Mom", "Bố": "Dad", "Ba": "Dad" };
+const SPEAKER_EN = { "Bà": "Grandma", "Ông": "Grandpa", "Mẹ": "Mom", "Bố": "Dad", "Ba": "Dad", "Cụ Thêm": "Grandma Them", "Ông Đồ": "Calligrapher", "Bác Lái Đò": "Ferryman", "Bé Bi": "Little Bi", "Cô Tư": "Aunt Tu", "Bác Năm": "Uncle Nam", "Chị Hoa": "Ms. Hoa" };
 
 /**
  * Manages the Tet NPC interaction prompt pill and live-translatable multi-line interactive dialogue overlay.
@@ -9,6 +9,7 @@ export class DialogueOverlayPresenter {
   /** Binds dialogue DOM elements and keyboard advance listener. */
   constructor() {
     this.promptEl = document.getElementById("interact-prompt");
+    this.promptKeyEl = this.promptEl?.querySelector(".interact-key");
     this.promptTextEl = document.getElementById("interact-prompt-text");
     this.boxEl = document.getElementById("dialogue-box");
     this.speakerEl = document.getElementById("dialogue-speaker");
@@ -16,6 +17,7 @@ export class DialogueOverlayPresenter {
     this.choicesEl = document.getElementById("dialogue-choices");
     this.tapHintEl = document.getElementById("dialogue-tap-hint");
     this.isOpen = false;
+    this.allowMovement = false;
     this.openedAt = 0;
     this.queue = [];
     this.onFinishCallback = null;
@@ -37,23 +39,25 @@ export class DialogueOverlayPresenter {
     });
   }
 
-  /** Shows or hides the lower-center [F] interaction prompt pill. */
-  setPrompt(label) {
+  /** Shows or hides the lower-center interaction prompt pill with an optional key badge. */
+  setPrompt(label, keyCap = "F") {
     if (!this.promptEl) return;
     if (!label || this.isOpen) { this.promptEl.classList.add("hidden"); return; }
+    if (this.promptKeyEl) this.promptKeyEl.textContent = keyCap;
     this.promptTextEl.textContent = label;
     this.promptEl.classList.remove("hidden");
   }
 
-  /** Opens an interactive dialogue sequence, freeing the mouse cursor if Pointer Lock is active. */
-  startDialogue(lines, onFinish) {
+  /** Opens an interactive dialogue sequence, optionally allowing live WASD movement. */
+  startDialogue(lines, onFinish, opts = null) {
     if (!lines?.length) return;
     this.isOpen = true;
+    this.allowMovement = Boolean(opts?.allowMovement);
     this.openedAt = performance.now();
     this.queue = [...lines];
     this.onFinishCallback = onFinish;
     this.setPrompt(null);
-    if (document.pointerLockElement) document.exitPointerLock?.();
+    if (!this.allowMovement && document.pointerLockElement) document.exitPointerLock?.();
     this.boxEl.classList.remove("hidden");
     this.renderCurrentLine();
   }
@@ -80,6 +84,7 @@ export class DialogueOverlayPresenter {
         btn.className = "dialogue-choice-btn";
         btn.textContent = `💬 ${en && choice.enLabel ? choice.enLabel : choice.label}`;
         btn.addEventListener("click", () => {
+          choice.onSelect?.();
           this.queue.shift();
           if (choice.replyText) this.queue.unshift({ speaker: choice.replySpeaker, text: choice.replyText, enText: choice.enReplyText });
           this.renderCurrentLine();
@@ -101,6 +106,7 @@ export class DialogueOverlayPresenter {
   /** Closes the dialogue box and invokes the completion callback. */
   close() {
     this.isOpen = false;
+    this.allowMovement = false;
     this.boxEl.classList.add("hidden");
     this.emitSpeaker(null);
     const cb = this.onFinishCallback;

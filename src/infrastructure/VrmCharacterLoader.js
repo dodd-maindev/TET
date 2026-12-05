@@ -24,11 +24,23 @@ export class VrmCharacterLoader {
     VRMUtils.combineSkeletons(gltf.scene);
     VRMUtils.rotateVRM0(vrm);
 
+    const calibrated = new Set();
     vrm.scene.traverse((obj) => {
-      if (obj.isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        obj.frustumCulled = false;
+      if (!obj.isMesh) return;
+      obj.castShadow = true; obj.receiveShadow = true; obj.frustumCulled = false;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (!mat || calibrated.has(mat)) continue;
+        calibrated.add(mat);
+        mat.color?.multiplyScalar?.(0.74);
+        if ("shadeColorFactor" in mat) {
+          mat.shadeColorFactor?.multiplyScalar?.(0.70);
+          mat.shadingToonyFactor = Math.min(mat.shadingToonyFactor ?? 0.9, 0.68);
+          mat.shadingShiftFactor = -0.06;
+          mat.giEqualizationFactor = 0.62;
+          mat.parametricRimColorFactor?.setRGB?.(0, 0, 0);
+          mat.needsUpdate = true;
+        }
       }
     });
     return vrm;

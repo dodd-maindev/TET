@@ -5,8 +5,10 @@ import { InteriorInteractionController } from "./InteriorInteractionController.j
 import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
+import { DynamicBodyCollisionResolver } from "../DynamicBodyCollisionResolver.js";
 import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -14,8 +16,8 @@ import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
  */
 export class HouseInteriorController {
   /** Initializes portal list, interior scene state, and E/F key bindings. */
-  constructor({ renderer, camera, villageScene, loadingScreen, villageMusic, onWakeDay23 }) {
-    this.renderer = renderer; this.camera = camera; this.villageScene = villageScene;
+  constructor({ environment = null, renderer, camera, villageScene, loadingScreen, villageMusic, onWakeDay23 }) {
+    this.environment = environment; this.renderer = renderer; this.camera = camera; this.villageScene = villageScene;
     this.loadingScreen = loadingScreen; this.villageMusic = villageMusic; this.onWakeDay23 = onWakeDay23;
     this.portals = HousePortalRegistry.getAllPortals();
     this.interactions = new InteriorInteractionController(); this.routines = new FamilyRoutineController();
@@ -29,7 +31,7 @@ export class HouseInteriorController {
       if (document.activeElement?.tagName === "INPUT" || this.isTransitioning) return;
       const k = e.key.toLowerCase();
       if (k === "e") this.triggerActiveDoor();
-      if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, villageMusic: this.villageMusic, roomRefs: this.roomRefs, onWakeDay23: this.onWakeDay23 });
+      if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, villageMusic: this.villageMusic, roomRefs: this.roomRefs, portalId: this.activePortal?.id, onWakeDay23: this.onWakeDay23, onExitToYard: () => this.exitHouse() });
     });
   }
 
@@ -39,7 +41,7 @@ export class HouseInteriorController {
     npcManager?.dialogue?.onSpeakerChange((speaker) => {
       for (const n of this.indoorNpcs) n.setTalking(Boolean(speaker && n.name === speaker));
       if (this.playerController) this.playerController.isTalking = Boolean(speaker && (speaker === this.playerController.playerName || speaker === "con" || speaker === "Bạn"));
-      if (!speaker && !this.interactions.isBusyWith3dActivity()) {
+      if (!speaker && !this.interactions.isBusyWith3dActivity() && !this.playerController?.cameraLockedByActivity) {
         if (this.playerController?.cameraRig) { this.playerController.cameraRig.allowPointerLock = true; this.playerController.cameraRig.requestLock(); }
       }
     });
@@ -51,24 +53,25 @@ export class HouseInteriorController {
   update(dt, playerPose) {
     if (!playerPose || this.isTransitioning) return;
     if (this.isInside()) {
-      const p = this.playerController.vrm?.scene.position;
-      if (p && this.playerController.posture === "stand") {
+      const p = this.playerController.vrm?.scene.position, vel = this.playerController.velocity;
+      const clampRoomAndProps = () => {
+        if (!p || this.playerController.posture !== "stand") return;
+        DynamicBodyCollisionResolver.resolvePlayerAgainstNpcs(p, vel, this.indoorNpcs, 0.74);
         this.interiorCollision?.resolvePosition(p, 0.34);
-        for (const n of this.indoorNpcs) {
-          const dx = p.x - n.group.position.x, dz = p.z - n.group.position.z, dist = Math.hypot(dx, dz);
-          if (dist > 0.001 && dist < 0.62) { p.x = n.group.position.x + (dx / dist) * 0.62; p.z = n.group.position.z + (dz / dist) * 0.62; }
-        }
         p.x = Math.max(-10.65, Math.min(10.65, p.x)); p.z = Math.max(-5.75, Math.min(5.65, p.z)); p.y = 0;
-      }
+      };
+      clampRoomAndProps();
       this.roomRefs?.particles?.update(dt);
       this.roomRefs?.tvController?.setHintVisible(this.interactions.hasLitIncense && !this.interactions.hasTurnedOffTv);
       this.roomRefs?.tvController?.update(dt);
       this.routines.update(dt, this.indoorNpcs, this.interactions.isBusyWith3dActivity() || this.npcManager.dialogue.isOpen);
       for (const npc of this.indoorNpcs) npc.update(dt, playerPose);
-      this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs);
+      clampRoomAndProps();
+      this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs, this.activePortal?.id);
       this.isNearExitDoor = !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
       this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${this.activePortal.title})` : null);
-      this.renderer.render(this.interiorScene, this.camera);
+      if (this.environment) this.environment.renderScene(this.interiorScene, this.camera, dt, true);
+      else this.renderer.render(this.interiorScene, this.camera);
       return;
     }
     let closest = null, best = 2.85;
@@ -116,11 +119,18 @@ export class HouseInteriorController {
     this.playerController.posture = "stand";
   }
 
+  /** Refreshes active Character Home interior props and morning NPCs when Day 23 starts inside. */
+  refreshForDay23() {
+    this.routines.isEnabled = false;
+    this.interactions.day23Indoor.onRoutinesReady = (npcs) => this.routines.enable(npcs);
+    if (this.interiorScene && this.roomRefs) this.interactions.day23Indoor.setupInterior(this.interiorScene, this.roomRefs, this.indoorNpcs);
+  }
+
   /** Smoothly transitions into the 3-bay house interior with wall-safe camera clamping. */
-  async enterHouse(portal) {
+  async enterHouse(portal, skipDoorAnim = false, wakeInBedroom = false) {
     this.isTransitioning = true; this.setDoorPrompt(null);
     this.npcManager?.dialogue.setPrompt(null);
-    await this.playDoorEntryAnimation(portal);
+    if (!skipDoorAnim) await this.playDoorEntryAnimation(portal);
     await this.loadingScreen.runTransition(
       i18n.pick(`Đang vào ${portal.title}...`, `Entering ${portal.title}...`),
       i18n.pick("Không gian 3 gian ấm cúng đón xuân", "Stepping into the warm 3-bay Tet home"),
@@ -128,15 +138,20 @@ export class HouseInteriorController {
       const doors = this.villageScene.userData.homeDoors;
       if (doors) { doors.leftPivot.rotation.y = 0; doors.rightPivot.rotation.y = 0; }
       this.interiorScene = new THREE.Scene(); this.indoorNpcs = [];
+      this.interiorScene.environment = this.villageScene.environment;
+      this.interiorScene.environmentIntensity = 0.06;
       this.roomRefs = HouseInteriorSceneBuilder.build(this.interiorScene, portal);
       this.interiorCollision = new VillageCollisionSystem(); this.interiorCollision.collectFromScene(this.interiorScene);
       if (portal.id === "character-home") {
         this.indoorNpcs = HomeFamilySpawner.spawn(this.interiorScene);
-        this.questManager?.completeQuest("enter-home-22");
+        if (day23State.isDay23) this.refreshForDay23();
+        else this.questManager?.completeQuest("enter-home-22");
       }
       const vrmScene = this.playerController.vrm.scene; this.villageScene.remove(vrmScene);
       this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
-      vrmScene.position.set(0, 0, 4.4); vrmScene.rotation.set(0, Math.PI, 0); this.interiorScene.add(vrmScene);
+      if (wakeInBedroom) { vrmScene.position.set(-5.6, 0, -2.5); vrmScene.rotation.set(0, 0, 0); }
+      else { vrmScene.position.set(0, 0, 4.4); vrmScene.rotation.set(0, Math.PI, 0); }
+      this.interiorScene.add(vrmScene);
       const rig = this.playerController.cameraRig; rig.yaw = 0; rig.pitch = -0.18;
       rig.targetDistance = 3.8; rig.currentDistance = 3.8; rig.effectiveDistance = 3.8;
       rig.roomBounds = { minX: -10.85, maxX: 10.85, minZ: -5.95, maxZ: 5.95, maxY: 3.65 };
@@ -153,7 +168,7 @@ export class HouseInteriorController {
       if (this.renderer.compileAsync) await this.renderer.compileAsync(this.interiorScene, this.camera);
       else this.renderer.compile(this.interiorScene, this.camera);
     });
-    if (portal.id === "character-home" && !this.hasPlayedHomeWelcome) {
+    if (portal.id === "character-home" && !this.hasPlayedHomeWelcome && !day23State.isDay23) {
       this.hasPlayedHomeWelcome = true;
       tetClockService.completeCheckpoint("d22-home-ontime", 1, "Kịp bữa cơm tối", "Home in time for dinner");
       tetClockService.advanceTo(19 * 60 + 30);
@@ -170,6 +185,7 @@ export class HouseInteriorController {
       i18n.pick("Trở lại Làng Tết", "Returning to Tet Village"),
       async () => {
       const vrmScene = this.playerController.vrm.scene; this.interiorScene.remove(vrmScene);
+      this.interiorScene.environment = null;
       this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
       SceneDisposalHelper.disposeScene(this.interiorScene, vrmScene);
       vrmScene.position.set(portal.exitX, 0.1, portal.exitZ); vrmScene.rotation.set(0, portal.exitYaw, 0); this.villageScene.add(vrmScene);

@@ -81,6 +81,12 @@ export class NpcChoreAnimator {
         head.rotation.set(-0.12, Math.sin(t * 1.1) * 0.14, 0);
         return;
 
+      case "cry": // Bowed head with hands raised alternately wiping away tears
+        leftArm.rotation.set(-1.55 + Math.sin(t * 4.2) * 0.14, 0, -0.38);
+        rightArm.rotation.set(-1.55 - Math.sin(t * 4.2) * 0.14, 0, 0.38);
+        head.rotation.set(0.34 + Math.sin(t * 4.2) * 0.06, Math.sin(t * 2.1) * 0.08, 0);
+        return;
+
       default: // Relaxed watch TV / conversation idle
         leftArm.rotation.set(-0.42, 0, 0.10);
         rightArm.rotation.set(-0.48 + talkNod, 0, -0.10);

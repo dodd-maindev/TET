@@ -1,53 +1,42 @@
 import * as THREE from "three";
 
+const SOFFIT_MAT = new THREE.MeshStandardMaterial({ color: 0x3d2111, roughness: 0.90 });
+
 /**
- * Generates authentic concave curved Vietnamese terracotta roofs with upturned eaves.
+ * Generates authentic 4-slope concave Vietnamese terracotta roofs with sealed timber soffits
+ * and subtle upturned corner eaves (dao mai).
  */
 export class VietnameseRoofBuilder {
-  /**
-   * Builds a concave curved gable/hipped roof mesh with upturned corner eaves (dau dao).
-   * @param {number} width
-   * @param {number} depth
-   * @param {number} height
-   * @param {THREE.Material} roofMaterial
-   * @param {THREE.Material} ridgeMaterial
-   * @returns {THREE.Group}
-   */
+  /** Builds a level-eave 4-slope concave hipped roof mesh with ridge beam, finials, and underside soffit. */
   static createConcaveRoof(width, depth, height, roofMaterial, ridgeMaterial) {
     const group = new THREE.Group();
-    const segX = 16;
-    const segZ = 12;
+    const segX = 16, segZ = 12;
     const geo = new THREE.PlaneGeometry(width, depth, segX, segZ);
     geo.rotateX(-Math.PI / 2);
 
-    const pos = geo.attributes.position;
-    const halfW = width / 2;
-    const halfD = depth / 2;
+    const pos = geo.attributes.position, halfW = width / 2, halfD = depth / 2;
+    const ridgeRatio = Math.max(0.08, Math.min(0.62, (width - depth * 0.85) / Math.max(0.1, width)));
+    const hipSpan = Math.max(0.1, 1 - ridgeRatio);
 
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const nx = Math.abs(x) / halfW;
-      const nz = Math.abs(z) / halfD;
-
-      // Hip slope along X at ends + concave catenary slope along Z
-      const ridgeProfile = Math.max(0, 1 - Math.max(0, nx - 0.65) / 0.35);
-      const zCurve = Math.pow(1 - nz, 1.55);
-      let y = height * zCurve * (0.25 + 0.75 * ridgeProfile);
-
-      // Subtle upturned eaves at corners (dau dao)
-      const cornerFactor = Math.pow(nx * nz, 3);
-      y += cornerFactor * height * 0.28;
+      const nx = Math.abs(pos.getX(i)) / halfW, nz = Math.abs(pos.getZ(i)) / halfD;
+      const hipX = Math.max(0, (nx - ridgeRatio) / hipSpan);
+      const t = Math.max(0, 1 - Math.max(nz, hipX));
+      let y = height * Math.pow(t, 1.38);
+      y += Math.pow(nx * nz, 6) * height * 0.06;
       pos.setY(i, y);
     }
 
     geo.computeVertexNormals();
     const roofMesh = new THREE.Mesh(geo, roofMaterial);
-    roofMesh.castShadow = true;
-    roofMesh.receiveShadow = true;
+    roofMesh.castShadow = true; roofMesh.receiveShadow = false;
     group.add(roofMesh);
 
-    const ridgeLen = width * 0.68;
+    const soffit = new THREE.Mesh(new THREE.BoxGeometry(width * 0.92, 0.14, depth * 0.92), SOFFIT_MAT);
+    soffit.position.y = 0.05;
+    group.add(soffit);
+
+    const ridgeLen = Math.max(0.6, width * ridgeRatio + 0.35);
     const ridge = new THREE.Mesh(new THREE.BoxGeometry(ridgeLen, 0.22, 0.24), ridgeMaterial);
     ridge.position.y = height + 0.06;
     group.add(ridge);

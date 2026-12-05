@@ -69,6 +69,17 @@ export class NpcPropFactory {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), porcelain);
       b.position.y = 0.04; g.add(b); return g;
     }
+    if (type === "machete") {
+      const steel = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.20 });
+      const spine = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.45 });
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.16, 8), wood); hilt.rotation.x = Math.PI / 2; g.add(hilt);
+      const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.032, 8), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6 }));
+      bolster.rotation.x = Math.PI / 2; bolster.position.z = 0.09; g.add(bolster);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.092, 0.42), steel); blade.position.set(0, 0.016, 0.30);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.020, 0.42), spine); back.position.set(0, 0.058, 0.30);
+      const tip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.070, 0.12), steel); tip.position.set(0, 0.026, 0.52); tip.rotation.x = -0.34;
+      g.add(blade, back, tip); return g;
+    }
     return g;
   }
 }
