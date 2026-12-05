@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite --port 5173",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify": "node scripts/verify-all.mjs",
+    "verify:fast": "node scripts/verify-all.mjs --no-build"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.6.1",
