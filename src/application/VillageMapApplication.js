@@ -107,16 +107,8 @@ export class VillageMapApplication {
   captureMinimapSnapshot() { return MinimapSnapshotService.captureTopDownCanvas(this.environment.renderer, this.environment.scene, 84, 256); }
   /** Registers a per-frame callback receiving live camera position and orbit target. */
   setCameraObserver(callback) { this.cameraObserver = callback; }
-  /** Starts the sweeping cinematic arrival flyover around Tet Village (or drops straight in when skipFlyover=true). */
-  startEntryFlyover(presenter, onComplete, skipFlyover = false) {
-    if (skipFlyover) {
-      const ctrl = this.playerController, rig = ctrl?.cameraRig, p = ctrl?.vrm?.scene?.position;
-      if (rig) { rig.yaw = Math.PI; rig.pitch = -0.14; rig.targetDistance = 5.8; rig.currentDistance = 5.8; rig.effectiveDistance = 5.8; }
-      if (ctrl) { ctrl.cameraLockedByActivity = false; ctrl.posture = "stand"; }
-      if (rig && p) rig.update(p, 0, 0.016, ctrl.vrm.scene);
-      this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
-      onComplete?.(); return;
-    }
+  /** Starts the sweeping 42s cinematic arrival flyover around Tet Village and renders the first aerial frame. */
+  startEntryFlyover(presenter, onComplete) {
     this.entryFlyover.start({ playerCtrl: this.playerController, camera: this.environment.camera, presenter, onComplete });
     this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
   }

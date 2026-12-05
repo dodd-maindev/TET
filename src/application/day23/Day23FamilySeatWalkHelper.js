@@ -7,7 +7,7 @@ import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 export class Day23FamilySeatWalkHelper {
   /** World [x, z] positions for [grandma, grandpa, player, mom, dad] beside the Cay Neu. */
   static get POSE_SPOTS() {
-    return [[1.15, -10.0], [1.85, -10.15], [2.55, -10.25], [3.25, -10.15], [3.95, -10.0]];
+    return [[0.87, -10.0], [1.71, -10.15], [2.55, -10.25], [3.39, -10.15], [4.23, -10.0]];
   }
 
   /** Fallback 5 stone stools matching CourtyardStoneTeaSetFactory world coordinates. */

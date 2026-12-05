@@ -6,17 +6,30 @@ const RESET_BONES = [
 ];
 
 const POSES = [
-  { id: "wave_right", vi: "Vẫy tay thật tươi nào!", en: "Wave cheerfully & smile!", apply: (b, t) => { b("rightUpperArm", 0.12, 0.35, -0.58 + Math.sin(t * 5.5) * 0.12); b("rightLowerArm", 0, 0.35, -0.52); b("head", 0.04, 0, -0.06); } },
+  {
+    id: "wave_right", vi: "Vẫy tay thật tươi nào!", en: "Wave cheerfully & smile!",
+    apply: (b, t) => {
+      b("rightUpperArm", 0.14, 0.58, -0.35 + Math.sin(t * 5.5) * 0.10); b("rightLowerArm", 0.10, 0.95, -0.95);
+      b("leftUpperArm", 0.04, -0.10, -1.24); b("leftLowerArm", 0, -0.22, 0); b("head", 0.04, 0, -0.06);
+    },
+  },
   {
     id: "peace_sign", vi: "Giơ tay chữ V thật đáng yêu nào!", en: "Flash a cheerful Peace sign!",
     apply: (b) => {
-      b("rightUpperArm", 0.08, 0.52, -0.18); b("rightLowerArm", 0.15, 1.35, -0.45); b("rightHand", 0, 0.25, -0.15);
+      b("rightUpperArm", 0.12, 0.68, 0.12); b("rightLowerArm", 0.18, 1.55, -0.58); b("rightHand", 0, 0.25, -0.15);
       b("rightThumbProximal", 0, 0.45, 0.65); b("rightIndexProximal", 0, 0.16, 0); b("rightMiddleProximal", 0, -0.16, 0);
       b("rightRingProximal", 0, 0, 1.25); b("rightRingIntermediate", 0, 0, 1.1); b("rightLittleProximal", 0, 0, 1.25); b("rightLittleIntermediate", 0, 0, 1.1);
-      b("leftUpperArm", 0.08, 0.18, -0.68); b("leftLowerArm", 0.10, -1.38, -0.18); b("head", -0.04, 0.08, 0.10);
+      b("leftUpperArm", 0.06, -0.08, -1.16); b("leftLowerArm", 0.05, -0.55, 0); b("head", -0.04, 0.08, 0.10);
     },
   },
-  { id: "double_cheer", vi: "Giơ cả hai tay reo mừng đón Tết nào!", en: "Raise both arms for Tet cheer!", apply: (b, t) => { const s = Math.sin(t * 5.0) * 0.08; b("rightUpperArm", 0.08, 0.28, -0.68 + s); b("rightLowerArm", 0, 0.22, -0.42); b("leftUpperArm", 0.08, -0.28, 0.68 - s); b("leftLowerArm", 0, -0.22, 0.42); b("head", -0.05, 0, 0); } },
+  {
+    id: "double_cheer", vi: "Giơ cả hai tay reo mừng đón Tết nào!", en: "Raise both arms for Tet cheer!",
+    apply: (b, t) => {
+      const s = Math.sin(t * 5.0) * 0.07;
+      b("rightUpperArm", 0.12, 0.55, -0.68 + s); b("rightLowerArm", 0.12, 0.85, -0.78);
+      b("leftUpperArm", 0.12, -0.55, 0.68 - s); b("leftLowerArm", 0.12, -0.85, 0.78); b("head", -0.05, 0, 0);
+    },
+  },
   {
     id: "tet_greeting", vi: "Chắp tay chúc Tết thật trang nhã nào!", en: "Clasp hands for a warm Tet greeting!",
     apply: (b) => {
@@ -24,11 +37,17 @@ const POSES = [
       b("leftUpperArm", 0.10, -0.76, -0.86); b("leftLowerArm", 0.12, -1.38, 0.12); b("leftHand", 0, -0.2, 0); b("spine", 0.05, 0, 0); b("head", 0.06, 0, 0);
     },
   },
-  { id: "hands_on_hips", vi: "Chống nạnh tự tin đón Xuân nào!", en: "Confident hands-on-hips Tet pose!", apply: (b) => { b("rightUpperArm", 0.06, -0.16, 0.66); b("rightLowerArm", 0.10, 1.38, 0.18); b("leftUpperArm", 0.06, 0.16, -0.66); b("leftLowerArm", 0.10, -1.38, -0.18); b("spine", -0.03, 0, 0); b("head", -0.02, 0.08, 0.05); } },
+  {
+    id: "hands_on_hips", vi: "Chống nạnh tự tin đón Xuân nào!", en: "Confident hands-on-hips Tet pose!",
+    apply: (b) => {
+      b("rightUpperArm", 0.04, -0.10, 0.92); b("rightLowerArm", 0.08, 1.45, 0.35);
+      b("leftUpperArm", 0.04, 0.10, -0.92); b("leftLowerArm", 0.08, -1.45, -0.35); b("spine", -0.03, 0, 0); b("head", -0.02, 0.08, 0.05);
+    },
+  },
 ];
 
 /**
- * Provides 5 distinct VRM normalized-bone portrait poses picked from a non-repeating random deck.
+ * Provides 5 distinct compact VRM portrait poses picked from a non-repeating random deck.
  */
 export class VrmPhotoPoseLibrary {
   static _bag = [];

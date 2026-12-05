@@ -13,7 +13,7 @@ export class Day23PhotoPoseHelper {
   /** Computes Player & optional escorted relative stand offsets side-by-side on the carpet. */
   static setupStandVectors(svc, spot, companionNpc) {
     svc.startPos.copy(svc.playerCtrl.vrm.scene.position);
-    const sx = companionNpc ? Math.cos(spot.poseYaw) * 0.34 : 0, sz = companionNpc ? -Math.sin(spot.poseYaw) * 0.34 : 0;
+    const sx = companionNpc ? Math.cos(spot.poseYaw) * 0.44 : 0, sz = companionNpc ? -Math.sin(spot.poseYaw) * 0.44 : 0;
     svc.poseVec.set(spot.posePos[0] - sx, spot.posePos[1], spot.posePos[2] - sz);
     if (companionNpc?.group) { svc.compStart.copy(companionNpc.group.position); svc.compPoseVec.set(spot.posePos[0] + sx, spot.posePos[1], spot.posePos[2] + sz); }
   }

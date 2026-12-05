@@ -9,7 +9,6 @@ export class IntroOverlayPresenter {
     this.startBtn = document.getElementById("start-intro-button");
     this.nameInput = document.getElementById("player-name-input");
     this.skipBtn = document.getElementById("skip-intro-button");
-    this.debugVillageBtn = document.getElementById("debug-village-button");
     this.subtitleEl = document.getElementById("intro-subtitle");
     this.musicToast = document.getElementById("music-toast");
     this.fadeEl = document.getElementById("intro-fade");
@@ -17,8 +16,8 @@ export class IntroOverlayPresenter {
     this.questPanel = document.getElementById("quest-panel");
   }
 
-  /** Connects Start, Enter-key, Skip, and Debug Direct Village callbacks and restores saved player name. */
-  bindEvents(onStart, onSkip, onDebugVillage) {
+  /** Connects Start, Enter-key, and Skip callbacks and restores saved player name. */
+  bindEvents(onStart, onSkip) {
     this.minimapPanel.style.display = "none";
     const saved = localStorage.getItem("tet_player_name");
     if (saved && this.nameInput) this.nameInput.value = saved;
@@ -26,7 +25,6 @@ export class IntroOverlayPresenter {
     this.startBtn.addEventListener("click", submitStart);
     this.nameInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") submitStart(); });
     this.skipBtn.addEventListener("click", () => { this.persistPlayerName(); onSkip(this.getPlayerName()); });
-    this.debugVillageBtn?.addEventListener("click", () => { this.persistPlayerName(); onDebugVillage?.(this.getPlayerName()); });
   }
 
   /** Returns the trimmed player name or a warm default Vietnamese name. */
