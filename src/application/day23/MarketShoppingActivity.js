@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { MarketTextureFactory } from "../../infrastructure/day23/MarketTextureFactory.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const STALL_CFG = {
@@ -16,10 +17,7 @@ const STALL_CFG = {
  */
 export class MarketShoppingActivity {
   /** Initializes raycaster, hover state, and parcel hand-off animation state. */
-  constructor() {
-    this.isActive = false; this.raycaster = new THREE.Raycaster(); this.mouse = new THREE.Vector2();
-    this.camGoal = new THREE.Vector3(); this.lookGoal = new THREE.Vector3();
-  }
+  constructor() { this.isActive = false; this.raycaster = new THREE.Raycaster(); this.mouse = new THREE.Vector2(); this.camGoal = new THREE.Vector3(); this.lookGoal = new THREE.Vector3(); }
 
   /** Positions player visibly beside stall in 3/4 view and starts 3D item inspection. */
   start({ stallType, options, camera, playerCtrl, hudBanner, questManager, onComplete }) {
@@ -59,8 +57,8 @@ export class MarketShoppingActivity {
   handleDown(e) {
     if (!this.isActive || this.handoffT >= 0) return;
     const hit = this.pickOption(e); if (!hit) return;
-    if (!hit.userData.isCorrect) { day23State.marketMistakes += 1; this.hud.show(i18n.pick(...this.cfg.wrong), 15); return; }
-    day23State[this.cfg.flag] = true; this.hud.show(i18n.pick(...this.cfg.ok), 100);
+    if (!hit.userData.isCorrect) { day23State.marketMistakes += 1; tetSfx.play("market_wrong"); this.hud.show(i18n.pick(...this.cfg.wrong), 15); return; }
+    day23State[this.cfg.flag] = true; tetSfx.play("market_pick"); this.hud.show(i18n.pick(...this.cfg.ok), 100);
     this.parcelStart = hit.getWorldPosition(new THREE.Vector3()); this.parcelStart.y += 0.14;
     const yaw = this.cfg.pl[3];
     this.parcelEnd = this.playerCtrl.vrm.scene.position.clone().add(new THREE.Vector3(Math.cos(yaw) * 0.28 + Math.sin(yaw) * 0.14, 0.78, -Math.sin(yaw) * 0.28 + Math.cos(yaw) * 0.14));

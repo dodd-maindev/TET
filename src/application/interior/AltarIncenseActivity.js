@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const PALM_POS = new THREE.Vector3(), CENSER_POS = new THREE.Vector3(...ALTAR_COORDS.INCENSE_TOP);
@@ -83,6 +84,7 @@ export class AltarIncenseActivity {
     } else if (t < 8.45) {
       const w = sm((t - 7.35) / 1.10), lift = Math.sin(Math.min(1, w * 1.35) * Math.PI) * 0.24; pos.z = mix(-4.64, standZ, w);
       b("spine", mix(0.22, 0, w), 0, 0); b("chest", mix(0.12, 0, w), 0, 0); b("head", mix(0.16, 0, w), 0, 0);
+      if (w < 0.08) tetSfx.play("incense_light", 1, 900);
       b("leftUpperArm", 0, -0.22, -1.25); b("leftLowerArm", 0, -0.25, 0);
       b("rightUpperArm", 0, mix(1.579, 0.20, w), mix(-0.510, 1.25, w) - lift); b("rightLowerArm", 0, mix(0.471, 0.22, w), 0);
       this.applyHandGrip(b, Math.max(0, 1 - (t - 7.35) / 0.25), 0);

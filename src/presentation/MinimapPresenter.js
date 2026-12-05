@@ -2,6 +2,7 @@ import { VillageZoneDefinition } from "../domain/VillageZoneDefinition.js";
 import { FamilyHomeDefinition } from "../domain/FamilyHomeDefinition.js";
 import { MinimapRenderer } from "./MinimapRenderer.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 const ZONE_EN = {
   "spring-garden": "Spring Garden · Blossoms", "village-gate": "Village Gate · Arrival", "village-shrine": "Pagoda · Shrine",
@@ -43,16 +44,16 @@ export class MinimapPresenter {
       this.handleClick();
     }, { passive: false });
     this.overviewBtn.addEventListener("click", () => {
-      this.application.focusOverview(); this.selectedId = null;
+      tetSfx.play("overview_whoosh"); this.application.focusOverview(); this.selectedId = null;
       this.overviewBtn.classList.add("active"); this.activeLabel.textContent = i18n.t("minimap.title");
     });
     i18n.onChange(() => { if (!this.selectedId) this.activeLabel.textContent = i18n.t("minimap.title"); });
     this.atmosphereBtn.addEventListener("click", () => {
-      const isNight = this.application.toggleAtmosphere();
+      tetSfx.play("day_night_chime"); const isNight = this.application.toggleAtmosphere();
       this.atmosphereBtn.classList.toggle("active", isNight); this.refreshBackdrop();
     });
     this.collapseBtn.addEventListener("click", () => {
-      this.collapseBtn.classList.toggle("active", this.minimapBody.classList.toggle("collapsed"));
+      tetSfx.play("map_rustle"); this.collapseBtn.classList.toggle("active", this.minimapBody.classList.toggle("collapsed"));
     });
   }
 
@@ -86,7 +87,7 @@ export class MinimapPresenter {
   /** Flies the 3D camera to the clicked zone or family homestead. */
   handleClick() {
     if (!this.hoveredItem) return;
-    this.selectedId = this.hoveredItem.id;
+    tetSfx.play("map_rustle"); this.selectedId = this.hoveredItem.id;
     this.overviewBtn.classList.remove("active");
     this.activeLabel.textContent = this.hoveredItem.title;
     if (this.hoveredItem.zone) {

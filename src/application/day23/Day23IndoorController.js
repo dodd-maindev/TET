@@ -18,10 +18,10 @@ export class Day23IndoorController {
   /** Initializes Day 23 mini-game controllers and shared indoor ambient interaction service. */
   constructor(ambient = new IndoorAmbientInteractionService()) { Object.assign(this, { breakfastAct: new MorningBreakfastActivity(), scrubAct: new StoveScrubActivity(), offeringAct: new KitchenGodOfferingActivity(), takeCarpAct: new TakeCarpFromAltarActivity(), eveningAct: new Day23EveningSleepActivity(), sideAct: new Day23SideActionHelper(), ambient, props: null, rightOfferingsGroup: null, activeSpot: null, momDoorBasket: null, onRoutinesReady: null }); }
   /** Moves family NPCs cleanly from breakfast to chores & enables 24 living daily routines. */
-  positionPostBreakfast(indoorNpcs = [], walk = false) {
+  positionPostBreakfast(indoorNpcs = [], walk = false, hud = null) {
     if (!indoorNpcs?.length) return;
     const [mom, grandma, grandpa, dad] = indoorNpcs, boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers, outGather = day23State.familyCalledForCayNeu && !day23State.heardGrandpaStory;
-    this.momDoorBasket = Day23MomMarketCompanion.syncIndoorMom(mom, this.props, this.momDoorBasket, walk, boughtAll);
+    this.momDoorBasket = Day23MomMarketCompanion.syncIndoorMom(mom, this.props, this.momDoorBasket, walk, boughtAll, hud);
     if (outGather && mom) mom.group.visible = false; if (mom) mom.lockRoutine = !boughtAll || !mom.group.visible;
     if (grandma) { grandma.group.visible = !outGather; grandma.lockRoutine = outGather; if (!outGather && !this.onRoutinesReady) grandma.assignTask(1.52, -1.18, -Math.PI / 2, true, walk ? [[9.65, 0], [5.4, 0], [4.2, -1.55], [2.55, -2.15], [1.12, -2.15], [1.12, -1.18]] : [], 0.56, { label: "đang ngồi uống trà", anim: "sip", prop: "cup" }); }
     if (grandpa) { grandpa.group.visible = !outGather; grandpa.lockRoutine = outGather; if (!outGather && !this.onRoutinesReady) grandpa.assignTask(-1.52, -1.18, Math.PI / 2, true, walk ? [[5.4, 1.2], [4.2, -1.55], [2.55, -2.15], [-1.12, -2.15], [-1.12, -1.18]] : [], 0.56, { label: "đang ngồi uống trà", anim: "sip", prop: "cup" }); }
@@ -36,11 +36,8 @@ export class Day23IndoorController {
     this.roomRefs = roomRefs; this.momDoorBasket = null; this.props = Day23KitchenPropsFactory.build(interiorScene); this.rightOfferingsGroup = interiorScene.userData.rightTetOfferingsGroup || null;
     if (this.rightOfferingsGroup) this.rightOfferingsGroup.visible = !(day23State.stoveCleaned || day23State.kitchenAltarDone);
     const [mom, grandma, grandpa, dad] = indoorNpcs;
-    if (!day23State.breakfastDone) { indoorNpcs.forEach((n) => { if (n) n.lockRoutine = true; }); mom?.assignTask(8.35, 0.35, 0, false, [], 0.46, { label: "đang dọn xôi gấc bữa sáng", anim: "arrange", prop: "bowl" }); [grandma, grandpa, dad].forEach((n) => { if (n) { n.currentChoreLabel = ""; n.currentChoreAnim = "idle"; n.setChoreProp("none"); } }); grandma?.sitAtTable(9.12, 1.80, -Math.PI / 2, 0.46); grandpa?.sitAtTable(6.28, 1.80, Math.PI / 2, 0.46); dad?.sitAtTable(7.25, 0.78, 0, 0.46); } else this.positionPostBreakfast(indoorNpcs, false);
-    const callReady = day23State.cayNeuErected && !day23State.familyCalledForCayNeu;
-    if (callReady) [mom, grandma, grandpa].forEach((n) => n?.setSpecialHint(true));
-    if (day23State.phase === "sunset" && !day23State.heardGrandpaStory && !callReady) grandpa?.setSpecialHint(true);
-    if (day23State.hasGrandmaFlower && !day23State.grandmaFlowerGiven && !callReady) grandma?.setSpecialHint(true);
+    if (!day23State.breakfastDone) { indoorNpcs.forEach((n) => { if (n) { n.lockRoutine = true; n.setSpecialHint(false); } }); mom?.assignTask(8.35, 0.35, 0, false, [], 0.46, { label: "đang dọn xôi gấc bữa sáng", anim: "arrange", prop: "bowl" }); [grandma, grandpa, dad].forEach((n) => { if (n) { n.currentChoreLabel = ""; n.currentChoreAnim = "idle"; n.setChoreProp("none"); } }); grandma?.sitAtTable(9.12, 1.80, -Math.PI / 2, 0.46); grandpa?.sitAtTable(6.28, 1.80, Math.PI / 2, 0.46); dad?.sitAtTable(7.25, 0.78, 0, 0.46); } else this.positionPostBreakfast(indoorNpcs, false);
+    Day23IndoorFamilyExitHelper.syncIndoorHints(indoorNpcs);
   }
   /** Returns true while any Day 23 quest or shared ambient indoor activity owns the player/camera. */
   isBusy() { return this.breakfastAct.isActive || this.scrubAct.isActive || this.offeringAct.isActive || this.takeCarpAct.isActive || Boolean(this.eveningAct.mode) || this.sideAct.isBusy() || this.ambient.isBusy(); }
@@ -53,7 +50,7 @@ export class Day23IndoorController {
     if (this.props?.altarGroup) this.props.altarGroup.visible = Boolean(day23State.stoveCleaned || day23State.kitchenAltarDone);
     if (this.rightOfferingsGroup) this.rightOfferingsGroup.visible = !(day23State.stoveCleaned || day23State.kitchenAltarDone);
     if (this.sideAct.isBusy()) { this.sideAct.update(dt); return; }
-    Day23IndoorFamilyExitHelper.update(indoorNpcs);
+    Day23IndoorFamilyExitHelper.update(indoorNpcs); Day23IndoorFamilyExitHelper.syncIndoorHints(indoorNpcs);
     if (this.isBusy()) { this.breakfastAct.update(dt, camera); this.scrubAct.update(dt, camera); this.offeringAct.update(dt, camera); this.takeCarpAct.update(dt, camera); this.eveningAct.update(dt, camera); this.ambient.update(dt, camera); return; }
     if (!playerPose || dialogue.isOpen) return;
     if (playerCtrl.posture !== "stand") { dialogue.setPrompt(i18n.pick("Đứng dậy (Hoặc nhấn WASD)", "Stand up (Or press WASD)")); this.activeSpot = { type: "stand" }; return; }
@@ -84,7 +81,7 @@ export class Day23IndoorController {
     if (s.type === "stand") { playerCtrl.standUp(); return; }
     dialogue.setPrompt(null);
     if (this.ambient.handleInteract(s, { interiorScene, camera, playerCtrl, roomRefs: roomRefs || this.roomRefs, hud })) return; playerCtrl.cameraLockedByActivity = true;
-    if (s.type === "breakfast") this.breakfastAct.start({ interiorScene, camera, playerCtrl, indoorNpcs, kitchenProps: this.props, dialogue, hudBanner: hud, onPostBreakfast: (n, w) => this.positionPostBreakfast(n, w), onComplete: () => { playerCtrl.cameraLockedByActivity = false; questManager?.completeQuest("d23-morning-family"); } });
+    if (s.type === "breakfast") this.breakfastAct.start({ interiorScene, camera, playerCtrl, indoorNpcs, kitchenProps: this.props, dialogue, hudBanner: hud, onPostBreakfast: (n, w) => this.positionPostBreakfast(n, w, hud), onComplete: () => { playerCtrl.cameraLockedByActivity = false; questManager?.completeQuest("d23-morning-family"); } });
     else if (s.type === "scrub") this.scrubAct.start({ camera, playerCtrl, momNpc: indoorNpcs?.[0], greasePatches: this.props?.greasePatches, hudBanner: hud, onComplete: () => { playerCtrl.cameraLockedByActivity = false; questManager?.completeQuest("d23-scrub-stove"); } });
     else if (s.type === "altar23") this.offeringAct.start({ interiorScene, camera, playerCtrl, altarGroup: this.props?.altarGroup, offeringItems: this.props?.offeringItems, trayMeta: this.props?.trayMeta, dialogue, hudBanner: hud, onComplete: () => { playerCtrl.cameraLockedByActivity = false; questManager?.completeQuest("d23-kitchen-altar"); } });
     else if (s.type === "take-carp") this.takeCarpAct.start({ interiorScene, camera, playerCtrl, carpItem: this.props?.offeringItems?.find((x) => x.id === "carp"), hudBanner: hud });
@@ -94,7 +91,7 @@ export class Day23IndoorController {
       if (s.callFam) dialogue.startDialogue(Day23CompanionDialogues.getCallFamilyInsideLines(name), () => { s.npc.setTalking(false); indoorNpcs.forEach((n) => n?.setSpecialHint(false)); day23State.familyCalledForCayNeu = true; day23State.emit(); Day23IndoorFamilyExitHelper.startWalkOut(indoorNpcs, hud); });
       else if (s.special) this.sideAct.playGiveGrandmaFlowers({ scene: interiorScene, playerCtrl, grandmaNpc: s.npc, vaseMesh: this.props?.grandmaVase, onDone: () => dialogue.startDialogue(Day23SideQuestDialogues.getGrandmaGiftReaction(name), () => { s.npc.setTalking(false); s.npc.setSpecialHint(false); day23State.grandmaFlowerGiven = true; tetClockService.awardBonus("d23-grandma-flower", 1, "Hiếu thảo với Bà Nội", "Sweet gift for Grandma"); }) });
       else if (s.story) this.eveningAct.startGrandpaStory({ camera, playerCtrl, dialogue, hudBanner: hud, onComplete: () => s.npc.setSpecialHint(false) });
-      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? [{ speaker: "Mẹ", text: "Mẹ xách làn đợi sẵn ở cửa rồi đây, trong nhà có Bố với Ông Bà lo bếp núc — con nhấn [E] ra sân hai mẹ con mình đi Chợ Tết nhé!", enText: "I have our baskets ready by the door! Dad and your grandparents have home covered—press [E] to step outside to the Tet Market with me!" }] : this.ambient.getChoreBanter(s.npc, name), () => s.npc.setTalking(false));
+      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? [{ speaker: "Mẹ", text: "Mẹ xách làn ra ngoài sân đợi con sẵn đây, Bố với Ông Bà ở nhà lo bếp núc — con nhấn [E] ra sân hai mẹ con mình đi Chợ Tết nhé!", enText: "I'm stepping outside with our baskets—press [E] to join me for the Tet Market!" }] : this.ambient.getChoreBanter(s.npc, name), () => s.npc.setTalking(false));
     }
   }
 }

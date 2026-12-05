@@ -8,8 +8,18 @@ a,
 #minimap-canvas,
 .pill-button,
 .start-intro-button,
-.skip-intro-button {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3 2 L24 13 L14.2 15.8 L11.2 25 Z' fill='%23f59e0b' stroke='%237f1d1d' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='12.5' cy='11.5' r='2.4' fill='%23fffbeb'/%3E%3C/svg%3E") 3 2, pointer;
+.skip-intro-button,
+.dialogue-box,
+.dialogue-box *,
+.dialogue-choice-btn,
+.interact-prompt,
+.door-prompt-button,
+#polaroid-save-btn,
+.minigame-action-btn,
+.tet-hud-btn,
+.lang-pill,
+.mvg-resume-btn {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3 2 L24 13 L14.2 15.8 L11.2 25 Z' fill='%23f59e0b' stroke='%237f1d1d' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='12.5' cy='11.5' r='2.4' fill='%23fffbeb'/%3E%3C/svg%3E") 3 2, pointer !important;
 }
 
 .game-reticle {

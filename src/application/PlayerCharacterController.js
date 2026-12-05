@@ -8,6 +8,8 @@ import { PlayerCameraRig } from "./PlayerCameraRig.js";
 import { PlayerAnimationStateMachine } from "./PlayerAnimationStateMachine.js";
 import { PlayerCarryPropHelper } from "./PlayerCarryPropHelper.js";
 import { ContactShadowFactory } from "../infrastructure/ContactShadowFactory.js";
+import { PlayerLocomotionAudioHelper } from "../infrastructure/audio/PlayerLocomotionAudioHelper.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 /** Controls smooth accelerated WASD movement, Mixamo seat transitions, turning, and VRM state updates. */
 export class PlayerCharacterController {
@@ -23,7 +25,7 @@ export class PlayerCharacterController {
         if (!this.cameraLockedByActivity && !this.isMovementLocked && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
         if (!this.cameraLockedByActivity && this.cameraRig.mode === "free") this.cameraRig.setMode("third", this.vrm?.scene);
       },
-      onOverviewHold: (hold) => this.cameraRig.setOverviewHold(hold),
+      onOverviewHold: (hold) => { if (hold) tetSfx.play("overview_whoosh"); this.cameraRig.setOverviewHold(hold); },
       onToggleTalk: () => { this.isTalking = !this.isTalking; },
       onJump: () => this.handleJumpInput(),
     });
@@ -34,24 +36,11 @@ export class PlayerCharacterController {
     const inputDir = this.getInputDirection();
     this.jumpDir = inputDir.lengthSq() > 0 ? inputDir.normalize()
       : new THREE.Vector3(Math.sin(this.vrm?.scene.rotation.y || 0), 0, Math.cos(this.vrm?.scene.rotation.y || 0));
-    this.animState?.triggerJump(inputDir.lengthSq() > 0 || this.velocity.length() > 0.35);
+    tetSfx.play("jump_takeoff"); this.animState?.triggerJump(inputDir.lengthSq() > 0 || this.velocity.length() > 0.35);
   }
   /** Loads public/models/player_home.vrm grounded at y=0 and initializes Mixamo animations. */
   async initialize() {
-    try {
-      this.vrm = await this.vrmLoader.load("/models/player_home.vrm");
-      this.vrm.scene.position.set(-4, 0, -66);
-      this.nameplate = NameplateSpriteFactory.create(this.playerName);
-      this.speechBubble = SpeechBubbleSpriteFactory.create(0.46);
-      this.contactShadow = ContactShadowFactory.createDisc(0.40, 0.48, 0.016);
-      this.vrm.scene.add(this.nameplate, this.speechBubble, this.contactShadow); this.scene.add(this.vrm.scene);
-      this.animState = new PlayerAnimationStateMachine(this.vrm);
-      await this.animState.loadDefaultClips();
-      const r = this.cameraRig.environment.renderer;
-      if (r.compileAsync) await r.compileAsync(this.scene, this.cameraRig.camera);
-      else r.compile(this.scene, this.cameraRig.camera);
-      this.cameraRig.setMode("third", this.vrm.scene);
-    } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
+    try { this.vrm = await this.vrmLoader.load("/models/player_home.vrm"); this.vrm.scene.position.set(-4, 0, -66); this.nameplate = NameplateSpriteFactory.create(this.playerName); this.speechBubble = SpeechBubbleSpriteFactory.create(0.46); this.contactShadow = ContactShadowFactory.createDisc(0.40, 0.48, 0.016); this.vrm.scene.add(this.nameplate, this.speechBubble, this.contactShadow); this.scene.add(this.vrm.scene); this.animState = new PlayerAnimationStateMachine(this.vrm); await this.animState.loadDefaultClips(); const r = this.cameraRig.environment.renderer; if (r.compileAsync) await r.compileAsync(this.scene, this.cameraRig.camera); else r.compile(this.scene, this.cameraRig.camera); this.cameraRig.setMode("third", this.vrm.scene); } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
   }
   /** Updates the floating nameplate text displayed above the character's head. */
   setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; if (this.nameplate) NameplateSpriteFactory.updateSpriteText(this.nameplate, this.playerName); }
@@ -93,6 +82,7 @@ export class PlayerCharacterController {
     const speed = this.velocity.length(), p = this.vrm.scene.position;
     if (speed > 0.08) { p.addScaledVector(this.velocity, dt); if (!this.isIndoor) this.collisionSystem?.resolvePosition(p, 0.36); if (!jumpState.isJumping) this.turnToward(this.velocity, 10, dt); }
     if (!this.isIndoor) p.y += ((this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0) - p.y) * Math.min(1, dt * 18);
+    PlayerLocomotionAudioHelper.update(this, dt, speed, isSprinting, jumpState.isJumping);
     this.animState?.update(dt, speed, isSprinting); PlayerCarryPropHelper.syncCarpBasinCarry(this, speed, this.elapsed);
     if (!this.cameraLockedByActivity) this.cameraRig.update(p, speed, dt, this.vrm.scene);
     VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalking);

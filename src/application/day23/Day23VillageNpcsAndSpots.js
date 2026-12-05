@@ -22,7 +22,7 @@ export class Day23VillageNpcsAndSpots {
       chiHoa: mk({ id: "d23-chihoa", name: "Chị Hoa", role: "mom", propType: "kettle", homePos: [-53.0, 0.08, 0.85], greetPos: [-53.0, 0.08, 0.85], yaw: 0, anim: "pour" }),
       baBay: mk({ id: "d23-babay", name: "Bà Bảy", role: "grandma", propType: "fan", homePos: [-63.8, 0.08, 0.95], greetPos: [-63.8, 0.08, 0.95], yaw: 0.14, anim: "fan" }),
       cuThem: mk({ id: "d23-cuthem", name: "Cụ Thêm", role: "grandma", propType: "betel", homePos: [-65.8, 0.08, 8.2], greetPos: [-65.8, 0.08, 8.2], yaw: Math.PI / 2, anim: "betel" }),
-      laiDo: mk({ id: "d23-laido", name: "Bác Lái Đò", role: "grandpa", propType: "broom", homePos: [41.9, 0.56, 51.2], greetPos: [41.9, 0.56, 51.2], yaw: 0.8, anim: "sweep" }),
+      laiDo: mk({ id: "d23-laido", name: "Bác Lái Đò", role: "boatman", propType: "broom", homePos: [41.9, 0.56, 51.2], greetPos: [41.9, 0.56, 51.2], yaw: 0.8, anim: "sweep" }),
       ongDo: mk({ id: "d23-ongdo", name: "Ông Đồ", role: "grandpa", propType: "brush", homePos: [50.2, 0.16, 0.38], greetPos: [50.2, 0.16, 0.38], yaw: 0, anim: "write" }),
       beBi: mk({ id: "d23-bebi", name: "Bé Bi", role: "mom", propType: "none", homePos: [-20.5, 0.05, -20.5], greetPos: [-20.5, 0.05, -20.5], yaw: 0.6, state: "busy", anim: "cry" }),
     };
@@ -33,6 +33,10 @@ export class Day23VillageNpcsAndSpots {
     const hatMat = new THREE.MeshStandardMaterial({ color: 0xe7c888, roughness: 0.78, side: THREE.DoubleSide });
     const nonLa = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.14, 14, 1, true), hatMat);
     nonLa.position.set(0, 0.20, 0); npcs.laiDo.limbs?.head?.add(nonLa);
+    const scarfMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85 });
+    const scarfNeck = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 6, 14), scarfMat);
+    scarfNeck.rotation.x = Math.PI / 2; scarfNeck.position.set(0, 1.32, 0.01); npcs.laiDo.stylizedRoot?.add(scarfNeck);
+    for (const sx of [-0.045, 0.045]) { const tl = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.28, 0.018), scarfMat); tl.position.set(sx, 1.18, 0.125); tl.rotation.z = sx * -1.4; npcs.laiDo.stylizedRoot?.add(tl); }
     npcs.cuThem.sitAtTable(-65.8, 8.2, Math.PI / 2, 0.46); npcs.cuThem.currentChoreLabel = "đang têm trầu cánh phượng";
     npcs.ongDo.sitAtTable(50.2, 0.38, 0, 0.60); npcs.ongDo.currentChoreLabel = "đang thảo chữ Nho";
     return npcs;

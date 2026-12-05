@@ -1,6 +1,6 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
-
-const SPEAKER_EN = { "Bà": "Grandma", "Ông": "Grandpa", "Mẹ": "Mom", "Bố": "Dad", "Ba": "Dad", "Cụ Thêm": "Grandma Them", "Ông Đồ": "Calligrapher", "Bác Lái Đò": "Ferryman", "Bé Bi": "Little Bi", "Cô Tư": "Aunt Tu", "Bác Năm": "Uncle Nam", "Chị Hoa": "Ms. Hoa" };
+import { TetEntityLocaleHelper } from "../infrastructure/i18n/TetEntityLocaleHelper.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Manages the Tet NPC interaction prompt pill and live-translatable multi-line interactive dialogue overlay.
@@ -62,7 +62,7 @@ export class DialogueOverlayPresenter {
     const line = this.queue[0];
     if (!line) { this.close(); return; }
     const en = i18n.isEn();
-    this.speakerEl.textContent = en ? (SPEAKER_EN[line.speaker] || line.speaker) : line.speaker;
+    this.speakerEl.textContent = en ? TetEntityLocaleHelper.localizeNpcName(line.speaker) : line.speaker;
     this.textEl.textContent = en && line.enText ? line.enText : line.text;
     this.emitSpeaker(line.speaker);
     this.choicesEl.innerHTML = "";
@@ -73,6 +73,7 @@ export class DialogueOverlayPresenter {
         btn.className = "dialogue-choice-btn";
         btn.textContent = `💬 ${en && choice.enLabel ? choice.enLabel : choice.label}`;
         btn.addEventListener("click", () => {
+          tetSfx.play("ui_choice");
           choice.onSelect?.(); this.queue.shift();
           if (choice.replyText) this.queue.unshift({ speaker: choice.replySpeaker, text: choice.replyText, enText: choice.enReplyText });
           this.renderCurrentLine();
@@ -83,7 +84,7 @@ export class DialogueOverlayPresenter {
   }
 
   /** Advances to the next dialogue line or closes when complete. */
-  advance() { if (this.isOpen) { this.queue.shift(); this.renderCurrentLine(); } }
+  advance() { if (this.isOpen) { tetSfx.play("ui_click"); this.queue.shift(); this.renderCurrentLine(); } }
 
   /** Closes the dialogue box and invokes the completion callback. */
   close() {

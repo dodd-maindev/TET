@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { NpcObstacleAvoidanceHelper } from "../npc/NpcObstacleAvoidanceHelper.js";
 import { RiverBoatScoopHelper } from "./RiverBoatScoopHelper.js";
-
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 const smooth = (t) => { const c = Math.max(0, Math.min(1, t)); return c * c * c * (c * (c * 6 - 15) + 10); };
 const boatPt = (b, lx, ly, lz) => { const sy = Math.sin(b.rotation.y), cy = Math.cos(b.rotation.y); return new THREE.Vector3(b.position.x + lx * cy + lz * sy, b.position.y + ly, b.position.z - lx * sy + lz * cy); };
 
@@ -13,7 +13,6 @@ export class RiverBoatBoardingHelper {
     man.boatWalkPhase = "walking_to_boat"; man.boatWalkT = 0; man.manStart = man.group.position.clone();
     man.setSpecialHint(false); man.standFromTable(); if (man.limbs?.prop) man.limbs.prop.visible = false;
   }
-
   /** Advances Bac Lai Do's pier walk (steering around player) and keeps him poised astern. */
   static updateWaitingBoatman(dt, boat, man, playerPose = null) {
     if (!man || !boat) return;
@@ -50,7 +49,7 @@ export class RiverBoatBoardingHelper {
     const pEdge = new THREE.Vector3(41.8, 0.56, 56.6), midBoat = boatPt(b, 0, 0.10, 0.35), bowStand = boatPt(b, 0, 0.09, 1.73), mGoal = boatPt(b, 0.06, 0.14, -1.52);
     if (vrm) {
       if (t < 0.75) { vrm.scene.position.lerpVectors(act.playerStart, pEdge, smooth(t / 0.75)); act.playerCtrl.turnToward(new THREE.Vector3().subVectors(pEdge, act.playerStart), 10, dt); act.playerCtrl.animState?.update(dt, 1.9, false); }
-      else if (t < 1.45) { vrm.scene.position.lerpVectors(pEdge, midBoat, smooth((t - 0.75) / 0.70)); act.playerCtrl.turnToward(new THREE.Vector3().subVectors(midBoat, pEdge), 10, dt); act.playerCtrl.animState?.update(dt, 1.85, false); }
+      else if (t < 1.45) { if (!act._boardStep) { act._boardStep = true; tetSfx.play("boat_step"); } vrm.scene.position.lerpVectors(pEdge, midBoat, smooth((t - 0.75) / 0.70)); act.playerCtrl.turnToward(new THREE.Vector3().subVectors(midBoat, pEdge), 10, dt); act.playerCtrl.animState?.update(dt, 1.85, false); }
       else if (t < 2.20) { vrm.scene.position.lerpVectors(midBoat, bowStand, smooth((t - 1.45) / 0.75)); act.playerCtrl.turnToward(new THREE.Vector3(Math.sin(b.rotation.y), 0, Math.cos(b.rotation.y)), 10, dt); act.playerCtrl.animState?.update(dt, 1.75, false); }
       else {
         if (!act.satTriggered) { act.satTriggered = true; act.playerCtrl.animState?.playSitTransition?.(false); }
@@ -70,7 +69,7 @@ export class RiverBoatBoardingHelper {
   static startDisembarking(act, dockX, dockZ, dockYaw) {
     act.phase = "disembarking"; act.boardT = 0; act.keys.clear(); act.scoop = null; act.speed = 0;
     if (act.splashRing) act.splashRing.visible = false; if (act.scoopNet) act.scoopNet.visible = false;
-    act.boatStartPos = act.boat.position.clone(); act.boatStartYaw = act.boat.rotation.y; act.dockGoal = new THREE.Vector3(dockX, 0.34, dockZ); act.dockYaw = dockYaw;
+    act.boatStartPos = act.boat.position.clone(); act.boatStartYaw = act.boat.rotation.y; act.dockGoal = new THREE.Vector3(dockX, 0.34, dockZ); act.dockYaw = dockYaw; act._boardStep = false; tetSfx.play("boat_step");
     const anim = act.playerCtrl.animState; if (anim?.playSitTransition?.(true)) { const s = anim.actions.get("Sit"); if (s) s.timeScale = -2.2; }
   }
 

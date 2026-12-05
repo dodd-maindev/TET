@@ -1,6 +1,7 @@
 import { Day23SideQuestDialogues } from "../../domain/day23/Day23SideQuestDialogues.js";
 import { NpcObstacleAvoidanceHelper } from "../npc/NpcObstacleAvoidanceHelper.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Manages the extensible [Q] follow-along escort flow when the player chooses a family
@@ -34,7 +35,7 @@ export class Day23PhotoEscortController {
   /** Toggles [Q] following on/off; when cancelled for Mom, restores her previous market flow. */
   handleQKey(playerPose) {
     if (this.state === "escorting") {
-      const prev = this.escortNpc;
+      tetSfx.play("escort_call"); const prev = this.escortNpc;
       this.escortNpc = null; this.state = "seeking";
       if (prev === this.momCompanion?.mom) this.momCompanion.resumeMarketFlow();
       this.hud?.show(i18n.pick(`👋 Đã để ${prev?.name || "người thân"} quay lại việc riêng. Nhấn [Q] gần người thân nếu muốn rủ lại!`, `👋 ${prev?.name || "Relative"} returned. Press [Q] near a family member to call them again!`), 20);
@@ -43,6 +44,7 @@ export class Day23PhotoEscortController {
     if (this.state !== "seeking") return false;
     const spot = this.getPromptSpot(playerPose);
     if (!spot) return false;
+    tetSfx.play("escort_call");
     const beginFollow = () => {
       spot.npc.setTalking(false); this.escortNpc = spot.npc; this.state = "escorting"; this.isMoving = false;
       this.hud?.show(i18n.pick(`🚶 ${spot.npc.name} đang đi theo bạn ra thảm đỏ chụp ảnh… (Nhấn [Q] để dừng)`, `🚶 ${spot.npc.name} is following you to the red carpet… ([Q] to cancel)`), 60);

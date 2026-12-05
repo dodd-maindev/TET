@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 
 const CABINET_SLOTS = [
-  { pos: [-5.40, 0.70, -4.08], rotY: 0.06 },
-  { pos: [-5.08, 0.70, -4.18], rotY: -0.05 },
-  { pos: [-4.76, 0.70, -4.14], rotY: -0.15 },
+  { pos: [-5.40, 0.70, -4.12], rotY: 0.08 },
+  { pos: [-5.04, 0.70, -4.16], rotY: -0.02 },
+  { pos: [-4.68, 0.70, -4.14], rotY: -0.14 },
 ];
 
 /**
- * Builds and dynamically refreshes up to 3 gold-and-crimson framed Day 23 portraits resting
- * beside the old family photo across the widened 4-slot bedroom cabinet.
+ * Builds and refreshes up to 3 gold-and-crimson Day 23 portrait frames (Mom, Dad, Family Cay Neu)
+ * arranged on the right side of the bedroom cabinet beside the old family photo & bedside lamp.
  */
 export class Day23NightstandPhotoHelper {
   /** Populates 3 Day 23 photo frames on the cabinet and syncs initial textures & visibility. */
@@ -26,45 +26,49 @@ export class Day23NightstandPhotoHelper {
     return primary;
   }
 
-  /** Re-syncs frame textures, extraFrames, and completed visibility from live day23State. */
+  /** Re-syncs frame textures, ordered keepsake kinds (mom/dad/family), and completed visibility. */
   static refresh(primary) {
     const frames = primary?.userData?.allFrames;
     if (!frames?.length) return 0;
-    const entries = this.collectPhotoEntries();
+    const keepsakes = this.collectOrderedKeepsakes();
     const showStatic = Boolean(day23State.phase === "completed");
     frames.forEach((f, i) => {
-      const entry = entries[i] || null;
-      f.userData.hasPhoto = Boolean(entry);
-      if (entry) {
-        const key = entry.dataUrl || `__fallback__${entry.id || i}`;
+      const ks = keepsakes[i] || null;
+      f.userData.hasPhoto = Boolean(ks);
+      f.userData.kind = ks?.kind || "family";
+      if (ks?.entry) {
+        const key = ks.entry.dataUrl || `__fallback__${ks.kind}`;
         if (f.userData.loadedUrl !== key) {
-          const tex = entry.dataUrl ? new THREE.TextureLoader().load(entry.dataUrl) : this.createFallbackTexture();
+          const tex = ks.entry.dataUrl ? new THREE.TextureLoader().load(ks.entry.dataUrl) : this.createFallbackTexture();
           tex.colorSpace = THREE.SRGBColorSpace;
           f.userData.picMesh.material.map = tex;
           f.userData.picMesh.material.needsUpdate = true;
           f.userData.loadedUrl = key;
         }
       }
-      f.visible = Boolean(showStatic && entry);
+      f.visible = Boolean(showStatic && ks);
     });
-    primary.userData.extraFrames = frames.slice(1, entries.length);
-    primary.userData.newCount = entries.length;
-    return entries.length;
+    primary.userData.activeFrames = frames.slice(0, keepsakes.length);
+    primary.userData.extraFrames = frames.slice(1, keepsakes.length);
+    primary.userData.newCount = keepsakes.length;
+    return keepsakes.length;
   }
 
-  /** Collects up to 3 unique captured Day 23 photo entries (prioritizing printed keepsakes). */
-  static collectPhotoEntries() {
-    const list = [], seen = new Set();
-    const add = (p) => { if (!p || seen.has(p.id || p.dataUrl)) return; seen.add(p.id || p.dataUrl); list.push(p); };
-    for (const p of (day23State.printedPhotos || [])) add(p);
-    for (const p of (day23State.photos || [])) if (list.length < 3) add(p);
-    if (list.length === 0 && day23State.printedMomPhoto) {
-      add({ id: "fallback", dataUrl: day23State.momPhotoDataUrl || null });
-    }
+  /** Orders bedtime keepsakes cleanly: Mom (if taken), Dad (if taken), then Family Cay Neu (always). */
+  static collectOrderedKeepsakes() {
+    const all = [...(day23State.printedPhotos || []), ...(day23State.photos || [])];
+    const find = (re) => all.find((p) => re.test(`${p?.id || ""} ${p?.vi || ""} ${p?.en || ""}`));
+    const list = [];
+    const momP = find(/market|mom|mẹ/i) || (day23State.printedMomPhoto ? { id: "market", dataUrl: day23State.momPhotoDataUrl } : null);
+    if (momP) list.push({ kind: "mom", entry: momP });
+    const dadP = find(/pond|cay-neu-dad|dad|bố/i);
+    if (dadP) list.push({ kind: "dad", entry: dadP });
+    const famP = find(/cay-neu-family|family beside/i) || { id: "cay-neu-family", vi: "Đại gia đình bên Cây Nêu", en: "Family beside Cay Neu", dataUrl: null };
+    list.push({ kind: "family", entry: famP });
     return list.slice(0, 3);
   }
 
-  /** Creates a single 0.27x0.21m gold-and-crimson tabletop frame with easel back stand. */
+  /** Creates a single 0.27x0.21m gold-and-crimson tabletop frame with stored slot coordinates. */
   static createFrame(slot, gold, matTrim) {
     const g = new THREE.Group();
     g.position.set(...slot.pos); g.rotation.set(-0.14, slot.rotY, 0);
@@ -76,10 +80,12 @@ export class Day23NightstandPhotoHelper {
     const stand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.018), matTrim);
     stand.position.set(0, -0.02, -0.048); stand.rotation.x = 0.42; g.add(stand);
     g.userData.picMesh = pic;
+    g.userData.slotPos = [...slot.pos];
+    g.userData.slotRotY = slot.rotY;
     return g;
   }
 
-  /** Creates a warm fallback canvas texture for headless runs without captured DataURL. */
+  /** Creates a warm fallback canvas texture when captured DataURL is absent in headless tests. */
   static createFallbackTexture() {
     const c = document.createElement("canvas"); c.width = 256; c.height = 192;
     const ctx = c.getContext("2d"); ctx.fillStyle = "#b91c1c"; ctx.fillRect(0, 0, 256, 192);

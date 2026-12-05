@@ -49,7 +49,7 @@ function ensureVillageReady() {
 }
 
 /** Smoothly masks the intro-to-village switch behind the Tet loading screen. */
-async function enterVillageSmoothly(skipRequested) {
+async function enterVillageSmoothly(skipRequested, skipFlyover = false) {
   if (isEnteringVillage) return;
   isEnteringVillage = true;
   await loadingScreen.runTransition(
@@ -60,7 +60,7 @@ async function enterVillageSmoothly(skipRequested) {
       await ensureVillageReady();
       application.setAtmosphere(true);
       minimap.refreshBackdrop();
-      application.startEntryFlyover(cinemaHud, () => tetHud.setVisible(true));
+      application.startEntryFlyover(cinemaHud, () => tetHud.setVisible(true), skipFlyover);
     }
   );
   villageMusic.start();
@@ -72,7 +72,8 @@ const beginIntro = (name, skip) => {
   application.setPlayerName(name); introController.setPlayerName(name);
   if (skip) introController.skipToDisembark(); else introController.startPlayback();
 };
-introOverlay.bindEvents((name) => beginIntro(name, false), (name) => beginIntro(name, true));
+const enterVillageDebug = (name) => { viewportGuard.markGameStarted(); application.setPlayerName(name); introController.setPlayerName(name); enterVillageSmoothly(true, true); };
+introOverlay.bindEvents((name) => beginIntro(name, false), (name) => beginIntro(name, true), enterVillageDebug);
 
 application.setIntroController(introController);
 application.setLoadingScreen(loadingScreen);
@@ -91,5 +92,6 @@ application.setCameraObserver((pos, target, playerPose, questTarget) => minimap.
   await loadingScreen.waitFrames(3);
   loadingScreen.hide();
   if (!application.isLoopRunning) { application.isLoopRunning = true; application.animate(); }
-  setTimeout(() => ensureVillageReady(), 250);
+  if (new URLSearchParams(window.location.search).get("debug") === "village") enterVillageDebug(introOverlay.getPlayerName());
+  else setTimeout(() => ensureVillageReady(), 250);
 })();

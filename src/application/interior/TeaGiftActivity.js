@@ -4,6 +4,7 @@ import { TeaPouringController } from "./TeaPouringController.js";
 import { Day22TeaGiftDialogue } from "../../domain/day22/Day22TeaGiftDialogue.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Interactive 3D Tet tea & gift ceremony: delegates teapot drag-pouring to TeaPouringController,
@@ -62,6 +63,7 @@ export class TeaGiftActivity {
 
   /** Presents one gift box and plays its corresponding dialogue before advancing. */
   presentGift(who, lines, bannerText) {
+    tetSfx.play("gift_slide");
     if (who === "grandpa") { this.givenGrandpa = true; this.props.grandpaGift.userData.tag.visible = false; }
     else { this.givenGrandma = true; this.props.grandmaGift.userData.tag.visible = false; }
     this.hud.show(bannerText, this.givenGrandpa && this.givenGrandma ? 95 : 70);

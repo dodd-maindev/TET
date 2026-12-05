@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 
@@ -17,6 +18,7 @@ export class BedroomCutsceneBeats {
       // Trail suitcase cleanly outside & behind right leg (0% leg clipping)
       const fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw), rX = -Math.cos(yaw), rZ = Math.sin(yaw);
       suitcase.position.set(px - fwdX * 0.42 + rX * 0.48, 0, pz - fwdZ * 0.42 + rZ * 0.48);
+      if (p < 0.96) tetSfx.play("suitcase_roll", 0.65, 340);
       suitcase.rotation.set(0.32, yaw, 0);
     } else {
       // Stand slightly left of wardrobe center (z = 2.08) so suitcase passes cleanly on the right side (z = 1.48 -> 1.60)

@@ -7,17 +7,12 @@ import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
- * Drives Day 23 evening seated Grandpa story and serene bedtime sequence (including the
- * on-foot placement of captured Day 23 photos onto the widened bedroom cabinet).
+ * Drives Day 23 evening seated Grandpa story and serene bedtime sequence (sitting on bed edge,
+ * contemplating each Day 23 keepsake photo one by one, placing them on cabinet, and sleeping).
  */
 export class Day23EveningSleepActivity {
-  /** Initializes active mode, bedtime elapsed timer, and photo-placement vectors. */
-  constructor() {
-    this.mode = null; this.t = 0; this.didLie = false; this.placedNewCount = 0;
-    this.startPos = new THREE.Vector3(-5.02, 0, -3.38);
-    this.handPos = new THREE.Vector3(-5.16, 1.02, -3.72);
-    this.restPos = new THREE.Vector3(-5.40, 0.70, -4.08);
-  }
+  /** Initializes active mode, keepsake timeline state, and seat/bed vectors. */
+  constructor() { this.mode = null; this.t = 0; this.didLie = false; this.activeFrames = []; }
 
   /** Routes player obstacle-free to right living-room sofa, frames family, and plays Grandpa's story. */
   startGrandpaStory({ camera, playerCtrl, dialogue, hudBanner, onComplete }) {
@@ -30,34 +25,26 @@ export class Day23EveningSleepActivity {
     hudBanner.show(i18n.pick("🍵 Đang ngồi xuống ghế salon nghe Ông kể chuyện…", "🍵 Sitting down on the sofa for Grandpa's tale…"), 20);
   }
 
-  /** Plays smooth on-foot cabinet photo placement (if captured) followed by serene tucked-in sleep. */
+  /** Sits on bed edge (right-side top-down angle), contemplates each photo one by one, then sleeps. */
   startNightSleep({ camera, playerCtrl, roomRefs, newMomPhoto = null, hudBanner, loadingScreen, onComplete }) {
     if (this.mode) return;
-    const newCount = newMomPhoto ? Day23NightstandPhotoHelper.refresh(newMomPhoto) : 0;
-    const hasPhoto = newCount > 0;
-    Object.assign(this, { mode: "sleep", t: 0, didLie: false, hasPhoto, placedNewCount: newCount, newMomPhoto, camera, playerCtrl, roomRefs, hud: hudBanner, loadingScreen, onComplete });
+    if (newMomPhoto) Day23NightstandPhotoHelper.refresh(newMomPhoto);
+    const activeFrames = newMomPhoto?.userData?.activeFrames || (newMomPhoto ? [newMomPhoto] : []);
+    activeFrames.forEach((f) => { f.visible = false; });
+    Object.assign(this, {
+      mode: "sleep", t: 0, didLie: false, hasPhoto: activeFrames.length > 0, activeFrames,
+      placedFlags: new Set(), rustledFlags: new Set(), lampOff: false,
+      newMomPhoto, camera, playerCtrl, roomRefs, hud: hudBanner, loadingScreen, onComplete,
+    });
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.cameraLockedByActivity = true;
-    if (hasPhoto) {
-      this.startPos.copy(playerCtrl.vrm.scene.position);
-      this.handPos.set(-5.16, 1.02, -3.72); this.restPos.set(-5.40, 0.70, -4.08);
-      (newMomPhoto.userData?.extraFrames || []).forEach((f) => { f.visible = false; });
-      newMomPhoto.visible = true;
-      newMomPhoto.position.set(this.startPos.x, 1.02, this.startPos.z - 0.36);
-      newMomPhoto.rotation.set(0.14, 0.36, 0);
-      const msg = newCount === 1
-        ? i18n.pick("Bạn nâng niu mang tấm ảnh kỷ niệm ngày 23 đặt lên tủ đầu giường…", "You gently carry today's cherished portrait to your bedside cabinet…")
-        : i18n.pick(`Bạn nâng niu mang ${newCount} khung ảnh kỷ niệm ngày 23 đặt lên tủ đầu giường…`, `You gently carry ${newCount} cherished portraits to your bedside cabinet…`);
-      hudBanner.setSubtitle(msg);
-    } else {
-      playerCtrl.setPosture("sit", [-6.35, 0, -3.35], Math.PI / 2, [-7.25, -6.95, -4.65, -2.35]);
-      hudBanner.setSubtitle(i18n.pick("Tiếng khánh Cây Nêu khẽ ngân ngoài sân, khép lại một ngày 23 ấm áp…", "Terracotta chimes softly outside, closing a heartfelt 23rd day…"));
-    }
+    playerCtrl.setPosture("sit", [-6.35, 0.14, -3.30], Math.PI / 2, [new THREE.Vector3(-5.88, 0, -3.30)]);
+    hudBanner.setSubtitle(i18n.pick("Bạn nhẹ nhàng ngồi xuống mép giường, mở những tấm ảnh kỷ niệm ngày 23…", "You sit softly on the bed edge, taking out today's treasured photos…"));
     hudBanner.setCinematicMode(true);
   }
 
-  /** Advances Grandpa's story or the contemplative photo-placement + sleep sequence. */
+  /** Advances Grandpa's story or the seated keepsake contemplation + bedtime sequence. */
   update(dt, camera) {
     if (!this.mode) return;
     if (this.mode === "story") {
@@ -74,12 +61,7 @@ export class Day23EveningSleepActivity {
       return;
     }
     this.t += dt;
-    if (this.hasPhoto) { Day23BedtimeCutsceneHelper.update(this, dt, camera); return; }
-    const t = this.t, dip = t >= 3.0 && t <= 5.2 ? Math.sin(((t - 3.0) / 2.2) * Math.PI) : 0;
-    this.hud.setFade(dip);
-    if (t >= 4.1 && !this.didLie) { this.didLie = true; this.playerCtrl.setPosture("lie", [-7.1, 0.70, -2.46], 0); if (this.roomRefs?.quilt) { this.roomRefs.quilt.position.set(-7.1, 0.66, -2.96); this.roomRefs.quilt.scale.set(1.04, 2.28, 1.04); } if (this.roomRefs?.bedroomLight) this.roomRefs.bedroomLight.intensity = 4.5; this.hud.setSubtitle(i18n.pick("Chúc ngủ ngon — hẹn nắng sớm 24 đi tảo mộ & gói bánh chưng.", "Sleep well — waking fresh on the 24th for graves & Banh Chung.")); }
-    camera.position.lerp(t < 4.1 ? new THREE.Vector3(-4.95, 1.72, -1.95) : new THREE.Vector3(-5.15, 1.92, -1.55), Math.min(1, dt * 2.5)); camera.lookAt(-7.1, 0.78, -3.65);
-    if (t >= 9.5) this.finishSleep();
+    Day23BedtimeCutsceneHelper.update(this, dt, camera);
   }
 
   /** Completes Day 23 rest quest with warm transition banner, restoring lights and upright player. */

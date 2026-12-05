@@ -6,6 +6,8 @@ import { Day23CompanionDialogues } from "../../domain/day23/Day23CompanionDialog
 import { Day23PolaroidModalPresenter } from "../../presentation/Day23PolaroidModalPresenter.js";
 import { Day23PhotoPoseHelper } from "./Day23PhotoPoseHelper.js";
 import { Day23PhotographerDepartureHelper } from "./Day23PhotographerDepartureHelper.js";
+import { VrmPhotoPoseLibrary } from "../../infrastructure/day23/VrmPhotoPoseLibrary.js";
+import { PhotoBrightnessHelper } from "../../infrastructure/day23/PhotoBrightnessHelper.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
@@ -57,30 +59,30 @@ export class Day23PhotoCaptureService {
     if (document.pointerLockElement) document.exitPointerLock?.(); this.escortCtrl?.reset();
     this.companionNpc = companionNpc; this.withMom = Boolean(companionNpc && companionNpc === this.momCompanion?.mom); this.onCustomDone = onCustomDone;
     if (companionNpc?.nameplate) companionNpc.nameplate.visible = false;
-    this.isActive = true; this.phase = "posing"; this.timer = 0; this.activeSpot = spot;
+    this.isActive = true; this.phase = "posing"; this.timer = 0; this.activeSpot = spot; this.activePose = VrmPhotoPoseLibrary.pickNextPose();
     this.playerCtrl.velocity.set(0, 0, 0); this.playerCtrl.posture = "busy_3d"; this.playerCtrl.cameraLockedByActivity = true;
-    if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = false; Day23PhotoPoseHelper.setupStandVectors(this, spot, companionNpc);
+    if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = false;
+    this.npc.setSpecialHint(false); if (this.npc.nameplate) this.npc.nameplate.visible = false; Day23PhotoPoseHelper.setupStandVectors(this, spot, companionNpc);
   }
-  /** Drives posing countdown, live WebGL capture, Polaroid preview, or post-Neu departure. */
+  /** Drives posing countdown, bright WebGL capture, Polaroid preview, or post-Neu departure. */
   update(dt, camera, playerPose, spots, preferredId = null) {
     if (this.flashT > 0) { this.flashT = Math.max(0, this.flashT - dt * 3.5); this.gear.flashBulbMat.emissiveIntensity = 0.15 + this.flashT * 3.8; }
     if (this.departing) { Day23PhotographerDepartureHelper.update(this, dt, playerPose, this.playerCtrl?.collisionSystem); return; }
     if (!this.isActive) { this.syncStation(playerPose, spots, preferredId); this.npc.update(dt, playerPose); return; }
     if (this.phase !== "posing") return;
     this.timer += dt; const spot = this.activeSpot;
-    if (this.timer < 4.7) { Day23PhotoPoseHelper.updatePosing({ timer: this.timer, spot, playerCtrl: this.playerCtrl, startPos: this.startPos, poseVec: this.poseVec, momComp: this.momCompanion, compNpc: this.companionNpc, compStart: this.compStart, compPoseVec: this.compPoseVec, hud: this.hud }, dt, camera); return; }
-    this.phase = "preview"; this.hud?.hide(); this.flashT = 1;
+    if (this.timer < 4.7) { Day23PhotoPoseHelper.updatePosing({ timer: this.timer, spot, activePose: this.activePose, playerCtrl: this.playerCtrl, startPos: this.startPos, poseVec: this.poseVec, momComp: this.momCompanion, compNpc: this.companionNpc, compStart: this.compStart, compPoseVec: this.compPoseVec, hud: this.hud }, dt, camera); return; }
+    this.phase = "preview"; this.hud?.hide(); this.flashT = 1; if (this.npc.nameplate) this.npc.nameplate.visible = false; if (this.npc.speechBubble) this.npc.speechBubble.visible = false;
     camera.position.set(...spot.shotCam); camera.lookAt(new THREE.Vector3(...spot.shotLook)); camera.updateMatrixWorld(true);
     if (this.env.renderScene) this.env.renderScene(this.scene, camera, 0, false); else this.env.renderer.render(this.scene, camera);
-    this.lastDataUrl = this.env.renderer.domElement.toDataURL("image/jpeg", 0.84);
+    this.lastDataUrl = PhotoBrightnessHelper.captureBrightDataUrl(this.env.renderer.domElement, 0.88); if (this.npc.nameplate) this.npc.nameplate.visible = true;
     day23State.addPhoto({ id: spot.id, vi: spot.vi, en: spot.en, dataUrl: this.lastDataUrl });
     Day23PolaroidModalPresenter.triggerFlashAndShutter();
     Day23PolaroidModalPresenter.show({ dataUrl: this.lastDataUrl, spot, count: day23State.photos.length, onClose: () => this.finishSession() });
   }
   /** Restores controls, prompts print choice with Mom or Cay Neu closing with Dad. */
   finishSession() {
-    const vrm = this.playerCtrl.vrm, b = (n) => vrm?.humanoid?.getNormalizedBoneNode(n)?.rotation.set(0, 0, 0);
-    b("rightUpperArm"); b("rightLowerArm"); b("head"); vrm?.expressionManager?.setValue("happy", 0);
+    VrmPhotoPoseLibrary.resetPose(this.playerCtrl.vrm);
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
     if (this.companionNpc?.nameplate) this.companionNpc.nameplate.visible = true;
     this.playerCtrl.standUp(); this.playerCtrl.cameraLockedByActivity = false; this.isActive = false; this.phase = "idle";
@@ -89,11 +91,6 @@ export class Day23PhotoCaptureService {
     if (count >= 3) tetClockService.awardBonus("d23-photo-album", 1, "Nhiếp ảnh gia Làng Tết", "Tet Village Photographer");
     if (isCayNeu) comp?.setTalking(true); else { this.npc.setTalking(true); if (withMom) { this.waitingPostDialogue = true; this.momCompanion?.mom?.setTalking(true); } if (withDad) comp?.setTalking(true); }
     const lines = isCayNeu ? Day23CompanionDialogues.getDadCayNeuPhotoOutroLines(name) : (withMom || withDad) ? Day23SideQuestDialogues.getPhotographerPrintChoiceLines(name, (want) => { if (want) day23State.addPrintedPhoto({ id: this.activeSpot?.id || (withDad ? "pond" : "market"), vi: this.activeSpot?.vi || (withDad ? "Ao Cá & Thủy Đình" : "Chợ Tết"), en: this.activeSpot?.en || (withDad ? "Carp Pond & Pavilion" : "Tet Market"), dataUrl: this.lastDataUrl }); else day23State.emit(); }, withDad) : Day23SideQuestDialogues.getPhotographerOutroLines(name, count);
-    this.dialogue.startDialogue(lines, () => {
-      this.npc.setTalking(false); this.waitingPostDialogue = false; this.momCompanion?.mom?.setTalking(false); comp?.setTalking(false);
-      if (isCayNeu) day23State.dadCayNeuPhotoDone = true;
-      this.playerCtrl.cameraRig.allowPointerLock = true; this.playerCtrl.cameraRig.requestLock();
-      if (withMom) this.momCompanion?.resumeMarketFlow(); cb?.();
-    });
+    this.dialogue.startDialogue(lines, () => { this.npc.setTalking(false); this.waitingPostDialogue = false; this.momCompanion?.mom?.setTalking(false); comp?.setTalking(false); if (isCayNeu) day23State.dadCayNeuPhotoDone = true; this.playerCtrl.cameraRig.allowPointerLock = true; this.playerCtrl.cameraRig.requestLock(); if (withMom) this.momCompanion?.resumeMarketFlow(); cb?.(); });
   }
 }

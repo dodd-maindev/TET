@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { NpcPropFactory } from "../../infrastructure/npc/NpcPropFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -40,7 +41,7 @@ export class ShrineSweepActivity {
     if (!this.raycaster.ray.intersectPlane(this.plane, this.hitPt)) return;
     let cleared = 0;
     for (const lf of this.leaves) {
-      if (!lf.userData.swept && Math.hypot(this.hitPt.x - lf.position.x, this.hitPt.z - lf.position.z) < 0.46) lf.userData.swept = true;
+      if (!lf.userData.swept && Math.hypot(this.hitPt.x - lf.position.x, this.hitPt.z - lf.position.z) < 0.46) { lf.userData.swept = true; tetSfx.play("broom_sweep", 0.85, 130); }
       if (lf.userData.swept) cleared += 1;
     }
     this.hud.show(cleared < this.leaves.length ? i18n.pick(`🧹 Đang quét sạch sân Miếu Làng (${cleared}/${this.leaves.length} lá)`, `🧹 Sweeping the shrine terrace (${cleared}/${this.leaves.length} leaves)`) : i18n.pick("🙏 Sân Miếu sạch quang! Cúi đầu cầu bình an đầu xuân…", "🙏 Terrace spotless! Bowing respectfully for peace…"), (cleared / this.leaves.length) * 100);

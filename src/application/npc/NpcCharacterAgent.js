@@ -7,8 +7,7 @@ import { SpeechBubbleSpriteFactory } from "../../infrastructure/SpeechBubbleSpri
 import { VrmCharacterLoader } from "../../infrastructure/VrmCharacterLoader.js";
 import { NpcObstacleAvoidanceHelper } from "./NpcObstacleAvoidanceHelper.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
-
-const NPC_NAME_EN = { "Ông": "Grandpa", "Bà": "Grandma", "Bố": "Dad", "Ba": "Dad", "Mẹ": "Mom" };
+import { TetEntityLocaleHelper } from "../../infrastructure/i18n/TetEntityLocaleHelper.js";
 
 /**
  * Controls an individual Tet Village NPC with busy chores, brief greeting, and multi-waypoint walking.
@@ -25,7 +24,7 @@ export class NpcCharacterAgent {
     this.group = new THREE.Group(); this.group.position.copy(this.homePos);
     const { root, limbs } = StylizedNpcAvatarFactory.create(role, propType);
     this.stylizedRoot = root; this.limbs = limbs; this.group.add(root);
-    const displayLabel = () => (i18n.isEn() ? (NPC_NAME_EN[name] || name) : name);
+    const displayLabel = () => (i18n.isEn() ? TetEntityLocaleHelper.localizeNpcName(name) : name);
     this.nameplate = NameplateSpriteFactory.create(displayLabel());
     i18n.onChange(() => NameplateSpriteFactory.updateSpriteText(this.nameplate, displayLabel()));
     this.nameplate.position.y = role === "dad" ? 2.02 : 1.88; this.group.add(this.nameplate);
@@ -84,7 +83,8 @@ export class NpcCharacterAgent {
       else { this.state = "indoor"; this.group.visible = false; return; }
     } else if (this.state === "walking_task" && this.taskPath.length > 0) {
       const target = this.taskPath[0], dist = Math.hypot(target.x - this.group.position.x, target.z - this.group.position.z);
-      const obs = this.taskPath.length === 1 && dist < 0.7 ? [] : [playerPos];
+      const exitingDoor = Boolean(this._exitingForMarket || this._exitingForCayNeu);
+      const obs = (this.taskPath.length === 1 && (dist < 0.7 || exitingDoor)) ? [] : [playerPos];
       const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.group.position, target.x, target.z, 2.2, dt, obs);
       if (!res.arrived) {
         isWalking = true;

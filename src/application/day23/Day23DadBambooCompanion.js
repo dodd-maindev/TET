@@ -66,15 +66,16 @@ export class Day23DadBambooCompanion {
     if (this.pondInviteActive) { if (playerPose.x < -23.0) { this.resumeAfterPondPhoto(); return; } this.dad.turnToward(playerPose.x - this.dad.group.position.x, playerPose.z - this.dad.group.position.z, dt * 6); this.dad.elapsed += dt; this.dad.animateLimbs(false); return; }
     if (this.phase === "home_wait" || this.phase === "at_neu") { const lx = (this.phase === "home_wait" ? playerPose.x : 4.2) - this.dad.group.position.x, lz = (this.phase === "home_wait" ? playerPose.z : -9.8) - this.dad.group.position.z; this.dad.turnToward(lx, lz, dt * 5); this.dad.elapsed += dt; this.dad.animateLimbs(false); this.carryHelper.update(this.dad, this.playerCtrl, dt); return; }
     if (this.phase === "to_home" && this.carryHelper.handleCarryStep(this.dad, this.playerCtrl, playerPose, this.dialogue, dt, TO_HOME_WPS[Math.min(this.wpIdx, TO_HOME_WPS.length - 1)]) === "wait") return;
-    const list = this.phase === "to_bamboo" ? TO_BAMBOO_WPS : TO_HOME_WPS, pDist = Math.hypot(playerPose.x - this.dad.group.position.x, playerPose.z - this.dad.group.position.z);
-    if (this.phase === "to_home" || pDist < 16.0) {
-      const spd = this.phase === "to_home" ? this.carryHelper.computeWalkSpeed(this.dad, this.playerCtrl, playerPose, list[Math.min(this.wpIdx, list.length - 1)]) : 2.35;
-      const st = this.stepAlong(list, "wpIdx", dt, playerPose, this.phase !== "to_home", spd);
-      if (st === "moving") { this.carryHelper.update(this.dad, this.playerCtrl, dt); return; }
-      if (this.phase === "to_bamboo" && this.wpIdx === 5 && !day23State.dadPondPhotoAsked && st === "next") { this.wpIdx = 4; this.pondInviteActive = true; this.dad.setSpecialHint(true); return; }
-      if (st === "next") { this.carryHelper.update(this.dad, this.playerCtrl, dt); return; }
-      if (this.phase === "to_home" && !day23State.bambooDelivered) { day23State.bambooDelivered = true; day23State.emit(); this.carryHelper.onDelivered(); }
+    const list = this.phase === "to_bamboo" ? TO_BAMBOO_WPS : TO_HOME_WPS;
+    const spd = this.phase === "to_home" ? this.carryHelper.computeWalkSpeed(this.dad, this.playerCtrl, playerPose, list[Math.min(this.wpIdx, list.length - 1)]) : 2.35;
+    const st = this.stepAlong(list, "wpIdx", dt, playerPose, this.phase !== "to_home", spd);
+    if (st === "moving") { this.carryHelper.update(this.dad, this.playerCtrl, dt); return; }
+    if (this.phase === "to_bamboo" && this.wpIdx === 5 && !day23State.dadPondPhotoAsked && st === "next") {
+      if (playerPose.x >= -23.0) { this.wpIdx = 4; this.pondInviteActive = true; this.dad.setSpecialHint(true); return; }
+      this.resumeAfterPondPhoto();
     }
+    if (st === "next") { this.carryHelper.update(this.dad, this.playerCtrl, dt); return; }
+    if (this.phase === "to_home" && !day23State.bambooDelivered) { day23State.bambooDelivered = true; day23State.emit(); this.carryHelper.onDelivered(); }
     if (this.phase !== "to_home") this.dad.turnToward(playerPose.x - this.dad.group.position.x, playerPose.z - this.dad.group.position.z, dt * 5);
     this.dad.elapsed += dt; this.dad.animateLimbs(false); this.carryHelper.update(this.dad, this.playerCtrl, dt);
   }

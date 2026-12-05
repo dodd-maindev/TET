@@ -3,6 +3,7 @@ import { day23State } from "../../domain/day23/Day23StateService.js";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
 import { Day23AltarTrayBuilder } from "../../infrastructure/day23/Day23AltarTrayBuilder.js";
 import { PlayerCarryPropHelper } from "../PlayerCarryPropHelper.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const smooth = (t) => { const c = Math.max(0, Math.min(1, t)); return c * c * c * (c * (c * 6 - 15) + 10); };
@@ -65,11 +66,10 @@ export class TakeCarpFromAltarActivity {
       const u = smooth(this.t / 0.72);
       this.applyArmPose(vrm, u, 0);
       if (this.t >= 0.72) {
-        this.carpItem.mesh.visible = false;
+        this.carpItem.mesh.visible = false; tetSfx.play("water_slosh");
         this.tempBasin = Day23AltarTrayBuilder.createCarpBasin();
         this.tempBasin.position.copy(this.basinPos); this.tempBasin.scale.setScalar(ALTAR_COORDS.TRAY_SCALE);
-        this.scene.add(this.tempBasin);
-        this.phase = "lift"; this.t = 0;
+        this.scene.add(this.tempBasin); this.phase = "lift"; this.t = 0;
       }
     } else if (this.phase === "lift") {
       const u = smooth(this.t / 0.88);

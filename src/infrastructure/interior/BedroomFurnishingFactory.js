@@ -23,7 +23,7 @@ export class BedroomFurnishingFactory {
     const tex = new THREE.TextureLoader().load("/images/family_photo.jpg"); tex.colorSpace = THREE.SRGBColorSpace;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.172), new THREE.MeshBasicMaterial({ map: tex }));
     pic.position.z = 0.015; photoGroup.add(pic); scene.add(photoGroup);
-    const lamp = new THREE.Group(); lamp.position.set(-4.46, 0.59, -4.42);
+    const lamp = new THREE.Group(); lamp.position.set(-5.78, 0.59, -4.46);
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.03, 14), gold); foot.position.y = 0.015; lamp.add(foot);
     const vase = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 12), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.28 }));
     vase.scale.set(1, 1.35, 1); vase.position.y = 0.11; lamp.add(vase);

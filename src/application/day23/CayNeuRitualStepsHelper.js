@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
@@ -40,7 +41,7 @@ export class CayNeuRitualStepsHelper {
     if (act.neuStage === "tie_ropes") {
       for (const s of neu.guyStakes || []) {
         if (s.tied || raycaster.intersectObject(s.hitTarget, true).length === 0) continue;
-        s.tied = true; s.rope.visible = true; s.hitRing.visible = false; act.reachT = 0; act.playSound([240, 320]);
+        s.tied = true; s.rope.visible = true; s.hitRing.visible = false; act.reachT = 0; tetSfx.play("rope_tie");
         const tiedCnt = neu.guyStakes.filter((x) => x.tied).length;
         if (tiedCnt < 3) { act.hud.show(i18n.pick(`🪢 Đã giằng chắc ${tiedCnt}/3 dây cột cọc tre… Click tiếp cọc còn lại!`, `🪢 Secured ${tiedCnt}/3 guy ropes to bamboo stakes…`), 55 + tiedCnt * 10); return true; }
         act.neuStage = "lime";
@@ -54,7 +55,7 @@ export class CayNeuRitualStepsHelper {
     if (act.neuStage === "lime" && act.limeT < 0) {
       const hitLime = (neu.limeHitTarget && raycaster.intersectObject(neu.limeHitTarget, true).length > 0) || (neu.baseMound && raycaster.intersectObject(neu.baseMound, true).length > 0);
       if (!hitLime) return false;
-      act.limeT = 0; act.playSound([392, 523.25]); return true;
+      act.limeT = 0; tetSfx.play("lime_sprinkle"); return true;
     }
     return false;
   }
@@ -75,6 +76,7 @@ export class CayNeuRitualStepsHelper {
         b("spine", 0.26, sway * 0.25, 0); b("rightUpperArm", 0.25, 0.95 + sway, 0.65); b("leftUpperArm", 0.15, -0.45, -1.05);
         if (neu.limeMat) neu.limeMat.opacity = 0.92 * u;
         if (neu.limeRingGuide) neu.limeRingGuide.visible = false;
+        tetSfx.play("lime_sprinkle", 0.65, 340);
         act.hud.show(i18n.pick("🤍 Đang rắc vòng vôi trắng & mũi tên hướng cổng bảo vệ sân nhà…", "🤍 Sprinkling protective white lime ring & arrow toward the gate…"), 88 + u * 12);
         if (act.limeT >= 2.0) {
           if (neu.earthAltarGroup) neu.earthAltarGroup.visible = false;

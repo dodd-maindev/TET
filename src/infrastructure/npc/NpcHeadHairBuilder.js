@@ -11,8 +11,8 @@ export class NpcHeadHairBuilder {
   static build(role, matsOrSkin, hairMatArg) {
     const mats = matsOrSkin?.skinMat ? matsOrSkin : { skinMat: matsOrSkin, hairMat: hairMatArg };
     const { skinMat, hairMat } = mats;
-    const isMale = role === "dad" || role === "grandpa";
-    const isElder = role === "grandpa" || role === "grandma";
+    const isMale = role === "dad" || role === "grandpa" || role === "boatman";
+    const isElder = role === "grandpa" || role === "grandma" || role === "boatman";
     const geos = NpcAvatarResourceCache.getHeadGeometries();
     const head = new THREE.Group();
     head.position.set(0, 1.48, 0);
@@ -54,7 +54,7 @@ export class NpcHeadHairBuilder {
       bun.scale.set(1.06, 0.92, 0.86); bun.position.set(0, -0.005, -0.142); head.add(bun);
       const pin = new THREE.Mesh(geos.pin, pinMat);
       pin.rotation.z = 0.55; pin.position.set(0, 0.012, -0.145); head.add(pin);
-    } else {
+    } else if (role !== "boatman") {
       const frameMat = mats.frameMat || new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.72, roughness: 0.25 });
       for (const sx of [-0.038, 0.038]) {
         const rim = new THREE.Mesh(geos.rim, frameMat);

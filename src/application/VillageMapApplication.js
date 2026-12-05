@@ -26,6 +26,7 @@ import { QuestManager } from "./QuestManager.js";
 import { Day23Coordinator } from "./day23/Day23Coordinator.js";
 import { DialogueOverlayPresenter } from "../presentation/DialogueOverlayPresenter.js";
 import { QuestPanelPresenter } from "../presentation/QuestPanelPresenter.js";
+import { VillageAmbientAudioController } from "../infrastructure/audio/VillageAmbientAudioController.js";
 
 /** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
@@ -35,6 +36,7 @@ export class VillageMapApplication {
     this.lanternLights = []; this.swayTargets = []; this.clock = new THREE.Clock();
     this.isNightMode = false; this.introController = null; this.interiorController = null;
     this.entryFlyover = new VillageEntryFlyover();
+    this.ambientAudio = new VillageAmbientAudioController();
   }
   /** Attaches IntroCutsceneController, HouseInteriorController, and LoadingScreenPresenter. */
   setIntroController(introController) { this.introController = introController; }
@@ -105,8 +107,16 @@ export class VillageMapApplication {
   captureMinimapSnapshot() { return MinimapSnapshotService.captureTopDownCanvas(this.environment.renderer, this.environment.scene, 84, 256); }
   /** Registers a per-frame callback receiving live camera position and orbit target. */
   setCameraObserver(callback) { this.cameraObserver = callback; }
-  /** Starts the sweeping 12.5s cinematic arrival flyover around Tet Village and renders the first aerial frame. */
-  startEntryFlyover(presenter, onComplete) {
+  /** Starts the sweeping cinematic arrival flyover around Tet Village (or drops straight in when skipFlyover=true). */
+  startEntryFlyover(presenter, onComplete, skipFlyover = false) {
+    if (skipFlyover) {
+      const ctrl = this.playerController, rig = ctrl?.cameraRig, p = ctrl?.vrm?.scene?.position;
+      if (rig) { rig.yaw = Math.PI; rig.pitch = -0.14; rig.targetDistance = 5.8; rig.currentDistance = 5.8; rig.effectiveDistance = 5.8; }
+      if (ctrl) { ctrl.cameraLockedByActivity = false; ctrl.posture = "stand"; }
+      if (rig && p) rig.update(p, 0, 0.016, ctrl.vrm.scene);
+      this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
+      onComplete?.(); return;
+    }
     this.entryFlyover.start({ playerCtrl: this.playerController, camera: this.environment.camera, presenter, onComplete });
     this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
   }
@@ -128,6 +138,13 @@ export class VillageMapApplication {
     if (this.playerController) this.playerController.isMovementLocked = (isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || Boolean(this.day23Coordinator?.isBusy());
     this.playerController?.update(dt);
     const playerPose = this.playerController?.getPlayerPose();
+    const tvIsOff = Boolean(this.interiorController?.roomRefs?.tvController?.isOff);
+    this.ambientAudio.update(dt, {
+      playerPose, isIndoor: this.interiorController?.isInside(),
+      isNight: this.isNightMode || this.environment?.atmosphereMode === "night",
+      isSunset: this.environment?.atmosphereMode === "sunset",
+      tvIsOff, hasPinwheel: Boolean(this.day23Coordinator?.villageProps?.homePinwheel?.visible)
+    });
     if (this.interiorController?.isInside()) {
       this.interiorController.update(dt, playerPose); this.questManager?.update(dt, playerPose, true);
       this.cameraObserver?.(this.environment.camera.position, this.environment.controls.target, { x: 0, y: 0, z: -3.5, yaw: 0 }, this.questManager?.getActiveTarget());

@@ -4,6 +4,7 @@ import { WaterCollisionHelper } from "../WaterCollisionHelper.js";
 import { RiverBoatHullBuilder } from "../../infrastructure/zones/RiverBoatHullBuilder.js";
 import { RiverBoatScoopHelper } from "./RiverBoatScoopHelper.js";
 import { RiverBoatBoardingHelper } from "./RiverBoatBoardingHelper.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const DOCK_X = 43.2, DOCK_Z = 59.6, DOCK_YAW = 0.65;
@@ -51,8 +52,8 @@ export class RiverBoatCleanupActivity {
     if (done >= total) { this.hud?.show(nearDock ? i18n.pick("⚓ Đã cập sát cầu gỗ Bến Sông! Nhấn/chạm [E] lên bờ rồi báo Bác Lái Đò hoàn thành.", "⚓ Near the pier! Press/tap [E] to disembark and report to Boatman.") : i18n.pick("✨ Đã vớt đủ 6/6 rác! Hãy chèo về sát cầu gỗ Bến Sông rồi lên bờ nhé!", "✨ Collected 6/6 litter! Row back to the wooden pier to disembark!"), 100, nearDock ? dockAct : null); return; }
     const cue = this.nearCount > 0 ? i18n.pick(`🖱️ Tới gần rác rồi! Chạm/Click vào rác trên nước để vung vợt vớt (${done}/${total})`, `🖱️ Litter within reach! Tap/Click floating litter to scoop (${done}/${total})`) : i18n.pick(`🚣 Bác Lái Đò đứng lái sau · Đã vớt ${done}/${total} rác — Lái tới gần rác rồi chạm để vớt`, `🚣 Boatman rowing astern · Litter ${done}/${total} — Steer near trash & tap to scoop`); this.hud?.show(cue, Math.round((done / total) * 100), dockAct);
   }
-  /** Plays a light Web Audio splash ping when scooping litter into the boat basket. */
-  playSplash() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.14); g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.17); } catch (_) {} }
+  /** Plays a crisp river net-scoop splash via TetSoundEffectService. */
+  playSplash() { tetSfx.play("net_scoop"); }
   /** Returns true when (x, z) is safely inside navigable river channel and clear of pier legs. */
   canFloatAt(x, z) { return Boolean(this.poly && WaterCollisionHelper.pointInPolygon(x, z, this.poly) && WaterCollisionHelper.closestPolygonPoint(x, z, this.poly).dist >= 2.1 && Math.hypot(x - 42.5, z - 53.0) >= 3.6); }
 
@@ -71,7 +72,7 @@ export class RiverBoatCleanupActivity {
     if (this.canFloatAt(this.boat.position.x + vx, this.boat.position.z + vz)) { this.boat.position.x += vx; this.boat.position.z += vz; }
     else if (this.canFloatAt(this.boat.position.x + vx, this.boat.position.z)) { this.boat.position.x += vx; this.speed *= 0.65; }
     else if (this.canFloatAt(this.boat.position.x, this.boat.position.z + vz)) { this.boat.position.z += vz; this.speed *= 0.65; } else this.speed = 0;
-    this.oarT += dt * (1.5 + Math.abs(this.speed) * 0.72);
+    this.oarT += dt * (1.5 + Math.abs(this.speed) * 0.72); if (Math.abs(this.speed) > 0.6) tetSfx.play("oar_splash", 0.45, 780);
     this.boat.position.y = 0.34 + Math.sin(this.oarT * 1.1) * 0.022; this.boat.rotation.z = turn * 0.035 + Math.sin(this.oarT * 0.9) * 0.018;
     if (this.boat.userData.shadowMesh) { this.boat.userData.shadowMesh.position.set(this.boat.position.x, 0.062, this.boat.position.z); this.boat.userData.shadowMesh.rotation.y = this.boat.rotation.y; }
     this.boat.userData.activeWake = Math.abs(this.speed) > 0.4 ? { x: this.boat.position.x, z: this.boat.position.z, yaw: this.boat.rotation.y, curvature: turn * 0.35 } : null;
@@ -79,8 +80,7 @@ export class RiverBoatCleanupActivity {
     const sy = Math.sin(this.boat.rotation.y), cy = Math.cos(this.boat.rotation.y), bowX = this.boat.position.x + sy * 1.4, bowZ = this.boat.position.z + cy * 1.4;
     this.nearCount = this.litter.filter((l) => !l.userData.cleaned && Math.hypot(l.position.x - bowX, l.position.z - bowZ) <= 6.5).length;
     if (this.dockRing?.visible) this.dockRing.scale.setScalar(1 + Math.sin(performance.now() * 0.006) * 0.08);
-    this.refreshHud();
-    RiverBoatScoopHelper.dampBoatCam(this, camera, this.boat.position.x - sy * 6.8 + cy * 1.6, 3.65, this.boat.position.z - cy * 6.8 - sy * 1.6, this.boat.position.x + sy * 1.2, 0.95, this.boat.position.z + cy * 1.2, dt, 5.0);
+    this.refreshHud(); RiverBoatScoopHelper.dampBoatCam(this, camera, this.boat.position.x - sy * 6.8 + cy * 1.6, 3.65, this.boat.position.z - cy * 6.8 - sy * 1.6, this.boat.position.x + sy * 1.2, 0.95, this.boat.position.z + cy * 1.2, dt, 5.0);
   }
   /** Completes disembarking onto the pier deck and restores smooth third-person controls. */
   finishExit(force = false) {

@@ -3,6 +3,8 @@ import { day23State } from "../../domain/day23/Day23StateService.js";
 import { Day23CompanionDialogues } from "../../domain/day23/Day23CompanionDialogues.js";
 import { Day23PolaroidModalPresenter } from "../../presentation/Day23PolaroidModalPresenter.js";
 import { Day23FamilySeatWalkHelper } from "./Day23FamilySeatWalkHelper.js";
+import { VrmPhotoPoseLibrary } from "../../infrastructure/day23/VrmPhotoPoseLibrary.js";
+import { PhotoBrightnessHelper } from "../../infrastructure/day23/PhotoBrightnessHelper.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -17,7 +19,7 @@ export class Day23CayNeuPhotoStageHelper {
     [ctrl.npcs.grandma, ctrl.npcs.grandpa, ctrl.npcs.mom, ctrl.dadCompanion?.dad].forEach((n, i) => {
       const p = spots[[0, 1, 3, 4][i]]; if (!n) return;
       n.standFromTable(); n.group.visible = true; n.group.position.set(p[0], 0.05, p[1]); n.group.rotation.y = Math.PI;
-      n.setSpecialHint(true); n.setChoreProp?.("none"); n.state = "idle_happy";
+      n.setSpecialHint(n === ctrl.dadCompanion?.dad); n.setChoreProp?.("none"); n.state = "idle_happy";
     });
     Day23FamilySeatWalkHelper.syncCayNeuPhotoStation(ctrl.photoService);
     ctrl.guideRing.position.set(spots[2][0], 0.08, spots[2][1]); ctrl.guideRing.visible = true;
@@ -28,14 +30,14 @@ export class Day23CayNeuPhotoStageHelper {
   /** Transitions smoothly into the 5-person pose once Player reaches Cây Nêu. */
   static beginPhotoPose(ctrl) {
     if (ctrl.phase !== "wait_at_neu") return;
-    ctrl.isActive = true; ctrl.phase = "photo_pose"; ctrl.t = 0; ctrl.guideRing.visible = false;
+    ctrl.isActive = true; ctrl.phase = "photo_pose"; ctrl.t = 0; ctrl.guideRing.visible = false; ctrl.activePose = VrmPhotoPoseLibrary.pickNextPose();
     const rig = ctrl.playerCtrl.cameraRig; if (document.pointerLockElement) document.exitPointerLock?.();
     if (rig) { rig.allowPointerLock = false; rig.pendingAutoLock = false; }
     if (rig?.environment?.controls) rig.environment.controls.enabled = false;
     ctrl.playerCtrl.velocity.set(0, 0, 0); ctrl.playerCtrl.posture = "busy_3d"; ctrl.playerCtrl.cameraLockedByActivity = true;
     if (ctrl.playerCtrl.nameplate) ctrl.playerCtrl.nameplate.visible = false;
     if (ctrl.playerCtrl.vrm) ctrl.startPos.copy(ctrl.playerCtrl.vrm.scene.position);
-    [ctrl.npcs.grandma, ctrl.npcs.grandpa, ctrl.npcs.mom, ctrl.dadCompanion?.dad].forEach((n) => { if (n?.nameplate) n.nameplate.visible = false; n?.setSpecialHint?.(false); });
+    [ctrl.npcs.grandma, ctrl.npcs.grandpa, ctrl.npcs.mom, ctrl.dadCompanion?.dad, ctrl.photoService?.npc].forEach((n) => { if (n?.nameplate) n.nameplate.visible = false; n?.setSpecialHint?.(false); });
   }
 
   /** Updates smooth walk-in to Cây Nêu pose, smiling frame, Polaroid capture & modal. */
@@ -53,19 +55,16 @@ export class Day23CayNeuPhotoStageHelper {
       if (vrm) vrm.scene.rotation.y = Math.PI;
     }
     ctrl.tickNpcIdles(dt);
-    if (ctrl.t >= 2.0 && vrm) {
-      const b = (n, x, y, z) => vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
-      b("rightUpperArm", 0.12, 0.35, -0.58 + Math.sin(ctrl.t * 5.5) * 0.12); b("rightLowerArm", 0, 0.35, -0.52);
-      vrm.expressionManager?.setValue("happy", 0.95);
-    }
+    if (ctrl.t >= 2.0 && vrm) VrmPhotoPoseLibrary.applyPose(vrm, ctrl.activePose, ctrl.t);
     vrm?.update?.(0); camera.position.lerp(ctrl.camGoal.set(2.75, 1.95, -16.6), Math.min(1, dt * 3.5));
     camera.lookAt(ctrl.lookGoal.set(3.10, 2.25, -9.8));
     ctrl.hud?.show?.(ctrl.t < 2.2 ? i18n.pick("📸 Cùng Ông, Bà, Bố Mẹ đứng bên Cây Nêu nắng chiều...", "📸 Stepping beside your family by the Cay Neu...") : i18n.pick("📸 Mọi người cười tươi nào... 1... 2... 3!! ✨", "📸 Everyone smile bright! 1... 2... 3!! ✨"), Math.min(98, (ctrl.t / 4.3) * 100));
     if (ctrl.t < 4.3) return;
     ctrl.phase = "photo_modal"; ctrl.hud?.hide?.(); Day23PolaroidModalPresenter.triggerFlashAndShutter();
+    if (ctrl.photoService?.npc?.speechBubble) ctrl.photoService.npc.speechBubble.visible = false;
     camera.position.set(2.75, 1.95, -16.6); camera.lookAt(3.10, 2.25, -9.8); camera.updateMatrixWorld(true);
     ctrl.env.renderScene ? ctrl.env.renderScene(ctrl.scene, camera, 0, false) : ctrl.env.renderer.render(ctrl.scene, camera);
-    const dataUrl = ctrl.env.renderer.domElement.toDataURL("image/jpeg", 0.84), spot = { id: "cay-neu-family", vi: "Đại gia đình bên Cây Nêu chiều 23", en: "Family beside Cay Neu" };
+    const dataUrl = PhotoBrightnessHelper.captureBrightDataUrl(ctrl.env.renderer.domElement, 0.88), spot = { id: "cay-neu-family", vi: "Đại gia đình bên Cây Nêu chiều 23", en: "Family beside Cay Neu" };
     ctrl.lastFamilyDataUrl = dataUrl;
     day23State.addPhoto({ ...spot, dataUrl }); day23State.familyCayNeuPhotoDone = true;
     Day23PolaroidModalPresenter.show({ dataUrl, spot, count: day23State.photos.length, onClose: () => ctrl.beginPrintChatAndFamilyWalk() });

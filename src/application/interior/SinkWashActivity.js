@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Tactile 3D raycast hand-washing mini-game: click faucet to open tap, scrub cursor strictly inside the 3D sink basin, then click faucet to close.
@@ -42,10 +43,10 @@ export class SinkWashActivity {
     if (!this.isActive || !this.hitBasin(e)) return;
     if (this.phase === "tap_open") {
       this.phase = "wash"; this.stream.visible = true; this.ringMat.color.setHex(0x38bdf8);
-      this.startWaterAudio();
+      tetSfx.play("faucet_turn"); this.startWaterAudio();
       this.hud.show(i18n.pick("🫧 Di chuột chà sát trực tiếp vào vòng sáng trong chậu rửa!", "🫧 Scrub your cursor directly inside the glowing sink basin!"), 0);
     } else if (this.phase === "tap_close") {
-      this.finish();
+      tetSfx.play("faucet_turn"); this.finish();
     }
   }
 
@@ -61,6 +62,7 @@ export class SinkWashActivity {
     const delta = this.prevX != null ? Math.hypot(e.clientX - this.prevX, e.clientY - this.prevY) : Math.hypot(e.movementX || 0, e.movementY || 0);
     this.prevX = e.clientX; this.prevY = e.clientY;
     this.progress = Math.min(100, this.progress + Math.min(4.2, delta * 0.085));
+    if (delta > 3) { tetSfx.play("soap_scrub", 0.7, 210); tetSfx.play("water_wash", 0.45, 320); }
     const rub = Math.sin(performance.now() * 0.026) * 0.20;
     const b = (n, x, y, z) => this.playerCtrl.vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
     b("leftLowerArm", 0, -0.9 + rub, 0); b("rightLowerArm", 0, 0.9 - rub, 0);

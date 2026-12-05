@@ -10,17 +10,18 @@ export class NpcAvatarResourceCache {
   static getMaterials(role) {
     this._mats ??= new Map();
     if (this._mats.has(role)) return this._mats.get(role);
-    const isMale = role === "dad" || role === "grandpa", isElder = role === "grandpa" || role === "grandma";
-    const sleeveHex = role === "grandpa" ? 0x9c4e24 : role === "grandma" ? 0x7e339e : isMale ? 0x3b5275 : 0xc4213e;
+    const isMale = role === "dad" || role === "grandpa" || role === "boatman", isElder = role === "grandpa" || role === "grandma" || role === "boatman";
+    const isBoatman = role === "boatman";
+    const sleeveHex = isBoatman ? 0x6d472c : role === "grandpa" ? 0x9c4e24 : role === "grandma" ? 0x7e339e : isMale ? 0x3b5275 : 0xc4213e;
     const mats = {
-      skinMat: new THREE.MeshStandardMaterial({ color: isMale ? 0xf2c9ac : 0xfae0cc, roughness: 0.50 }),
+      skinMat: new THREE.MeshStandardMaterial({ color: isBoatman ? 0xe0ae86 : isMale ? 0xf2c9ac : 0xfae0cc, roughness: isBoatman ? 0.62 : 0.50 }),
       hairMat: new THREE.MeshStandardMaterial({ color: isElder ? 0xd6d3d1 : isMale ? 0x262120 : 0x1e1614, roughness: 0.62 }),
-      outfitMat: new THREE.MeshStandardMaterial({ map: NpcOutfitTextureFactory.getTexture(role), roughness: 0.56, side: THREE.DoubleSide }),
-      sleeveMat: new THREE.MeshStandardMaterial({ color: sleeveHex, roughness: 0.56, side: THREE.DoubleSide }),
-      pantsMat: new THREE.MeshStandardMaterial({ color: isMale ? 0x364152 : 0xf6f0e6, roughness: 0.62 }),
-      shoeMat: new THREE.MeshStandardMaterial({ color: isMale ? 0x3f2e26 : 0x5c2020, roughness: 0.44 }),
-      goldMat: new THREE.MeshStandardMaterial({ color: 0xf5c563, metalness: 0.55, roughness: 0.30 }),
-      collarMat: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 }),
+      outfitMat: new THREE.MeshStandardMaterial({ map: NpcOutfitTextureFactory.getTexture(role), roughness: isBoatman ? 0.78 : 0.56, side: THREE.DoubleSide }),
+      sleeveMat: new THREE.MeshStandardMaterial({ color: sleeveHex, roughness: isBoatman ? 0.78 : 0.56, side: THREE.DoubleSide }),
+      pantsMat: new THREE.MeshStandardMaterial({ color: isBoatman ? 0x292524 : isMale ? 0x364152 : 0xf6f0e6, roughness: isBoatman ? 0.80 : 0.62 }),
+      shoeMat: new THREE.MeshStandardMaterial({ color: isBoatman ? 0x362419 : isMale ? 0x3f2e26 : 0x5c2020, roughness: 0.44 }),
+      goldMat: new THREE.MeshStandardMaterial({ color: isBoatman ? 0xa87948 : 0xf5c563, metalness: isBoatman ? 0.1 : 0.55, roughness: isBoatman ? 0.75 : 0.30 }),
+      collarMat: new THREE.MeshStandardMaterial({ color: isBoatman ? 0x6d472c : 0xf8fafc, roughness: isBoatman ? 0.78 : 0.48 }),
       pearlMat: new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.22, metalness: 0.15 }),
       pinMat: new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.70, roughness: 0.25 }),
       frameMat: new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.72, roughness: 0.25 }),

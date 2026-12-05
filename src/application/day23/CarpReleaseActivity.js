@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CarpFishFactory } from "../../infrastructure/CarpFishFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -50,7 +51,7 @@ export class CarpReleaseActivity {
   /** Launches one red carp along an arching tail-wagging dive into the river. */
   launchCarp(idx) {
     if (this.basinFish[idx]) this.basinFish[idx].visible = false;
-    const f = CarpFishFactory.createCarp("orange", 0.34), tz = 53.7 + idx * 0.55; this.propGroup.add(f); this.leaping.push({ fish: f, t: 0, targetZ: tz });
+    tetSfx.play("carp_splash"); const f = CarpFishFactory.createCarp("orange", 0.34), tz = 53.7 + idx * 0.55; this.propGroup.add(f); this.leaping.push({ fish: f, t: 0, targetZ: tz });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.18, 20), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(45.5, 0.14, tz); this.propGroup.add(ring); this.ripples.push({ mesh: ring, t: 0 });
     this.hud.show(this.releasedCount < 3 ? i18n.pick(`🐟 Chú cá thứ ${this.releasedCount} đã xuống sông! Tiếp tục nghiêng (${this.releasedCount}/3)`, `🐟 Carp #${this.releasedCount} swam free! Keep tilting (${this.releasedCount}/3)`) : i18n.pick("♻️ Cá đã bơi về trời! Click túi & làn tre trên cầu gỗ để cất gọn", "♻️ Carp released! Click bag & rattan basket to pack it home"), (this.releasedCount / 3) * 85);
@@ -62,7 +63,7 @@ export class CarpReleaseActivity {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.mouse, this.camera);
     if (this.raycaster.intersectObject(this.ecoBag, true).length === 0) return;
-    day23State.bagPackedHome = true; this.tuckT = 0; this.ecoBag.visible = false;
+    day23State.bagPackedHome = true; this.tuckT = 0; this.ecoBag.visible = false; tetSfx.play("market_pick");
     tetClockService.awardBonus("d23-eco-bag", 1, "Thả cá văn minh, không xả túi nilon", "Eco-friendly carp release");
     this.hud.show(i18n.pick("✨ Đã cất gọn túi vào làn mang về, giữ sông quê xanh sạch!", "✨ Packed bag into basket — river kept spotless!"), 100);
   }

@@ -1,4 +1,5 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Manages the live in-game Tet Clock, cultural time checkpoints, and the Firework Points currency wallet.
@@ -68,7 +69,7 @@ export class TetClockAndFireworkService {
   awardBonus(bonusId, amount, viReason, enReason) {
     if (this.awardedIds.has(bonusId)) return false;
     this.awardedIds.add(bonusId);
-    this.points += amount;
+    this.points += amount; tetSfx.play("firework_bonus");
     const text = i18n.pick(`+${amount} Điểm Pháo Hoa · ${viReason}`, `+${amount} Firework Point · ${enReason}`);
     for (const fn of this.bonusListeners) fn({ amount, text });
     this.emit();
@@ -78,6 +79,7 @@ export class TetClockAndFireworkService {
   /** Purchases one firework item if the player has enough Firework Points. */
   buyFirework(item) {
     if (this.points < item.cost) return false;
+    tetSfx.play("firework_bonus");
     this.points -= item.cost;
     this.ownedFireworks.set(item.id, (this.ownedFireworks.get(item.id) || 0) + 1);
     this.emit();

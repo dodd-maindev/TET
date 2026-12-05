@@ -10,6 +10,8 @@ import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { TetEntityLocaleHelper } from "../../infrastructure/i18n/TetEntityLocaleHelper.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Manages entering and exiting every village house with room-clamped camera and indoor cooking parents.
@@ -69,7 +71,8 @@ export class HouseInteriorController {
       clampRoomAndProps();
       this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs, this.activePortal?.id);
       this.isNearExitDoor = !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
-      this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${this.activePortal.title})` : null);
+      const pTitle = i18n.isEn() ? TetEntityLocaleHelper.localizePortalTitle(this.activePortal.id, this.activePortal.title) : this.activePortal.title;
+      this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${pTitle})` : null);
       if (this.environment) this.environment.renderScene(this.interiorScene, this.camera, dt, true);
       else this.renderer.render(this.interiorScene, this.camera);
       return;
@@ -79,7 +82,8 @@ export class HouseInteriorController {
       const d = Math.hypot(playerPose.x - portal.doorX, playerPose.z - portal.doorZ);
       if (d < best) { best = d; closest = portal; }
     }
-    this.nearbyPortal = closest; this.setDoorPrompt(closest ? `${i18n.t("hud.enterHouse")} ${closest.title}` : null);
+    const cTitle = closest && i18n.isEn() ? TetEntityLocaleHelper.localizePortalTitle(closest.id, closest.title) : closest?.title;
+    this.nearbyPortal = closest; this.setDoorPrompt(closest ? `${i18n.t("hud.enterHouse")} ${cTitle}` : null);
   }
 
   /** Shows or hides the clickable [E] house-door action button. */
@@ -92,6 +96,7 @@ export class HouseInteriorController {
     const doors = portal.id === "character-home" ? this.villageScene.userData.homeDoors : null;
     const vrm = this.playerController?.vrm;
     if (!doors || !vrm) return;
+    tetSfx.play("door_open");
     this.playerController.velocity.set(0, 0, 0);
     this.playerController.posture = "busy_3d";
     const inYaw = portal.exitYaw + Math.PI;
@@ -131,8 +136,9 @@ export class HouseInteriorController {
     this.isTransitioning = true; this.setDoorPrompt(null);
     this.npcManager?.dialogue.setPrompt(null);
     if (!skipDoorAnim) await this.playDoorEntryAnimation(portal);
+    const enterTitle = i18n.isEn() ? TetEntityLocaleHelper.localizePortalTitle(portal.id, portal.title) : portal.title;
     await this.loadingScreen.runTransition(
-      i18n.pick(`Đang vào ${portal.title}...`, `Entering ${portal.title}...`),
+      i18n.pick(`Đang vào ${enterTitle}...`, `Entering ${enterTitle}...`),
       i18n.pick("Không gian 3 gian ấm cúng đón xuân", "Stepping into the warm 3-bay Tet home"),
       async () => {
       const doors = this.villageScene.userData.homeDoors;
@@ -180,6 +186,7 @@ export class HouseInteriorController {
   /** Smoothly returns the player outside to the exact doorstep of the house they entered. */
   async exitHouse() {
     this.isTransitioning = true; this.setDoorPrompt(null); const portal = this.activePortal;
+    tetSfx.play("door_close");
     await this.loadingScreen.runTransition(
       i18n.pick("Đang bước ra sân...", "Stepping outside..."),
       i18n.pick("Trở lại Làng Tết", "Returning to Tet Village"),

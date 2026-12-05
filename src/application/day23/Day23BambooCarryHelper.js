@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { Day23CompanionDialogues } from "../../domain/day23/Day23CompanionDialogues.js";
 import { Day23BambooPoleBuilder } from "../../infrastructure/day23/Day23BambooPoleBuilder.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -29,7 +30,7 @@ export class Day23BambooCarryHelper {
   reset() { this.engaged = false; this.engageBlend = 0; this.waitTimer = 0; this.reminding = false; this._hasPolePose = false; this._promptShown = false; this.headGlance = 0; this.pickupRing.visible = false; }
 
   /** Hides pickup ring and celebrates arriving back at the courtyard ready to erect Cay Neu. */
-  onDelivered() { this.pickupRing.visible = false; this.headGlance = 0; this.hud?.show?.(i18n.pick("🎍 Hai bố con đã vác tre về tới sân! Lại gần cây tre nhấn [F] để trang trí và dựng Cây Nêu nhé!", "🎍 Bamboo arrived home! Approach the pole and press [F] to raise the Cay Neu!"), 100); setTimeout(() => this.hud?.hide?.(), 4200); }
+  onDelivered() { tetSfx.play("bamboo_drop"); this.pickupRing.visible = false; this.headGlance = 0; this.hud?.show?.(i18n.pick("🎍 Hai bố con đã vác tre về tới sân! Lại gần cây tre nhấn [F] để trang trí và dựng Cây Nêu nhé!", "🎍 Bamboo arrived home! Approach the pole and press [F] to raise the Cay Neu!"), 100); setTimeout(() => this.hud?.hide?.(), 4200); }
 
   /** Delegates seamless 1:1 walk/sprint carry speed calculation to Day23BambooPoleBuilder. */
   computeWalkSpeed(dad, playerCtrl, playerPose, nextWp) {
@@ -44,7 +45,7 @@ export class Day23BambooCarryHelper {
       this.pickupRing.position.set(dad.group.position.x - 1.5, 0.09, dad.group.position.z + 0.85);
       this.pickupRing.visible = true; this.pickupRing.scale.setScalar(1 + Math.sin(performance.now() * 0.006) * 0.08);
       if (!this._promptShown) { this._promptShown = true; this.hud?.show?.(i18n.pick("🎍 Lại gần vòng sáng sau lưng Bố để đỡ đuôi tre lên vai cùng Bố về sân!", "🎍 Step onto the glowing spot behind Dad to lift the bamboo onto your shoulder!"), 15); }
-      if (dist < 3.0) { this.engaged = true; this.waitTimer = 0; this.pickupRing.visible = false; this.hud?.show?.(i18n.pick("🎍 Đã vác tre lên vai cùng Bố! Đi theo Bố (giữ Shift để đi nhanh) về sân dựng Cây Nêu nhé!", "🎍 Bamboo shouldered! Walk or hold Shift to carry it home with Dad!"), 25); setTimeout(() => this.hud?.hide?.(), 4500); return "carry"; }
+      if (dist < 3.0) { this.engaged = true; this.waitTimer = 0; this.pickupRing.visible = false; tetSfx.play("bamboo_pickup"); this.hud?.show?.(i18n.pick("🎍 Đã vác tre lên vai cùng Bố! Đi theo Bố (giữ Shift để đi nhanh) về sân dựng Cây Nêu nhé!", "🎍 Bamboo shouldered! Walk or hold Shift to carry it home with Dad!"), 25); setTimeout(() => this.hud?.hide?.(), 4500); return "carry"; }
       if (nextWp) dad.turnToward(nextWp[0] - dad.group.position.x, nextWp[1] - dad.group.position.z, dt * 6);
       dad.elapsed += dt; dad.animateLimbs(false); this.update(dad, playerCtrl, dt, playerPose, true); return "wait";
     }

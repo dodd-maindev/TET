@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Interactive 3D wardrobe storage activity: walk to wardrobe, open both doors, store folded clothes & close.
@@ -32,15 +33,8 @@ export class WardrobeStorageActivity {
     this.hud.show("👔 Đang bước lại mở tủ quần áo…", 0);
   }
 
-  /** Plays gentle wooden hinge / door latch sound via Web Audio API. */
-  playDoorWoodClick(freq = 260) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.08);
-      g.gain.setValueAtTime(0.14, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-      osc.connect(g).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.1);
-    } catch (_) {}
-  }
+  /** Plays gentle wooden hinge / door latch sound via TetSoundEffectService. */
+  playDoorWoodClick() { tetSfx.play("wardrobe_open"); }
 
   /** Advances walk-up, hinged door opening, placing folded clothes inside, and closing doors. */
   update(dt, camera) {

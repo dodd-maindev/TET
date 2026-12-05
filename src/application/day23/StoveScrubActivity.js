@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -50,7 +51,7 @@ export class StoveScrubActivity {
     this.raycaster.setFromCamera(this.mouse, this.camera);
     if (!this.raycaster.ray.intersectPlane(this.stovePlane, this.tmpPt)) return;
     const stepLen = Math.min(0.45, this.lastPt.distanceTo(this.tmpPt)); this.lastPt.copy(this.tmpPt);
-    if (stepLen < 0.005) return;
+    if (stepLen < 0.005) return; else tetSfx.play("stove_scrub", 0.7, 170);
     let totalClean = 0;
     for (const p of this.patches) {
       if (p.userData.clean < 1 && Math.hypot(this.tmpPt.x - p.position.x, this.tmpPt.z - p.position.z) < 0.22) {

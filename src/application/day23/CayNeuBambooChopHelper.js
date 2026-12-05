@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
 
@@ -44,7 +45,7 @@ export class CayNeuBambooChopHelper {
       if (dad?.limbs?.leftArm) dad.limbs.leftArm.rotation.set(-0.55 - swing * 0.25, 0, -0.2);
       if (dad?.stylizedRoot) dad.stylizedRoot.rotation.x = swing * 0.20;
       if (p >= 0.42 && act.chopHits <= idx) {
-        act.chopHits = idx + 1; act.chipBurstT = 0; act.playSound([210 - idx * 25, 130], 0.09);
+        act.chopHits = idx + 1; act.chipBurstT = 0; tetSfx.play("bamboo_chop");
       }
       if (stalk) stalk.rotation.z = act.chipBurstT >= 0 && act.chipBurstT < 0.18 ? Math.sin(act.chipBurstT * 50) * 0.035 : 0;
     } else {

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 
@@ -51,7 +52,7 @@ export class BedroomSleepBeats {
   static beatSleepAndCrane(t, dt, ctx, camera) {
     const { vrm, playerCtrl, roomRefs, ambience, flags, camLook, setSub } = ctx;
     if (t >= 57.5 && !flags.lampClicked) {
-      flags.lampClicked = true; ambience.playSwitchClick();
+      flags.lampClicked = true; ambience.playSwitchClick(); tetSfx.play("lamp_click");
       if (roomRefs?.bedroomLight) roomRefs.bedroomLight.intensity = 0.32; if (roomRefs?.mainLight) roomRefs.mainLight.intensity = 2.0;
       if (roomRefs?.lampShade?.material) roomRefs.lampShade.material.emissiveIntensity = 0.0; if (roomRefs?.moonLight) roomRefs.moonLight.intensity = 11.5;
     }
@@ -61,7 +62,7 @@ export class BedroomSleepBeats {
       if (playerCtrl.posture !== "sit_edge") { playerCtrl.posture = "sit_edge"; playerCtrl.animState?.playSitTransition(false); }
       playerCtrl.animState?.mixer.update(dt);
     } else {
-      if (playerCtrl.posture !== "lie") playerCtrl.setPosture("lie", [-7.1, 0.70, -2.46], 0);
+      if (playerCtrl.posture !== "lie") { playerCtrl.setPosture("lie", [-7.1, 0.70, -2.46], 0); tetSfx.play("bed_rustle"); }
       if (roomRefs?.quilt) { roomRefs.quilt.position.set(-7.1, 0.66, -2.96); roomRefs.quilt.scale.set(1.04, 2.28, 1.04); }
       vrm.expressionManager?.setValue("blink", Math.min(0.86, ((t - 61.0) / 1.5) * 0.86)); vrm.expressionManager?.setValue("happy", 0.16);
     }

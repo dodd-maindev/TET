@@ -3,6 +3,7 @@ import { ProceduralTextureFactory } from "../ProceduralTextureFactory.js";
 import { CurvedPathBuilder } from "../CurvedPathBuilder.js";
 import { VillageFloraFactory } from "../VillageFloraFactory.js";
 import { WildGrassFactory } from "../WildGrassFactory.js";
+import { GrassTerrainTextureFactory } from "../GrassTerrainTextureFactory.js";
 
 /**
  * Builds the spacious village terrain, organic grass lawns, winding brick roads, and trees.
@@ -21,14 +22,14 @@ export class VillageTerrainBuilder {
 
     this.addOrganicGrassIslands(scene);
     this.addWindingRoads(scene);
-    scene.add(WildGrassFactory.createInstancedWildGrass(260));
+    scene.add(WildGrassFactory.createInstancedWildGrass(460));
     this.addVillageTrees(scene);
   }
 
-  /** Places soft organic grass lawns beneath gardens, groves, and temple grounds. */
+  /** Places soft textured grass meadows beneath gardens, groves, and temple grounds. */
   addOrganicGrassIslands(scene) {
-    const grassMat = new THREE.MeshStandardMaterial({ color: 0x8fb573, roughness: 0.92 });
-    const lightGrassMat = new THREE.MeshStandardMaterial({ color: 0xa7c686, roughness: 0.92 });
+    const grassMat = GrassTerrainTextureFactory.createMeadowMaterial("lush");
+    const lightGrassMat = GrassTerrainTextureFactory.createMeadowMaterial("sunlit");
 
     const patches = [
       [grassMat, [[-74, -56], [-44, -62], [-30, -38], [-40, -20], [-66, -22], [-76, -38]]],

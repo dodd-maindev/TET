@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SeatPathfinder } from "./SeatPathfinder.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 const UPRIGHT_QUAT = new THREE.Quaternion();
 const BREATH_EULER = new THREE.Euler();
@@ -40,7 +41,7 @@ export class PlayerPostureHelper {
     if (!vrm) return;
     ctrl.seatPlan = null;
     if (nx != null && nz != null) { ctrl.posture = "stand"; vrm.scene.rotation.x = 0; vrm.scene.position.set(nx, 0, nz); ctrl.animState?.playClip("Idle"); return; }
-    if (ctrl.posture === "sit" && ctrl.animState?.playSitTransition(true)) { ctrl.posture = "stand_up"; return; }
+    if (ctrl.posture === "sit" && ctrl.animState?.playSitTransition(true)) { tetSfx.play("chair_sit", 0.75); ctrl.posture = "stand_up"; return; }
     ctrl.posture = "stand"; vrm.scene.rotation.x = 0;
     vrm.scene.position.y = ctrl.isIndoor ? 0 : (ctrl.collisionSystem?.getGroundHeight(vrm.scene.position.x, vrm.scene.position.z) || 0);
     ctrl.animState?.playClip("Idle");
@@ -60,7 +61,7 @@ export class PlayerPostureHelper {
       }
       const diff = Math.atan2(Math.sin(ctrl.seatPlan.yaw - vrm.scene.rotation.y), Math.cos(ctrl.seatPlan.yaw - vrm.scene.rotation.y));
       if (Math.abs(diff) > 0.07) { vrm.scene.rotation.y += diff * Math.min(1, dt * 14); ctrl.animState?.update(dt, 0, false); return; }
-      vrm.scene.rotation.y = ctrl.seatPlan.yaw; ctrl.posture = "sit"; ctrl.animState?.playSitTransition(false); return;
+      vrm.scene.rotation.y = ctrl.seatPlan.yaw; ctrl.posture = "sit"; tetSfx.play("chair_sit", 0.75); ctrl.animState?.playSitTransition(false); return;
     }
     if (ctrl.posture === "stand_up") {
       ctrl.animState?.mixer.update(dt);
@@ -87,15 +88,8 @@ export class PlayerPostureHelper {
     if (!vrm || t < 0 || t >= 2.3) return false;
     const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
     const w = t < 0.75 ? smooth(t / 0.75) : t < 1.45 ? 1 : 1 - smooth((t - 1.45) / 0.85);
-    const poses = [
-      ["spine", 0.26, 0, 0], ["chest", 0.24, 0, 0], ["neck", 0.14, 0, 0], ["head", 0.16, 0, 0],
-      ["leftUpperArm", 0.16, -0.46, -1.16], ["rightUpperArm", 0.16, 0.46, 1.16],
-      ["leftLowerArm", 0, -0.78, 0], ["rightLowerArm", 0, 0.78, 0],
-    ];
-    for (const [name, rx, ry, rz] of poses) {
-      const node = vrm.humanoid?.getNormalizedBoneNode(name);
-      if (node) { BREATH_EULER.set(rx, ry, rz); node.quaternion.slerp(UPRIGHT_QUAT.setFromEuler(BREATH_EULER), w); }
-    }
+    const poses = [["spine", 0.26, 0, 0], ["chest", 0.24, 0, 0], ["neck", 0.14, 0, 0], ["head", 0.16, 0, 0], ["leftUpperArm", 0.16, -0.46, -1.16], ["rightUpperArm", 0.16, 0.46, 1.16], ["leftLowerArm", 0, -0.78, 0], ["rightLowerArm", 0, 0.78, 0]];
+    for (const [name, rx, ry, rz] of poses) { const node = vrm.humanoid?.getNormalizedBoneNode(name); if (node) { BREATH_EULER.set(rx, ry, rz); node.quaternion.slerp(UPRIGHT_QUAT.setFromEuler(BREATH_EULER), w); } }
     return true;
   }
 }

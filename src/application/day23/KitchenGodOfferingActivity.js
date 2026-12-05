@@ -5,6 +5,7 @@ import { Day23AltarScoringService } from "../../domain/day23/Day23AltarScoringSe
 import { Day23AltarTrayBuilder } from "../../infrastructure/day23/Day23AltarTrayBuilder.js";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 /** Arranges up to 4/6 feast + 3 core items on the table, carries tray to Ban Tho, bows & wishes. */
 export class KitchenGodOfferingActivity {
@@ -37,7 +38,7 @@ export class KitchenGodOfferingActivity {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); this.raycaster.setFromCamera(this.mouse, this.camera);
     const hits = this.raycaster.intersectObjects(this.items.map((x) => x.mesh), true);
     const item = hits[0] && this.items.find((x) => x.id === hits[0].object.userData.itemId);
-    if (item) { this.dragItem = item; this.downPoint = { x: e.clientX, y: e.clientY }; item.mesh.position.y = 0.16; }
+    if (item) { this.dragItem = item; this.downPoint = { x: e.clientX, y: e.clientY }; item.mesh.position.y = 0.16; tetSfx.play("ui_click"); }
   }
   /** Smoothly moves the grabbed dish across the dining table above the tray. */
   onMove(e) { if (!this.isActive || !this.dragItem) return; const pt = this.rayTable(e); if (pt) this.dragItem.mesh.position.set(Math.max(-0.88, Math.min(0.88, pt.x)), 0.16, Math.max(-0.48, Math.min(0.58, pt.z))); }
@@ -51,7 +52,7 @@ export class KitchenGodOfferingActivity {
       if (!item.placed && item.category === "feast" && this.items.filter((x) => x.placed && x.category === "feast").length >= 4) {
         item.mesh.position.copy(item.homePos);
         warn = i18n.pick("⚠️ Mâm cỗ chỉ chọn tối đa 4/6 món! Nhấc bớt 1 món ra để đổi nhé.", "⚠️ Pick at most 4/6 feast dishes! Remove one first to swap.");
-      } else { item.mesh.position.set(lx, 0.034, lz); item.placed = true; this.placeAnimT = 0; }
+      } else { item.mesh.position.set(lx, 0.034, lz); item.placed = true; this.placeAnimT = 0; tetSfx.play("altar_place"); }
     } else { item.mesh.position.copy(item.homePos); item.placed = false; }
     this.syncHud(warn);
   }
@@ -83,7 +84,7 @@ export class KitchenGodOfferingActivity {
       else if (this.phase === "place" && this.placeAnimT >= 0) { this.placeAnimT += dt; Day23AltarTrayBuilder.animateVrm(vrm, "place", this.placeAnimT, 0); if (this.placeAnimT >= 0.45) this.placeAnimT = -1; vrm.update(dt); }
       return;
     }
-    if (this.phase === "carry") { this.hud.show(i18n.pick("🙏 Đang bê mâm cỗ Ông Táo lên đặt trang trọng trên Ban Thờ Gia Tiên…", "🙏 Carrying the offering tray to the Ancestral Altar…"), 55); if (Day23AltarScoringService.stepCarryTray(this, dt, camera)) { this.phase = "bow"; this.elapsed = 0; } return; }
+    if (this.phase === "carry") { this.hud.show(i18n.pick("🙏 Đang bê mâm cỗ Ông Táo lên đặt trang trọng trên Ban Thờ Gia Tiên…", "🙏 Carrying the offering tray to the Ancestral Altar…"), 55); if (Day23AltarScoringService.stepCarryTray(this, dt, camera)) { this.phase = "bow"; this.elapsed = 0; tetSfx.play("incense_light"); } return; }
     if (this.phase !== "bow") return;
     camera.position.lerp(this.camAltar, Math.min(1, dt * 3.5)); camera.lookAt(0.28, 1.32, -5.28); this.elapsed += dt;
     Day23AltarTrayBuilder.animateVrm(vrm, "bow", -1, this.elapsed); vrm.update(dt);

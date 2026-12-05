@@ -5,6 +5,7 @@ import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
 import { Day23BreakfastTextureFactory } from "../../infrastructure/day23/Day23BreakfastTextureFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -65,12 +66,12 @@ export class MorningBreakfastActivity {
     if (!this.isActive || this.isDone || !this.propGroup.visible) return;
     const px = this.paddle.position.x, pz = this.paddle.position.z; this.paddle.position.y = 0.78;
     if (!this.hasScoop && Math.hypot(px - 7.70, pz - 1.80) < 0.34) {
-      this.hasScoop = true; this.scoop.visible = true;
+      this.hasScoop = true; this.scoop.visible = true; tetSfx.play("xoi_scoop");
       this.hud.show(i18n.pick("🍚 Đã xúc xôi gấc — Click múc vào 5 bát trên bàn!", "🍚 Scooped Xoi Gac — Click each bowl to serve!"), (this.props.breakfastBowls.filter((b) => b.served).length / 5) * 100); return;
     }
     const bowl = this.hasScoop ? this.props.breakfastBowls.find((b) => !b.served && Math.hypot(px - b.x, pz - b.z) < 0.32) : null;
     if (!bowl) return;
-    bowl.served = true; bowl.scoop.visible = true; this.hasScoop = false; this.scoop.visible = false;
+    bowl.served = true; bowl.scoop.visible = true; this.hasScoop = false; this.scoop.visible = false; tetSfx.play("chopstick_serve");
     const tg = this.tags.get(bowl.id); if (tg) NameplateSpriteFactory.updateSpriteText(tg, `✓ ${bowl.label}`);
     const cnt = this.props.breakfastBowls.filter((b) => b.served).length; this.props.xoiDome.scale.setScalar(Math.max(0.35, 1 - cnt * 0.12));
     this.hud.show(cnt < 5 ? i18n.pick(`🍚 Đã xới xôi (${cnt}/5 bát) — Múc tiếp ở đĩa giữa bàn!`, `🍚 Served ${cnt}/5 bowls — Scoop from center platter!`) : i18n.pick("✨ Cả nhà cùng thưởng thức đĩa xôi gấc nóng hổi!", "✨ Enjoying warm red sticky rice together!"), (cnt / 5) * 100);

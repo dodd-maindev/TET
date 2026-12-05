@@ -4,6 +4,7 @@ import { DinnerFeastConfig } from "../../domain/day22/DinnerFeastConfig.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Diegetic 3D Tet dinner mini-game: control 3D bamboo chopsticks over the feast table to serve family.
@@ -75,6 +76,7 @@ export class ChopstickDinnerActivity {
     if (!this.heldDish) {
       const dish = this.dishes.find((d) => Math.hypot(cx - d.x, cz - d.z) < 0.28);
       if (dish) {
+        tetSfx.play("chopstick_pick");
         this.heldDish = dish; this.morsel.material.color.setHex(dish.color); this.morsel.visible = true;
         const left = this.bowls.filter((b) => !this.servedSet.has(b.id)).map((b) => b.label).join(", ");
         this.hud.show(i18n.pick(`🥢 Đang gắp ${dish.name} — Click mời: ${left}`, `🥢 Holding ${dish.name} — Click to serve: ${left}`), (this.servedSet.size / 4) * 100);
@@ -83,6 +85,7 @@ export class ChopstickDinnerActivity {
     }
     const bowl = this.bowls.find((b) => Math.hypot(cx - b.x, cz - b.z) < 0.30);
     if (!bowl) return;
+    tetSfx.play("chopstick_serve");
     const piece = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshStandardMaterial({ color: this.heldDish.color }));
     piece.position.set(bowl.x, 0.81, bowl.z); this.propGroup.add(piece);
     this.heldDish = null; this.morsel.visible = false;

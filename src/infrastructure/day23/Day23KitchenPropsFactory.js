@@ -3,6 +3,7 @@ import { FlowerBetelBuilder } from "./FlowerBetelBuilder.js";
 import { Day23KitchenFoodProps } from "./Day23KitchenFoodProps.js";
 import { Day23AltarTrayBuilder } from "./Day23AltarTrayBuilder.js";
 import { Day23NightstandPhotoHelper } from "./Day23NightstandPhotoHelper.js";
+import { CalligraphyPlaqueFactory } from "./CalligraphyPlaqueFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 
 /**
@@ -37,25 +38,11 @@ export class Day23KitchenPropsFactory {
     momDongBundle.visible = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers;
     root.add(momDongBundle);
 
-    const scroll = this.buildCalligraphyScroll(gold, day23State.calligraphyWord);
-    scroll.position.set(-2.95, 2.25, -6.16); scroll.visible = Boolean(day23State.calligraphyWord); root.add(scroll);
+    const scroll = CalligraphyPlaqueFactory.createWallHoanhPhi(day23State.calligraphyWord || "AN");
+    scroll.position.set(-2.75, 2.38, -6.14); scroll.visible = Boolean(day23State.calligraphyWord); root.add(scroll);
     const newMomPhoto = Day23NightstandPhotoHelper.build(scene, gold);
 
     scene.add(root);
     return { root, breakfast, xoiDome, breakfastBowls, greasePatches, altarGroup: altar.group, offeringItems: altar.items, trayMeta: { center: altar.trayCenter, innerRadius: altar.innerRadius, outerRadius: altar.outerRadius }, fishList: altar.fishList, grandmaVase, momDongBundle, scroll, newMomPhoto };
-  }
-
-  /** Renders a hanging vermilion calligraphy scroll displaying Han-Nom + Vietnamese script. */
-  static buildCalligraphyScroll(gold, word) {
-    const g = new THREE.Group(), c = document.createElement("canvas"); c.width = 256; c.height = 512;
-    const ctx = c.getContext("2d"); ctx.fillStyle = "#b91c1c"; ctx.fillRect(0, 0, 256, 512);
-    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 10; ctx.strokeRect(14, 14, 228, 484);
-    const [glyph, sub] = { AN: ["安", "Bình An"], HIEU: ["孝", "Hiếu Thảo"], LOC: ["祿", "Phúc Lộc"] }[word] || ["福", "Tết"];
-    ctx.fillStyle = "#fef3c7"; ctx.font = 'bold 124px "KaiTi", "Times New Roman", "Segoe UI", serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(glyph, 128, 225);
-    ctx.font = 'bold 36px "Times New Roman", "Segoe UI", serif'; ctx.fillStyle = "#fde68a"; ctx.fillText(sub, 128, 365);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    g.add(new THREE.Mesh(new THREE.PlaneGeometry(0.56, 1.15), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })));
-    for (const ry of [0.58, -0.58]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.64, 8), gold); r.rotation.z = Math.PI / 2; r.position.y = ry; g.add(r); }
-    return g;
   }
 }

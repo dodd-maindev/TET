@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { TaoQuanCrownBuilder } from "../../infrastructure/day23/TaoQuanCrownBuilder.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Runs brief 1.0s-1.3s embodied VRM animations & 3D handheld props for Day 23 side quests
@@ -20,12 +21,12 @@ export class Day23SideActionHelper {
     const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.014, 6, 14), new THREE.MeshStandardMaterial({ color: 0x92400e }));
     hoop.rotation.x = Math.PI / 2; hoop.position.y = -0.82; net.add(hoop);
     const hand = playerCtrl.vrm.humanoid?.getRawBoneNode("rightHand"); hand?.add(net);
-    this.startAction({ dur: 1.2, playerCtrl, temp: net, parent: hand, targetItem, kind: "scoop", scene, onDone });
+    tetSfx.play("net_scoop"); this.startAction({ dur: 1.2, playerCtrl, temp: net, parent: hand, targetItem, kind: "scoop", scene, onDone });
   }
 
   /** Bends player forward over 1.0s reaching downward to pick up the dropped bamboo pinwheel. */
   playPinwheelPickup({ playerCtrl, pinwheelMesh, onDone }) {
-    if (!this.active) this.startAction({ dur: 1.0, playerCtrl, targetItem: pinwheelMesh, kind: "pickup", onDone });
+    if (!this.active) { tetSfx.play("pinwheel_pick"); this.startAction({ dur: 1.0, playerCtrl, targetItem: pinwheelMesh, kind: "pickup", onDone }); }
   }
 
   /** Extends spinning pinwheel toward Little Bi over 1.1s and attaches a mini pinwheel to Bi's hand. */
@@ -33,6 +34,7 @@ export class Day23SideActionHelper {
     if (this.active) return;
     const prop = makePinwheelFn(0.7); prop.position.set(0, -0.05, 0.14);
     const hand = playerCtrl.vrm.humanoid?.getRawBoneNode("rightHand"); hand?.add(prop);
+    tetSfx.play("pinwheel_pick");
     const finishExtra = () => { if (beBiNpc?.limbs?.rightArm) { const mini = makePinwheelFn(0.52); mini.position.set(0, -0.44, 0.12); beBiNpc.limbs.rightArm.add(mini); beBiNpc.pinwheelRotor = mini.userData.rotor; } };
     this.startAction({ dur: 1.1, playerCtrl, temp: prop, parent: hand, npc: beBiNpc, kind: "give", scene, finishExtra, onDone });
   }
@@ -43,7 +45,7 @@ export class Day23SideActionHelper {
     const bq = TaoQuanCrownBuilder.createMarigoldBetelDish("lush", new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
     bq.scale.setScalar(0.65); bq.position.set(0, -0.04, 0.14);
     const hand = playerCtrl.vrm.humanoid?.getRawBoneNode("rightHand"); hand?.add(bq);
-    const finishExtra = () => { if (vaseMesh) vaseMesh.visible = true; };
+    const finishExtra = () => { tetSfx.play("flower_vase"); if (vaseMesh) vaseMesh.visible = true; };
     this.startAction({ dur: 1.3, playerCtrl, temp: bq, parent: hand, npc: grandmaNpc, kind: "give", scene, finishExtra, onDone });
   }
 

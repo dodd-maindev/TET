@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Interactive 3D post-dinner table-clearing mini-game: click/tap each dish & bowl on the dining
@@ -60,6 +61,7 @@ export class ClearTableActivity {
     if (!this.isActive || this.isFinishing) return;
     const hit = this.pickDish(e);
     if (!hit) return;
+    tetSfx.play("dish_clink");
     hit.userData.cleared = true; hit.scale.setScalar(1);
     if (this.hovered === hit) this.hovered = null;
     this.gliding.push({ obj: hit, t: 0, start: hit.position.clone() });

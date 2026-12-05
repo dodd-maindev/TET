@@ -2,6 +2,7 @@ import { QuestDefinition } from "../domain/QuestDefinition.js";
 import { day23State } from "../domain/day23/Day23StateService.js";
 import { QuestWaypointBeacon } from "../infrastructure/QuestWaypointBeacon.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Orchestrates active Tet quest progression, 3D waypoint guidance beacon, and distance tracking.
@@ -40,6 +41,7 @@ export class QuestManager {
   completeQuest(questId) {
     const idx = this.quests.findIndex((q) => q.id === questId);
     if (idx < this.currentIndex) return;
+    tetSfx.play("quest_done");
     this.presenter.showCompletedToast(this.quests[idx].title);
     this.currentIndex = idx + 1;
     this.syncActiveQuest();

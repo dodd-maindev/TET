@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { CayNeuRitualStepsHelper } from "./CayNeuRitualStepsHelper.js";
 import { CayNeuBambooChopHelper } from "./CayNeuBambooChopHelper.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -55,12 +56,12 @@ export class CayNeuActivity {
   handleDecorateClick() {
     for (const o of this.cayNeu.trayOrnaments) {
       if (o.attached || this.raycaster.intersectObject(o.pickup, true).length === 0) continue;
-      o.attached = true; o.pickup.visible = false; o.target.visible = true; this.reachT = 0; this.playSound([587.33, 783.99]);
+      o.attached = true; o.pickup.visible = false; o.target.visible = true; this.reachT = 0; tetSfx.play("altar_place");
       const cnt = this.cayNeu.trayOrnaments.filter((x) => x.attached).length, total = this.cayNeu.trayOrnaments.length; day23State.cayNeuDecorCount = cnt;
       this.hud.show(cnt < total ? i18n.pick(`🎋 Đã treo ${cnt}/${total} món lên ngọn Cây Nêu…`, `🎋 Attached ${cnt}/${total} ornaments…`) : i18n.pick("🎍 Đủ lễ rồi! Click vào thân tre để cùng Bố kéo dây dựng thẳng Cây Nêu!", "🎍 Ready! Click the bamboo pole to hoist Cay Neu with Dad!"), 20 + cnt * 10); return;
     }
     if (this.cayNeu.trayOrnaments.every((x) => x.attached) && this.raycaster.intersectObject(this.cayNeu.polePivot, true).length > 0) {
-      this.neuStage = "hoist"; this.hoisting = true; this.hoistT = 0; this.cayNeu.hoistRope.visible = true; this.playSound([523.25, 659.25, 783.99]);
+      this.neuStage = "hoist"; this.hoisting = true; this.hoistT = 0; this.cayNeu.hoistRope.visible = true; tetSfx.play("bamboo_hoist");
       this.playerCtrl.vrm.scene.position.set(3.35, 0.05, -10.1); this.playerCtrl.vrm.scene.rotation.set(0, 1.25, 0); if (this.boNpc?.group) { this.boNpc.group.position.set(4.95, 0.05, -10.1); this.boNpc.group.rotation.y = -1.25; }
     }
   }
@@ -81,14 +82,14 @@ export class CayNeuActivity {
       b("spine", 0.14 - pull * 0.10, 0, 0); b("leftUpperArm", 0.25, -0.95 - pull * 0.35, -0.85); b("rightUpperArm", 0.25, 0.95 + pull * 0.35, 0.85);
       this.boNpc?.limbs?.leftArm?.rotation.set(-1.1 - pull * 0.3, 0, 0.15); this.boNpc?.limbs?.rightArm?.rotation.set(-1.1 + pull * 0.3, 0, -0.15);
       this.hud.show(i18n.pick("🎋 Hai bố con đang kéo dây dựng Cây Nêu đón xuân…", "🎋 Hoisting the Tet Cay Neu together with Dad…"), 50 + t * 15);
-      if (t >= 1) { this.hoisting = false; this.cayNeu.hoistRope.visible = this.cayNeu.trestle.visible = this.cayNeu.mat.visible = this.cayNeu.matTrim.visible = false; (this.cayNeu.guyStakes || []).forEach((st) => { st.hitRing.visible = true; }); this.neuStage = "tie_ropes"; this.playSound([392, 493.88]); this.hud.show(i18n.pick("🪢 Cây Nêu đã dựng thẳng! Click lần lượt 3 cọc tre quanh gốc để buộc dây giằng giữ chân nêu (0/3)", "🪢 Pole upright! Click each of the 3 base stakes to secure guy ropes (0/3)"), 65); }
+      if (t >= 1) { this.hoisting = false; this.cayNeu.hoistRope.visible = this.cayNeu.trestle.visible = this.cayNeu.mat.visible = this.cayNeu.matTrim.visible = false; (this.cayNeu.guyStakes || []).forEach((st) => { st.hitRing.visible = true; }); this.neuStage = "tie_ropes"; tetSfx.play("wind_chime"); this.hud.show(i18n.pick("🪢 Cây Nêu đã dựng thẳng! Click lần lượt 3 cọc tre quanh gốc để buộc dây giằng giữ chân nêu (0/3)", "🪢 Pole upright! Click each of the 3 base stakes to secure guy ropes (0/3)"), 65); }
     }
     vrm.update(dt);
   }
   /** Plays soft terracotta wind-chime tinkling periodically when standing near the erected Cay Neu. */
-  playAmbientChime(dt, playerPose) { if (day23State.cayNeuErected && !this.mode && playerPose && Math.hypot(playerPose.x - 4.2, playerPose.z - (-9.8)) <= 9.5) { this.chimeCooldown -= dt; if (this.chimeCooldown <= 0) { this.chimeCooldown = 7.5 + Math.random() * 4; this.playSound([659.25, 783.99], 0.022); } } }
-  /** Plays gentle wood-chop thuds or a pentatonic wind-chime chord via Web Audio. */
-  playSound(freqs, vol = 0.06) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); freqs.forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(vol, ctx.currentTime + i * 0.22); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.75); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + i * 0.22); o.stop(ctx.currentTime + i * 0.22 + 0.8); }); } catch (_) {} }
+  playAmbientChime(dt, playerPose) { if (day23State.cayNeuErected && !this.mode && playerPose && Math.hypot(playerPose.x - 4.2, playerPose.z - (-9.8)) <= 9.5) { this.chimeCooldown -= dt; if (this.chimeCooldown <= 0) { this.chimeCooldown = 7.5 + Math.random() * 4; tetSfx.play("wind_chime", 0.55); } } }
+  /** Plays a gentle wood or chime cue via TetSoundEffectService. */
+  playSound(freqs) { tetSfx.play(freqs?.length > 1 ? "wind_chime" : "bamboo_chop"); }
   /** Cleans up listeners and restores Idle, pointer lock, and movement. */
   finish() { if (!this.mode) return; this.mode = null; window.removeEventListener("pointerdown", this.downFn); window.removeEventListener("keydown", this.keyFn); if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true; this.hud.hide(); this.playerCtrl.standUp(); this.playerCtrl.cameraLockedByActivity = false; this.playerCtrl.cameraRig.allowPointerLock = true; this.playerCtrl.cameraRig.requestLock(); this.onComplete?.(); }
 }

@@ -5,6 +5,7 @@ import { Day23CayNeuLegendDialogues } from "../../domain/day23/Day23CayNeuLegend
 import { Day23FamilySeatWalkHelper } from "./Day23FamilySeatWalkHelper.js";
 import { Day23CayNeuPhotoStageHelper } from "./Day23CayNeuPhotoStageHelper.js";
 import { Day23FamilyHouseReturnHelper } from "./Day23FamilyHouseReturnHelper.js";
+import { VrmPhotoPoseLibrary } from "../../infrastructure/day23/VrmPhotoPoseLibrary.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
@@ -58,7 +59,7 @@ export class Day23CayNeuFamilyGatheringController {
     this.isActive = false; this.phase = "print_chat"; this.t = 0; this.printDlgOpen = false;
     const seats = this.scene.userData?.courtyardStoneTeaSet?.seats || Day23FamilySeatWalkHelper.DEFAULT_SEATS;
     this.walkers = Day23FamilySeatWalkHelper.createWalkers(this.npcs, this.dadCompanion?.dad, seats);
-    if (this.playerCtrl.vrm) { this.startPos.copy(this.playerCtrl.vrm.scene.position); const b = (n) => this.playerCtrl.vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(0, 0, 0); b("rightUpperArm"); b("rightLowerArm"); this.playerCtrl.vrm.expressionManager?.setValue("happy", 0); }
+    if (this.playerCtrl.vrm) { this.startPos.copy(this.playerCtrl.vrm.scene.position); VrmPhotoPoseLibrary.resetPose(this.playerCtrl.vrm); }
     this.playerCtrl.cameraLockedByActivity = true; this.playerCtrl.isMovementLocked = true;
   }
   /** Unlocks controls so Player walks on foot to the 5th stone stool inside the courtyard. */

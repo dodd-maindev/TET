@@ -2,6 +2,8 @@ import { SinkWashActivity } from "./SinkWashActivity.js";
 import { WardrobeStorageActivity } from "./WardrobeStorageActivity.js";
 import { AltarIncenseActivity } from "./AltarIncenseActivity.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { TetEntityLocaleHelper } from "../../infrastructure/i18n/TetEntityLocaleHelper.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Provides universal indoor home interactions (sink wash, sitting, wardrobe, TV toggle, altar incense)
@@ -34,17 +36,18 @@ export class IndoorAmbientInteractionService {
     ].filter(Boolean);
   }
 
-  /** Formats an indoor NPC interaction label including their live chore status. */
+  /** Formats an indoor NPC interaction label including their localized name & live chore status. */
   formatNpcLabel(npc) {
-    const chore = !i18n.isEn() && npc?.currentChoreLabel ? ` (${npc.currentChoreLabel})` : "";
-    return `${i18n.pick("Trò chuyện với", "Talk to")} ${npc.name}${chore}`;
+    const npcName = i18n.isEn() ? TetEntityLocaleHelper.localizeNpcName(npc.name) : npc.name;
+    const chore = npc?.currentChoreLabel ? ` (${i18n.isEn() ? TetEntityLocaleHelper.localizeChore(npc.currentChoreLabel) : npc.currentChoreLabel})` : "";
+    return `${i18n.pick("Trò chuyện với", "Talk to")} ${npcName}${chore}`;
   }
 
   /** Builds warm chore-aware casual dialogue when chatting with an indoor family member. */
   getChoreBanter(npc, playerName = "con") {
     const chore = npc?.currentChoreLabel;
     if (chore) {
-      return [{ speaker: npc.name, text: `${npc.name} ${chore} cho gọn gàng nhà cửa đón Tết đây ${playerName} ơi!`, enText: `Keeping everything tidy for Tet—just ${chore} right now!` }];
+      return [{ speaker: npc.name, text: `${npc.name} ${chore} cho gọn gàng nhà cửa đón Tết đây ${playerName} ơi!`, enText: `Keeping everything tidy for Tet—I'm ${TetEntityLocaleHelper.localizeChore(chore)} right now!` }];
     }
     return [{ speaker: npc.name, text: "Chuẩn bị xong lễ Ông Công Ông Táo là thấy Tết đến sát bên rồi con nhỉ!", enText: "Once Kitchen Gods Day is ready, Tet truly feels right around the corner!" }];
   }
@@ -54,6 +57,7 @@ export class IndoorAmbientInteractionService {
     const banner = hud || this.hud;
     if (spot.type === "sit") { playerCtrl.cameraLockedByActivity = false; playerCtrl.setPosture("sit", spot.seat, spot.yaw, spot.box); return true; }
     if (spot.type === "tv-toggle") {
+      tetSfx.play("tv_toggle");
       playerCtrl.cameraLockedByActivity = false;
       const isOff = !Boolean(roomRefs?.tvController?.isOff);
       if (roomRefs?.tvController) roomRefs.tvController.isOff = isOff;

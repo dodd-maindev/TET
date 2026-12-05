@@ -11,7 +11,7 @@ import { ContactShadowFactory } from "../ContactShadowFactory.js";
 export class StylizedNpcAvatarFactory {
   /** Creates a lifelike articulated 3D NPC with shared GPU assets and single-torso shadow casting. */
   static create(role, propType = null) {
-    const isMale = role === "dad" || role === "grandpa";
+    const isMale = role === "dad" || role === "grandpa" || role === "boatman";
     const mats = NpcAvatarResourceCache.getMaterials(role);
     const geos = NpcAvatarResourceCache.getBodyGeometries(isMale);
     const root = new THREE.Group();

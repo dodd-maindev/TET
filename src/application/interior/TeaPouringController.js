@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Handles drag-to-pour physics for the 3D Bat Trang teapot: prevents auto-pour on grab,
@@ -16,10 +17,7 @@ export class TeaPouringController {
   }
 
   /** Resets pouring state and miss counter for a fresh tea ceremony. */
-  reset() {
-    this.isDragging = false; this.hasMoved = false;
-    this.pouredDuringDrag = false; this.pouringCup = null; this.missCount = 0;
-  }
+  reset() { this.isDragging = false; this.hasMoved = false; this.pouredDuringDrag = false; this.pouringCup = null; this.missCount = 0; }
 
   /** Begins holding the teapot without auto-pouring until the user actually drags it. */
   grab(props) {
@@ -50,6 +48,7 @@ export class TeaPouringController {
     let justMissed = null;
     if (moved && allFull && !nearCoaster) { this.missCount += 1; justMissed = "coaster"; }
     else if (midPour || (moved && !allFull && !this.pouredDuringDrag)) { this.missCount += 1; justMissed = "pour"; }
+    if (allFull && nearCoaster) { tetSfx.play("dish_clink"); }
     return { allFull, nearCoaster, filledCount, missCount: this.missCount, justMissed };
   }
 
@@ -75,6 +74,7 @@ export class TeaPouringController {
       this.pouringCup = activeCup;
       if (activeCup) {
         this.pouredDuringDrag = true;
+        tetSfx.play("tea_pour", 0.75, 220);
         activeCup.fill = Math.min(1, activeCup.fill + dt * 0.85);
         const h = activeCup.fill * 0.044;
         activeCup.liqBody.visible = true; activeCup.liqBody.scale.y = Math.max(0.04, activeCup.fill); activeCup.liqBody.position.y = 0.644 + h * 0.5;

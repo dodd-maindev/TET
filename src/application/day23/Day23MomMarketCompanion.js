@@ -4,6 +4,7 @@ import { NpcObstacleAvoidanceHelper } from "../npc/NpcObstacleAvoidanceHelper.js
 import { MarketBasketPropBuilder } from "../../infrastructure/day23/MarketBasketPropBuilder.js";
 import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
+import { Day23IndoorFamilyExitHelper } from "./Day23IndoorFamilyExitHelper.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 const GATE_WPS = [[-9.5, -8.5], [-10.5, 1.5], [-14.5, 7.2], [-25.0, 7.6], [-32.5, 7.8], [-39.6, 9.2]];
 const STALL_WPS = [[-42.2, 7.8], [-54.5, 6.5], [-63.4, 4.15]];
@@ -18,21 +19,17 @@ export class Day23MomMarketCompanion {
     this.momBasket = MarketBasketPropBuilder.createBasket("rattan"); this.momBasket.position.set(0.038, -0.43, 0.02); this.momBasket.rotation.y = Math.PI / 2; this.mom.limbs?.leftArm?.add(this.momBasket);
     this.playerBasket = MarketBasketPropBuilder.createBasket("crimson"); this.playerBasket.visible = false; scene.add(this.playerBasket);
   }
-  /** Positions indoor Mom at the exit door or hides her while still out walking home from market. */
-  static syncIndoorMom(mom, props, basketRef, walk, boughtAll) {
+  /** Positions indoor Mom or walks her out the front door on foot when heading to the Tet Market. */
+  static syncIndoorMom(mom, props, basketRef, walk, boughtAll, hud = null) {
     if (!mom) return basketRef;
     const momStillOut = day23State.momAtMarket && !day23State.momReturnedHome && !day23State.stoveCleaned && !day23State.kitchenAltarDone;
+    if (!boughtAll && day23State.breakfastDone && !walk && !day23State.momReturnedHome) { mom.group.visible = false; mom.group.position.set(15, 0, 15); return basketRef; }
     if ((!boughtAll && day23State.momAtMarket) || momStillOut) { mom.group.visible = false; mom.group.position.set(15, 0, 15); return basketRef; }
     mom.group.visible = true;
-    if (!boughtAll) {
-      if (!basketRef && mom.limbs?.leftArm) { basketRef = MarketBasketPropBuilder.createBasket("rattan"); basketRef.position.set(0.038, -0.43, 0.02); basketRef.rotation.y = Math.PI / 2; mom.limbs.leftArm.add(basketRef); }
-      if (basketRef) basketRef.visible = true;
-      mom.assignTask(1.15, 4.95, -2.65, false, walk ? [[8.72, 0.26], [8.35, -0.35], [5.40, -0.35], [3.10, 0.65], [2.65, 2.40]] : [], 0.46, { label: "đang xách làn đợi con ở cửa", anim: "idle", prop: "none" });
-    } else {
-      if (basketRef) basketRef.visible = false; if (props?.momDongBundle) props.momDongBundle.visible = true;
-      const atTable = day23State.isDay23 && !day23State.stoveCleaned;
-      mom.assignTask(atTable ? 8.65 : 6.25, atTable ? 0.15 : -4.75, atTable ? Math.PI / 2 : Math.PI, false, walk ? [[9.45, -0.35]] : [], 0.46, { label: atTable ? "đang soạn đĩa mâm cỗ Tết" : "đang sắp xếp gian bếp sạch sẽ", anim: "arrange", prop: "bowl" });
-    }
+    if (!boughtAll) return Day23IndoorFamilyExitHelper.startMomMarketExit(mom, basketRef, hud);
+    if (basketRef) basketRef.visible = false; if (props?.momDongBundle) props.momDongBundle.visible = true;
+    const atTable = day23State.isDay23 && !day23State.stoveCleaned;
+    mom.assignTask(atTable ? 8.65 : 6.25, atTable ? 0.15 : -4.75, atTable ? Math.PI / 2 : Math.PI, false, walk ? [[9.45, -0.35]] : [], 0.46, { label: atTable ? "đang soạn đĩa mâm cỗ Tết" : "đang sắp xếp gian bếp sạch sẽ", anim: "arrange", prop: "bowl" });
     return basketRef;
   }
   /** Restores Mom to her prior market phase after a photo pause or cancelled escort. */

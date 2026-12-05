@@ -13,7 +13,16 @@ export class NpcOutfitTextureFactory {
     const c = document.createElement("canvas"); c.width = 256; c.height = 256;
     const ctx = c.getContext("2d");
 
-    if (role === "dad") {
+    if (role === "boatman") {
+      // Authentic Vietnamese river boatman brown linen Ao Ba Ba + checkered Khan Ran collar
+      ctx.fillStyle = "#6d472c"; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "rgba(38,22,12,0.16)"; ctx.lineWidth = 2;
+      for (let y = 0; y < 256; y += 6) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
+      ctx.fillStyle = "#4b2e1b"; ctx.fillRect(124, 24, 8, 232);
+      for (let y = 52; y <= 188; y += 34) { ctx.fillStyle = "#d6b892"; ctx.beginPath(); ctx.arc(128, y, 3.8, 0, Math.PI * 2); ctx.fill(); }
+      for (const px of [58, 166]) { ctx.fillStyle = "#5c3b24"; ctx.fillRect(px, 148, 32, 34); ctx.strokeStyle = "#432817"; ctx.strokeRect(px, 148, 32, 34); }
+      for (let k = 0; k < 16; k++) { ctx.fillStyle = k % 2 === 0 ? "#18181b" : "#f5f5f4"; ctx.fillRect(k * 16, 0, 16, 20); }
+    } else if (role === "dad") {
       ctx.fillStyle = "#3b5275"; ctx.fillRect(0, 0, 256, 256);
       ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
       for (let y = 0; y < 256; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }

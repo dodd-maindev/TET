@@ -1,4 +1,5 @@
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 /**
  * Displays an interactive Polaroid keepsake card overlay after Bác Phó Nháy Tâm snaps
@@ -31,14 +32,14 @@ export class Day23PolaroidModalPresenter {
       </div>
       <div style="margin:12px 0 4px;font-size:18px;font-weight:700;color:#991b1b;">📸 ${title}</div>
       <div style="margin-bottom:14px;font-size:13px;color:#78350f;">${subtitle}</div>
-      <button id="polaroid-save-btn" type="button" style="cursor:pointer;background:linear-gradient(135deg,#b91c1c,#991b1b);color:#fef08a;border:1.5px solid #facc15;border-radius:999px;padding:9px 22px;font-weight:700;font-size:14px;">${btnLabel}</button>
+      <button id="polaroid-save-btn" type="button" style="background:linear-gradient(135deg,#b91c1c,#991b1b);color:#fef08a;border:1.5px solid #facc15;border-radius:999px;padding:9px 22px;font-weight:700;font-size:14px;">${btnLabel}</button>
     `;
     wrap.appendChild(card); document.body.appendChild(wrap);
     requestAnimationFrame(() => { card.style.transform = "rotate(0deg) scale(1)"; });
 
     const openedAt = performance.now();
     const dismiss = () => {
-      window.removeEventListener("keydown", keyFn);
+      tetSfx.play("album_save"); window.removeEventListener("keydown", keyFn);
       wrap.remove(); onClose?.();
     };
     const keyFn = (e) => {
@@ -57,11 +58,6 @@ export class Day23PolaroidModalPresenter {
     document.body.appendChild(fl);
     requestAnimationFrame(() => { fl.style.opacity = "0"; });
     setTimeout(() => fl.remove(), 500);
-    try {
-      const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
-      o.frequency.setValueAtTime(920, c.currentTime); o.frequency.exponentialRampToValueAtTime(180, c.currentTime + 0.06);
-      g.gain.setValueAtTime(0.08, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.07);
-      o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.08);
-    } catch (_) {}
+    tetSfx.play("shutter_click");
   }
 }
