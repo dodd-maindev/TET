@@ -5,7 +5,7 @@ import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 /**
- * Manages outdoor Day 23 NPC roster with authentic Tet props/chores and collider-free spots.
+ * Manages outdoor Day 23 NPC roster with authentic Tet props/chores and priority-aware spots.
  */
 export class Day23VillageNpcsAndSpots {
   /** Spawns all 8 outdoor Day 23 village NPCs including crying Be Bi with visible tear drops. */
@@ -38,7 +38,7 @@ export class Day23VillageNpcsAndSpots {
     return npcs;
   }
 
-  /** Syncs NPC visibility/tears/pinwheel state and returns the closest Day 23 outdoor spot. */
+  /** Syncs NPC visibility/tears/pinwheel state and returns the prioritized closest Day 23 spot. */
   static findSpotAndUpdateNpcs(dt, playerPose, npcs, props, playerCtrl = null, extraSpots = [], isOverview = false) {
     npcs.cuThem.setSpecialHint(!day23State.hasGrandmaFlower); npcs.ongDo.setSpecialHint(!day23State.calligraphyWord);
     npcs.beBi.setSpecialHint(!day23State.pinwheelReturned); npcs.laiDo.setSpecialHint(day23State.carpReleased && !day23State.riverCleaned && !npcs.laiDo.onBoat);
@@ -47,8 +47,7 @@ export class Day23VillageNpcsAndSpots {
     if (props?.droppedPinwheel) props.droppedPinwheel.visible = Boolean(day23State.pinwheelQuestStarted && !day23State.pinwheelPicked);
     const visibleNpcs = [];
     for (const k of Object.keys(npcs)) {
-      const n = npcs[k];
-      const dist = Math.hypot(playerPose.x - n.group.position.x, playerPose.z - n.group.position.z);
+      const n = npcs[k], dist = Math.hypot(playerPose.x - n.group.position.x, playerPose.z - n.group.position.z);
       n.group.visible = isOverview || n.onBoat || n.state === "running" || dist <= 52;
       if (!n.group.visible) continue;
       if (!n.onBoat) visibleNpcs.push(n);
@@ -75,7 +74,10 @@ export class Day23VillageNpcsAndSpots {
       day23State.boatCleanupAccepted && !day23State.riverCleaned && day23State.litterCleaned < 6 && { type: "boat-cleanup", x: 41.8, z: 56.4, r: 3.6, label: i18n.pick("🚣 Lên đò cùng Bác Lái Đò vớt rác trên sông", "🚣 Step onto sampan boat to clean river litter") },
     ].filter(Boolean);
     let best = null, minD = Infinity;
-    for (const c of cand) { const d = Math.hypot(playerPose.x - c.x, playerPose.z - c.z); if (d < (c.r ?? 3.5) && d < minD) { minD = d; best = c; } }
+    for (const c of cand) {
+      const d = Math.hypot(playerPose.x - c.x, playerPose.z - c.z);
+      if (d < (c.r ?? 3.5) && (c.prio ? (!best?.prio || d < minD) : (!best?.prio && d < minD))) { minD = d; best = c; }
+    }
     return best;
   }
 

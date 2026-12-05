@@ -5,7 +5,6 @@ import { MarketBasketPropBuilder } from "../../infrastructure/day23/MarketBasket
 import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
-
 const GATE_WPS = [[-9.5, -8.5], [-10.5, 1.5], [-14.5, 7.2], [-25.0, 7.6], [-32.5, 7.8], [-39.6, 9.2]];
 const STALL_WPS = [[-42.2, 7.8], [-54.5, 6.5], [-63.4, 4.15]];
 const HOME_WPS = [[-54.5, 6.5], [-42.2, 7.8], [-32.5, 7.8], [-25.0, 7.6], [-14.5, 7.2], [-10.5, 1.5], [-9.5, -8.5], [-0.9, -9.0], [-0.3, -2.5]];
@@ -82,17 +81,17 @@ export class Day23MomMarketCompanion {
   keepBasketLevel() { if (this.mom.limbs?.leftArm) { this.mom.limbs.leftArm.rotation.z = 0.22; this.momBasket.rotation.x = -this.mom.limbs.leftArm.rotation.x * 0.72; } }
   /** Shows or clears the non-interactive road walking reminder when accompanying Mom to the gate. */
   syncWalkHint(on) { if (on && !this.walkHintOn) { this.walkHintOn = true; this.hud?.show(i18n.pick("🚶 Đang cùng Mẹ xách làn tới Cổng Chợ Tết… Tới cổng rồi hãy nghe Mẹ dặn nhé!", "🚶 Walking with Mom to the Market Gate… Wait till the gate to talk!"), 10); } else if (!on && this.walkHintOn) { this.walkHintOn = false; this.hud?.hide(); } }
-  /** Returns the [F] interaction descriptor only when Mom is waiting at the gate or stall. */
+  /** Returns the prioritized [F] spot when Mom is near the Market Gate or waiting at the stall. */
   getSpot(playerPose) {
-    if (!this.mom.group.visible || (this.phase !== "at_gate" && this.phase !== "at_stall") || Math.hypot(playerPose.x - this.mom.group.position.x, playerPose.z - this.mom.group.position.z) > 3.2) return null;
+    const nearGate = this.phase === "to_gate" && Math.hypot(this.mom.group.position.x + 39.6, this.mom.group.position.z - 9.2) < 2.4;
+    if (!this.mom.group.visible || (this.phase !== "at_gate" && this.phase !== "at_stall" && !nearGate) || Math.hypot(playerPose.x - this.mom.group.position.x, playerPose.z - this.mom.group.position.z) > 4.2) return null;
     const boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers;
     const label = !day23State.talkedMomAtMarketGate ? i18n.pick("Nghe Mẹ dặn lại trước Cổng Chợ Tết", "Talk to Mom before the Market Gate") : boughtAll ? i18n.pick("Báo Mẹ đã mua đủ lễ & cùng đi ra về", "Tell Mom all 3 items are ready & walk home") : i18n.pick("Trò chuyện với Mẹ bên sạp lá dong", "Chat with Mom at Dong leaf stall");
-    return { type: "mom-market", x: this.mom.group.position.x, z: this.mom.group.position.z, r: 3.6, label };
+    return { type: "mom-market", prio: Boolean(!day23State.talkedMomAtMarketGate || boughtAll), x: this.mom.group.position.x, z: this.mom.group.position.z, r: 4.2, label };
   }
   /** Plays Mom's gate reminder, market chat, or walk-home transition after all 3 items are bought. */
   interact(dialogue) {
-    const name = this.playerCtrl?.playerName || "con", boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers;
-    this.mom.setTalking(true); this.playerCtrl?.animState?.triggerBow();
+    const name = this.playerCtrl?.playerName || "con", boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers; this.mom.setTalking(true); this.playerCtrl?.animState?.triggerBow();
     if (!day23State.talkedMomAtMarketGate) { dialogue.startDialogue(Day23StoryDialogues.getMomMarketGateReminder(name), () => { this.mom.setTalking(false); this.mom.setSpecialHint(false); day23State.talkedMomAtMarketGate = true; day23State.emit(); }); return; }
     const line = boughtAll ? { speaker: "Mẹ", text: "Con mua đủ 3 món rồi à? Mẹ cũng chọn xong lá dong bánh tẻ với đỗ xanh rồi, hai mẹ con mình đi ra cổng chợ về bếp nào!", enText: "Got all 3 offerings? I've picked fresh Dong leaves and beans too—let's walk out the market gate and head home!" } : { speaker: "Mẹ", text: "Con cứ thong thả xem từng sạp Cô Tư cá chép, Bác Năm mũ áo hia với Chị Hoa nhé — Mẹ chọn nốt mớ lá dong đây.", enText: "Take your time at Aunt Tu, Uncle Nam, and Ms. Hoa's stalls while I pick out these Dong leaves." };
     dialogue.startDialogue([line], () => { this.mom.setTalking(false); if (boughtAll) { this.reportedBoughtAll = true; this.startReturnHome(); } });

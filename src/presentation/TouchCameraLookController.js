@@ -1,6 +1,6 @@
 /**
  * Handles right-side camera orbiting and two-finger pinch-to-zoom on touch screens,
- * strictly ignoring active joystick/action-button touches so walking + looking works simultaneously.
+ * strictly ignoring active joystick/action-button/HUD touches so walking + looking works smoothly.
  */
 export class TouchCameraLookController {
   /** Attaches multi-touch camera orbit and pinch-zoom listeners to the WebGL canvas. */
@@ -12,10 +12,12 @@ export class TouchCameraLookController {
     if (!dom) return;
 
     const getCamTouches = (e) => [...e.touches].filter((t) => !this.isControlTouch(t.identifier));
+    const hudSel = ".dialogue-box, .interact-prompt, .door-prompt-button, .tet-quick-drawer, .minimap-panel, .quest-panel, .mobile-act-btn, .mobile-joystick-base, .minigame-action-btn";
 
     dom.addEventListener("touchstart", (e) => {
       const rig = this.application?.playerController?.cameraRig;
       if (!rig || !rig.allowPointerLock || rig.mode === "free") return;
+      if (e.target?.closest?.(hudSel)) return;
       const cam = getCamTouches(e);
       if (cam.length === 2) {
         this.pinchDist = Math.hypot(cam[0].clientX - cam[1].clientX, cam[0].clientY - cam[1].clientY);

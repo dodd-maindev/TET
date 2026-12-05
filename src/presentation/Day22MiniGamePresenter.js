@@ -17,20 +17,25 @@ export class Day22MiniGamePresenter {
     this.tetHudLayer = document.getElementById("tet-hud-layer");
   }
 
-  /** Shows or updates the non-blocking top-center 3D activity instruction & progress bar. */
-  show(label, progressPercent = 0) {
+  /** Shows or updates the top-center 3D activity progress pill and optional tappable action button. */
+  show(label, progressPercent = 0, actionBtn = null) {
     if (!this.modal || !this.card) return;
     this.modal.classList.remove("hidden");
+    const btnHtml = actionBtn?.label ? `<button type="button" id="minigame-action-btn" class="minigame-action-btn">${actionBtn.label}</button>` : "";
     this.card.innerHTML = `
       <span class="activity-label">${label}</span>
       <div class="minigame-progress-track"><div class="minigame-progress-fill" style="width:${Math.min(100, Math.max(0, progressPercent))}%"></div></div>
+      ${btnHtml}
     `;
+    if (actionBtn?.onClick) {
+      const btn = document.getElementById("minigame-action-btn");
+      btn?.addEventListener("touchstart", (e) => { e.preventDefault(); e.stopPropagation(); actionBtn.onClick(); }, { passive: false });
+      btn?.addEventListener("click", (e) => { e.stopPropagation(); actionBtn.onClick(); });
+    }
   }
 
   /** Hides the floating activity progress pill. */
-  hide() {
-    this.modal?.classList.add("hidden");
-  }
+  hide() { this.modal?.classList.add("hidden"); }
 
   /** Toggles cinema letterbox bars & hides HUD panels during self-playing 3D story cutscenes. */
   setCinematicMode(enabled) {
@@ -61,7 +66,5 @@ export class Day22MiniGamePresenter {
   }
 
   /** Controls smooth fade-to-black curtain opacity (0 to 1) for 3D cutscenes. */
-  setFade(opacity) {
-    if (this.fadeEl) this.fadeEl.style.opacity = String(opacity);
-  }
+  setFade(opacity) { if (this.fadeEl) this.fadeEl.style.opacity = String(opacity); }
 }

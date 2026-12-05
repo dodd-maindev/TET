@@ -21,10 +21,12 @@ export class WorldEnvironmentController {
     this.scene.environment = this.postProcessor.envMap; this.scene.environmentIntensity = 0.14;
     TetSkyDomeFactory.createSkyDome(this.scene);
   }
-  /** Configures WebGLRenderer with PCF shadows and balanced ACES Filmic exposure. */
+  /** Configures WebGLRenderer with crisp HiDPI pixels, PCF shadows and ACES Filmic exposure. */
   createRenderer(width, height) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setSize(width, height); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    const dpr = window.devicePixelRatio || 1;
+    const isTouchHiDpi = (navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)")?.matches) && dpr >= 1.75;
+    renderer.setSize(width, height); renderer.setPixelRatio(Math.min(dpr, isTouchHiDpi ? 2.0 : 1.5));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.94;
     this.containerElement.appendChild(renderer.domElement); return renderer;

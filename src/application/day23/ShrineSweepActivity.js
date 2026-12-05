@@ -29,7 +29,7 @@ export class ShrineSweepActivity {
     this.broom = NpcPropFactory.create("broom"); this.broom.scale.setScalar(1.18);
     this.broom.position.set(50.4, 0.94, -47.9); villageScene.add(this.broom);
     this.hud.show(i18n.pick("🧹 Di chuột đưa chổi quét sạch 12 lá đa rụng trên sân Miếu (0/12)", "🧹 Move cursor to sweep 12 fallen banyan leaves (0/12)"), 0);
-    this.moveFn = (e) => this.handleMove(e); window.addEventListener("pointermove", this.moveFn);
+    this.moveFn = (e) => this.handleMove(e); window.addEventListener("pointermove", this.moveFn); window.addEventListener("pointerdown", this.moveFn); window.addEventListener("pointerdown", this.moveFn); window.addEventListener("pointerdown", this.moveFn);
   }
 
   /** Projects cursor onto yard plane, moves 3D broom, and triggers leaf swirls within 0.46m. */
@@ -75,7 +75,7 @@ export class ShrineSweepActivity {
   /** Cleans up broom mesh, restores standing broom & player control, and removes listeners. */
   finish() {
     if (!this.isActive) return;
-    this.isActive = false; window.removeEventListener("pointermove", this.moveFn);
+    this.isActive = false; window.removeEventListener("pointermove", this.moveFn); window.removeEventListener("pointerdown", this.moveFn); window.removeEventListener("pointerdown", this.moveFn); window.removeEventListener("pointerdown", this.moveFn);
     if (this.broom) this.scene.remove(this.broom); if (this.staticBroom) this.staticBroom.visible = true;
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
     this.hud.hide(); this.playerCtrl.standUp(); this.playerCtrl.cameraLockedByActivity = false;

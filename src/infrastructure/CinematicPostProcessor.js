@@ -28,35 +28,34 @@ const BLOOM_PRESETS = {
   indoor: { strength: 0.05, radius: 0.24, threshold: 1.45, vignette: 0.15 },
 };
 
-/** Manages pre-baked PMREM IBL environment lighting, selective HDR bloom, color grading, and 60 FPS scaling. */
+/** Manages pre-baked PMREM IBL lighting, selective HDR bloom, crisp HiDPI DPR & FPS scaling. */
 export class CinematicPostProcessor {
-  /** Initializes IBL environment map, multisampled HDR EffectComposer, and FPS governor. */
+  /** Initializes IBL environment map, crisp EffectComposer, and HiDPI-safe FPS governor. */
   constructor(renderer, scene, camera) {
     this.renderer = renderer;
-    this.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = window.devicePixelRatio || 1;
+    this.isTouchHiDpi = (navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)")?.matches) && dpr >= 1.75;
+    this.maxPixelRatio = Math.min(dpr, this.isTouchHiDpi ? 2.0 : 1.5);
+    this.minPixelRatio = this.isTouchHiDpi ? 1.5 : 1.0;
     this.currentPixelRatio = this.maxPixelRatio;
     this.fpsAccum = 0; this.fpsFrames = 0; this.adjustCooldown = 0;
     this.envMap = this.createEnvironmentMap(renderer);
     const sz = new THREE.Vector2(); renderer.getSize(sz);
     const w = Math.max(1, sz.x), h = Math.max(1, sz.y);
-    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 2 });
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.isTouchHiDpi ? 0 : 2 });
     this.composer = new EffectComposer(renderer, rt);
     this.composer.setPixelRatio(this.currentPixelRatio); this.composer.setSize(w, h);
     this.renderPass = new RenderPass(scene, camera);
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5))), 0.10, 0.30, 1.35);
     this.gradePass = new ShaderPass(GRADE_SHADER);
-    this.composer.addPass(this.renderPass);
-    this.composer.addPass(this.bloomPass);
-    this.composer.addPass(this.gradePass);
-    this.composer.addPass(new OutputPass());
+    this.composer.addPass(this.renderPass); this.composer.addPass(this.bloomPass);
+    this.composer.addPass(this.gradePass); this.composer.addPass(new OutputPass());
     this.setAtmosphere("day");
   }
   /** Pre-bakes a studio PMREM environment cubemap for subtle sheen on metal, porcelain, and water. */
   createEnvironmentMap(renderer) {
     const pmrem = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
-    const envTex = pmrem.fromScene(room, 0.04).texture;
-    room.dispose(); pmrem.dispose();
-    return envTex;
+    const envTex = pmrem.fromScene(room, 0.04).texture; room.dispose(); pmrem.dispose(); return envTex;
   }
   /** Updates HDR-only selective bloom intensity and filmic vignette for Day, Sunset, Night, or Indoor scenes. */
   setAtmosphere(mode = "day") {
@@ -72,7 +71,7 @@ export class CinematicPostProcessor {
     this.composer.setPixelRatio(this.currentPixelRatio); this.composer.setSize(width, height);
     this.bloomPass?.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
   }
-  /** Monitors rolling 30-frame timing and scales pixelRatio (0.85-1.25) to hold smooth 60 FPS. */
+  /** Monitors 30-frame timing while holding crisp HiDPI minimum pixelRatio (never blurry <1.5 on phones). */
   trackPerformance(dt) {
     if (!dt || dt <= 0) return;
     this.adjustCooldown = Math.max(0, this.adjustCooldown - dt); this.fpsAccum += dt; this.fpsFrames += 1;
@@ -80,9 +79,10 @@ export class CinematicPostProcessor {
     const avgFps = this.fpsFrames / Math.max(0.001, this.fpsAccum);
     this.fpsAccum = 0; this.fpsFrames = 0;
     if (this.adjustCooldown > 0) return;
+    const dropAt = this.isTouchHiDpi ? 38 : 46;
     let nextRatio = this.currentPixelRatio;
-    if (avgFps < 46 && nextRatio > 0.85) nextRatio = Math.max(0.85, nextRatio - 0.15);
-    else if (avgFps > 56 && nextRatio < this.maxPixelRatio) nextRatio = Math.min(this.maxPixelRatio, nextRatio + 0.10);
+    if (avgFps < dropAt && nextRatio > this.minPixelRatio) nextRatio = Math.max(this.minPixelRatio, nextRatio - 0.15);
+    else if (avgFps > 55 && nextRatio < this.maxPixelRatio) nextRatio = Math.min(this.maxPixelRatio, nextRatio + 0.10);
     if (Math.abs(nextRatio - this.currentPixelRatio) > 0.01) {
       this.currentPixelRatio = nextRatio; this.adjustCooldown = 2.5;
       const sz = new THREE.Vector2(); this.renderer.getSize(sz); this.resize(sz.x, sz.y);
@@ -91,9 +91,7 @@ export class CinematicPostProcessor {
   /** Renders any scene/camera pair through the HDR bloom + filmic output pipeline with safe fallback. */
   render(scene, camera, dt = 0.016) {
     this.trackPerformance(dt);
-    try {
-      this.renderPass.scene = scene; this.renderPass.camera = camera;
-      this.composer.render();
-    } catch (_) { this.renderer.render(scene, camera); }
+    try { this.renderPass.scene = scene; this.renderPass.camera = camera; this.composer.render(); }
+    catch (_) { this.renderer.render(scene, camera); }
   }
 }

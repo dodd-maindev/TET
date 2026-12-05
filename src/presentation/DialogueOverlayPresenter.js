@@ -6,7 +6,7 @@ const SPEAKER_EN = { "Bà": "Grandma", "Ông": "Grandpa", "Mẹ": "Mom", "Bố":
  * Manages the Tet NPC interaction prompt pill and live-translatable multi-line interactive dialogue overlay.
  */
 export class DialogueOverlayPresenter {
-  /** Binds dialogue DOM elements and keyboard advance listener. */
+  /** Binds dialogue DOM elements and keyboard/pointer advance listeners. */
   constructor() {
     this.promptEl = document.getElementById("interact-prompt");
     this.promptKeyEl = this.promptEl?.querySelector(".interact-key");
@@ -16,26 +16,18 @@ export class DialogueOverlayPresenter {
     this.textEl = document.getElementById("dialogue-text");
     this.choicesEl = document.getElementById("dialogue-choices");
     this.tapHintEl = document.getElementById("dialogue-tap-hint");
-    this.isOpen = false;
-    this.allowMovement = false;
-    this.openedAt = 0;
-    this.queue = [];
-    this.onFinishCallback = null;
-    this.speakerListeners = new Set();
+    this.isOpen = false; this.allowMovement = false; this.openedAt = 0; this.queue = [];
+    this.onFinishCallback = null; this.speakerListeners = new Set();
 
     i18n.onChange(() => { if (this.isOpen) this.renderCurrentLine(); });
     window.addEventListener("pointerdown", (e) => {
-      if (!this.isOpen || this.choicesEl.childElementCount > 0) return;
-      if (performance.now() - this.openedAt < 220) return;
+      if (!this.isOpen || this.choicesEl.childElementCount > 0 || performance.now() - this.openedAt < 220) return;
       if (e.target.closest?.(".dialogue-choice-btn, .tet-action-bar, .tet-quick-drawer, .minimap-panel, .quest-panel, .lang-pill")) return;
       this.advance();
     });
     window.addEventListener("keydown", (e) => {
       if (!this.isOpen) return;
-      if ((e.key === "Enter" || e.key === " ") && this.choicesEl.childElementCount === 0) {
-        e.preventDefault();
-        this.advance();
-      }
+      if ((e.key === "Enter" || e.key === " ") && this.choicesEl.childElementCount === 0) { e.preventDefault(); this.advance(); }
     });
   }
 
@@ -48,15 +40,13 @@ export class DialogueOverlayPresenter {
     this.promptEl.classList.remove("hidden");
   }
 
-  /** Opens an interactive dialogue sequence, optionally allowing live WASD movement. */
+  /** Opens an interactive dialogue sequence, optionally allowing live WASD/joystick movement. */
   startDialogue(lines, onFinish, opts = null) {
     if (!lines?.length) return;
-    this.isOpen = true;
-    this.allowMovement = Boolean(opts?.allowMovement);
-    this.openedAt = performance.now();
-    this.queue = [...lines];
-    this.onFinishCallback = onFinish;
+    this.isOpen = true; this.allowMovement = Boolean(opts?.allowMovement);
+    this.openedAt = performance.now(); this.queue = [...lines]; this.onFinishCallback = onFinish;
     this.setPrompt(null);
+    document.body.classList.toggle("is-dialogue-open", !this.allowMovement);
     if (!this.allowMovement && document.pointerLockElement) document.exitPointerLock?.();
     this.boxEl.classList.remove("hidden");
     this.renderCurrentLine();
@@ -76,7 +66,6 @@ export class DialogueOverlayPresenter {
     this.textEl.textContent = en && line.enText ? line.enText : line.text;
     this.emitSpeaker(line.speaker);
     this.choicesEl.innerHTML = "";
-
     if (line.choices?.length) {
       if (this.tapHintEl) this.tapHintEl.style.display = "none";
       for (const choice of line.choices) {
@@ -84,33 +73,23 @@ export class DialogueOverlayPresenter {
         btn.className = "dialogue-choice-btn";
         btn.textContent = `💬 ${en && choice.enLabel ? choice.enLabel : choice.label}`;
         btn.addEventListener("click", () => {
-          choice.onSelect?.();
-          this.queue.shift();
+          choice.onSelect?.(); this.queue.shift();
           if (choice.replyText) this.queue.unshift({ speaker: choice.replySpeaker, text: choice.replyText, enText: choice.enReplyText });
           this.renderCurrentLine();
         });
         this.choicesEl.appendChild(btn);
       }
-    } else {
-      if (this.tapHintEl) this.tapHintEl.style.display = "block";
-    }
+    } else if (this.tapHintEl) this.tapHintEl.style.display = "block";
   }
 
   /** Advances to the next dialogue line or closes when complete. */
-  advance() {
-    if (!this.isOpen) return;
-    this.queue.shift();
-    this.renderCurrentLine();
-  }
+  advance() { if (this.isOpen) { this.queue.shift(); this.renderCurrentLine(); } }
 
   /** Closes the dialogue box and invokes the completion callback. */
   close() {
-    this.isOpen = false;
-    this.allowMovement = false;
-    this.boxEl.classList.add("hidden");
-    this.emitSpeaker(null);
-    const cb = this.onFinishCallback;
-    this.onFinishCallback = null;
-    cb?.();
+    this.isOpen = false; this.allowMovement = false;
+    document.body.classList.remove("is-dialogue-open");
+    this.boxEl.classList.add("hidden"); this.emitSpeaker(null);
+    const cb = this.onFinishCallback; this.onFinishCallback = null; cb?.();
   }
 }

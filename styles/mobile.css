@@ -9,7 +9,8 @@ button, canvas, .dialogue-box, .minimap-panel, .quest-panel, .tet-hud-layer, .in
 .minimap-panel { transform: scale(0.86); transform-origin: top left; }
 .quest-panel { transform: scale(0.88); transform-origin: top right; }
 
-.mobile-controls-layer { position: fixed; inset: 0; pointer-events: none; z-index: 26; }
+.mobile-controls-layer { position: fixed; inset: 0; pointer-events: none; z-index: 26; transition: opacity 0.16s; }
+body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none; }
 
 /* Bottom-Left AI-Illustrated Tet Virtual Joystick */
 .mobile-joystick-base {
@@ -46,10 +47,10 @@ button, canvas, .dialogue-box, .minimap-panel, .quest-panel, .tet-hud-layer, .in
 /* Bottom-Right Ergonomic Diagonal Thumb Arc (3 AI Tet Action Buttons) */
 .mobile-action-arc {
   position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
-  width: 196px;
-  height: 162px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 176px;
+  height: 150px;
   pointer-events: none;
 }
 
@@ -89,9 +90,9 @@ button, canvas, .dialogue-box, .minimap-panel, .quest-panel, .tet-hud-layer, .in
 .mobile-act-btn.active { opacity: 0.85; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85)); }
 
 /* Diagonal arc positions matching user sketch: Overview (bottom-inner) -> Sprint (mid) -> Jump (upper-right) */
-.mobile-act-btn.arc-overview { left: 10px; bottom: 8px; width: 52px; height: 52px; }
-.mobile-act-btn.arc-sprint { left: 68px; bottom: 52px; width: 56px; height: 56px; }
-.mobile-act-btn.arc-jump { right: 6px; bottom: 88px; width: 64px; height: 64px; }
+.mobile-act-btn.arc-overview { left: 8px; bottom: 8px; width: 50px; height: 50px; }
+.mobile-act-btn.arc-sprint { left: 62px; bottom: 48px; width: 54px; height: 54px; }
+.mobile-act-btn.arc-jump { right: 6px; bottom: 82px; width: 62px; height: 62px; }
 
 /* Hide desktop keyboard hints & reticle on touch devices */
 body.is-mobile-touch .tet-key-hints,
@@ -163,11 +164,12 @@ body.is-mobile-touch .tet-quick-drawer {
   .quest-objective { padding: 4px 8px; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .dialogue-box { width: min(94vw, 600px); min-height: 128px; bottom: 10px; padding: 18px 34px 16px; }
   .dialogue-text { font-size: 13.5px; line-height: 1.45; min-height: 32px; }
-  .interact-prompt, .door-prompt-button { bottom: 20px; font-size: 12.5px; padding: 8px 16px; }
+  .interact-prompt { bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(56vw, 320px); font-size: 12.5px; padding: 9px 15px; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 38; }
+  .door-prompt-button { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 54px); max-width: min(56vw, 320px); font-size: 12.5px; padding: 9px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 39; }
   .intro-title-screen h2 { font-size: 25px; }
   .intro-title-screen p { font-size: 12.5px; }
   .intro-subtitle { bottom: 16px !important; font-size: 13px; max-width: 90vw; }
-  .minigame-card { padding: 8px 14px; font-size: 12px; }
+  .minigame-card { padding: 8px 14px; font-size: 12px; max-width: 88vw; }
 }
 
 /* Mobile Orientation & Fullscreen Recovery Guard Overlay */

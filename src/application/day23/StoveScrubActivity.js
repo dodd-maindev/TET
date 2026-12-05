@@ -29,7 +29,7 @@ export class StoveScrubActivity {
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d"; playerCtrl.animState?.playClip("Walk", false, 0.9);
     this.hud.show(i18n.pick("🧽 Đang bước tới bếp chuẩn bị lau dọn…", "🧽 Walking to the kitchen stove…"), 0);
-    this.moveFn = (e) => this.handleMove(e); window.addEventListener("pointermove", this.moveFn);
+    this.moveFn = (e) => this.handleMove(e); window.addEventListener("pointermove", this.moveFn); window.addEventListener("pointerdown", this.moveFn); window.addEventListener("pointerdown", this.moveFn); window.addEventListener("pointerdown", this.moveFn);
   }
 
   /** Attaches a folded 3D sky-blue & cream kitchen cloth directly into the VRM right hand. */
@@ -88,7 +88,7 @@ export class StoveScrubActivity {
   /** Removes kitchen cloth prop, restores Idle, marks stove cleaned, and advances tet clock. */
   finish() {
     if (!this.isActive) return;
-    this.isActive = false; window.removeEventListener("pointermove", this.moveFn);
+    this.isActive = false; window.removeEventListener("pointermove", this.moveFn); window.removeEventListener("pointerdown", this.moveFn); window.removeEventListener("pointerdown", this.moveFn); window.removeEventListener("pointerdown", this.moveFn);
     if (this.cloth && this.clothParent) this.clothParent.remove(this.cloth);
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
     day23State.stoveCleaned = true; tetClockService.advanceTo(10 * 60);

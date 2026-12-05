@@ -47,3 +47,20 @@
   background: linear-gradient(90deg, #f59e0b, #fde047);
   transition: width 0.12s ease;
 }
+
+.minigame-action-btn {
+  align-self: center;
+  margin-top: 2px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #fde047;
+  background: linear-gradient(135deg, #b91c1c, #d97706);
+  color: #fffbeb;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.minigame-action-btn:active { transform: scale(0.95); }

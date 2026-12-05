@@ -28,44 +28,44 @@ export class RiverBoatCleanupActivity {
     if (rig) { rig.allowPointerLock = false; rig.pendingAutoLock = false; rig.isHoldingOverview = false; rig.overviewBlend = 0; rig.setMode("third", playerCtrl.vrm?.scene); }
     if (rig?.environment?.controls) rig.environment.controls.enabled = false;
     if (rig?.environment?.cameraTransition) { rig.environment.cameraTransition.desiredCameraPosition = null; rig.environment.cameraTransition.desiredTarget = null; }
-    if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
-    playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d"; playerCtrl.cameraLockedByActivity = true;
-    RiverBoatBoardingHelper.startBoarding(this);
+    if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false; playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d"; playerCtrl.cameraLockedByActivity = true; RiverBoatBoardingHelper.startBoarding(this);
     this.onKeyDown = (e) => { const k = e.key.toLowerCase(); if (e.repeat) return; if (k === "e") { e.preventDefault(); e.stopPropagation(); this.tryDisembark(); } else if (k === "escape") this.finishExit(true); else this.keys.add(k); };
-    this.onKeyUp = (e) => this.keys.delete(e.key.toLowerCase()); this.onPointerDown = (e) => RiverBoatScoopHelper.tryStartScoop(this, e, this.camera);
+    this.onKeyUp = (e) => this.keys.delete(e.key.toLowerCase()); this.onPointerDown = (e) => { if (!e.target?.closest?.(".minigame-action-btn, .mobile-joystick-base, .mobile-act-btn")) RiverBoatScoopHelper.tryStartScoop(this, e, this.camera); };
     window.addEventListener("keydown", this.onKeyDown); window.addEventListener("keyup", this.onKeyUp); window.addEventListener("pointerdown", this.onPointerDown);
   }
   /** Returns true when the sampan is within disembark range of the right bay or wooden pier. */
   isNearPier() { return Math.hypot(this.boat.position.x - DOCK_X, this.boat.position.z - DOCK_Z) <= 11.5 || Math.hypot(this.boat.position.x - 42.5, this.boat.position.z - 53.0) <= 10.5; }
-  /** Attempts smooth boat docking & walk-off disembarking when [E] is pressed. */
+  /** Attempts smooth boat docking & walk-off disembarking when [E] is pressed or tapped. */
   tryDisembark() {
     if (this.phase !== "rowing") return;
     const done = this.litter.filter((l) => l.userData.cleaned).length, total = this.litter.length || 6;
-    if (done >= total && !this.isNearPier()) { this.hud?.show(i18n.pick("🚣 Thuyền còn xa cầu gỗ! Chèo về sát cầu gỗ Bến Sông rồi nhấn [E] lên bờ nhé!", "🚣 Still far from the pier! Row back near the wooden pier, then press [E]!"), 100); return; }
+    if (done >= total && !this.isNearPier()) { this.hud?.show(i18n.pick("🚣 Thuyền còn xa cầu gỗ! Chèo về sát cầu gỗ Bến Sông rồi nhấn/chạm [E] lên bờ nhé!", "🚣 Still far from the pier! Row back near the wooden pier, then press/tap [E]!"), 100); return; }
     RiverBoatBoardingHelper.startDisembarking(this, DOCK_X, DOCK_Z, DOCK_YAW);
   }
-  /** Updates HUD banner only when cleaned count, near-trash count, or dock state changes. */
+  /** Updates HUD banner and tappable mobile dock button when cleaned count or pier proximity changes. */
   refreshHud() {
     if (this.phase !== "rowing") return;
     const done = this.litter.filter((l) => l.userData.cleaned).length, total = this.litter.length || 6, nearDock = this.isNearPier();
     const key = `${done}:${this.nearCount}:${nearDock ? 1 : 0}`; if (key === this._lastHudKey) return; this._lastHudKey = key;
-    if (done >= total) { this.hud?.show(nearDock ? i18n.pick("⚓ Đã cập sát cầu gỗ Bến Sông! Nhấn [E] lên bờ rồi báo Bác Lái Đò hoàn thành nhiệm vụ.", "⚓ Near the wooden pier! Press [E] to disembark and report to the Boatman.") : i18n.pick("✨ Đã vớt đủ 6/6 rác! Hãy tự chèo thuyền (WASD) về sát cầu gỗ Bến Sông rồi nhấn [E] lên bờ nhé!", "✨ Collected 6/6 litter! Row back to the pier with W/A/S/D, then press [E] to disembark!"), 100); return; }
-    const cue = this.nearCount > 0 ? i18n.pick(`🖱️ Tới gần rác rồi! Click chuột vào rác trên nước để vung vợt vớt (${done}/${total}) · [E]: Về bến`, `🖱️ Litter within reach! Click floating litter to scoop (${done}/${total})`) : i18n.pick(`🚣 Bác Lái Đò đứng lái sau · Đã vớt ${done}/${total} rác — Lái W/A/S/D tới gần rác rồi click chuột vớt · [E]: Về bến`, `🚣 Boatman rowing astern · Litter ${done}/${total} — Steer W/A/S/D near trash & click to scoop · [E]: Dock`);
-    this.hud?.show(cue, Math.round((done / total) * 100));
+    const dockAct = { label: i18n.pick("⚓ Về bến / Lên bờ [E]", "⚓ Dock / Disembark [E]"), onClick: () => this.tryDisembark() };
+    if (done >= total) { this.hud?.show(nearDock ? i18n.pick("⚓ Đã cập sát cầu gỗ Bến Sông! Nhấn/chạm [E] lên bờ rồi báo Bác Lái Đò hoàn thành.", "⚓ Near the pier! Press/tap [E] to disembark and report to Boatman.") : i18n.pick("✨ Đã vớt đủ 6/6 rác! Hãy chèo về sát cầu gỗ Bến Sông rồi lên bờ nhé!", "✨ Collected 6/6 litter! Row back to the wooden pier to disembark!"), 100, nearDock ? dockAct : null); return; }
+    const cue = this.nearCount > 0 ? i18n.pick(`🖱️ Tới gần rác rồi! Chạm/Click vào rác trên nước để vung vợt vớt (${done}/${total})`, `🖱️ Litter within reach! Tap/Click floating litter to scoop (${done}/${total})`) : i18n.pick(`🚣 Bác Lái Đò đứng lái sau · Đã vớt ${done}/${total} rác — Lái tới gần rác rồi chạm để vớt`, `🚣 Boatman rowing astern · Litter ${done}/${total} — Steer near trash & tap to scoop`); this.hud?.show(cue, Math.round((done / total) * 100), dockAct);
   }
   /** Plays a light Web Audio splash ping when scooping litter into the boat basket. */
   playSplash() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.14); g.gain.setValueAtTime(0.12, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.17); } catch (_) {} }
   /** Returns true when (x, z) is safely inside navigable river channel and clear of pier legs. */
   canFloatAt(x, z) { return Boolean(this.poly && WaterCollisionHelper.pointInPolygon(x, z, this.poly) && WaterCollisionHelper.closestPolygonPoint(x, z, this.poly).dist >= 2.1 && Math.hypot(x - 42.5, z - 53.0) >= 3.6); }
 
-  /** Drives boarding, sliding stern rowing, upright bow Sitting.fbx + net scoop, and steady chase cam. */
+  /** Drives boarding, keyboard/joystick boat steering, stern rowing, net scoop & chase cam. */
   update(dt, camera) {
     if (!this.isActive || !this.boat) return;
     this.camera = camera;
     if (this.phase === "boarding") { RiverBoatBoardingHelper.updateBoarding(this, dt, camera); return; }
     if (this.phase === "disembarking") { RiverBoatBoardingHelper.updateDisembarking(this, dt, camera); return; }
-    const fwd = (this.keys.has("w") || this.keys.has("arrowup") ? 1 : 0) - (this.keys.has("s") || this.keys.has("arrowdown") ? 1 : 0);
-    const turn = (this.keys.has("a") || this.keys.has("arrowleft") ? 1 : 0) - (this.keys.has("d") || this.keys.has("arrowright") ? 1 : 0);
+    const kbFwd = (this.keys.has("w") || this.keys.has("arrowup") ? 1 : 0) - (this.keys.has("s") || this.keys.has("arrowdown") ? 1 : 0);
+    const kbTurn = (this.keys.has("a") || this.keys.has("arrowleft") ? 1 : 0) - (this.keys.has("d") || this.keys.has("arrowright") ? 1 : 0);
+    const va = this.playerCtrl?.input?.virtualAxes || { fwd: 0, strafe: 0 };
+    const fwd = Math.max(-1, Math.min(1, kbFwd + (va.fwd || 0))), turn = Math.max(-1, Math.min(1, kbTurn - (va.strafe || 0)));
     this.speed += (fwd * 7.2 - this.speed) * Math.min(1, dt * 3.4); this.boat.rotation.y += turn * (1.25 - Math.min(0.35, Math.abs(this.speed) * 0.04)) * dt;
     const vx = Math.sin(this.boat.rotation.y) * this.speed * dt, vz = Math.cos(this.boat.rotation.y) * this.speed * dt;
     if (this.canFloatAt(this.boat.position.x + vx, this.boat.position.z + vz)) { this.boat.position.x += vx; this.boat.position.z += vz; }
