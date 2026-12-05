@@ -53,7 +53,7 @@ export class TetHudBarPresenter {
 
   /** Renders live music volume, fullscreen toggle, and VI/EN language settings inside the quick drawer. */
   renderSettings() {
-    const vol = Math.round((this.villageMusic?.audio?.volume ?? 0.5) * 100);
+    const vol = Math.round((this.villageMusic?.targetVolume ?? this.villageMusic?.audio?.volume ?? 0.5) * 100);
     this.drawer.innerHTML = `
       <div class="tet-drawer-title"><span>⚙️ ${i18n.t("hud.settingsTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
       <div class="tet-vol-row"><span>🌐 ${i18n.t("hud.lang")}</span>
@@ -72,7 +72,7 @@ export class TetHudBarPresenter {
     document.getElementById("bgm-vol-slider")?.addEventListener("input", (e) => {
       const v = Number(e.target.value);
       const valEl = document.getElementById("bgm-vol-val"); if (valEl) valEl.textContent = `${v}%`;
-      if (this.villageMusic?.audio) this.villageMusic.audio.volume = v / 100;
+      if (this.villageMusic?.setVolume) this.villageMusic.setVolume(v / 100); else if (this.villageMusic?.audio) this.villageMusic.audio.volume = v / 100;
     });
   }
 }

@@ -79,7 +79,7 @@ application.setLoadingScreen(loadingScreen);
 application.setInteriorController(new HouseInteriorController({
   environment: application.environment, renderer: application.environment.renderer, camera: application.environment.camera,
   villageScene: application.environment.scene, loadingScreen, villageMusic,
-  onWakeDay23: () => { day23State.activateDay23(); application.day23Coordinator?.ensureInitialized(); application.setAtmosphere(false); minimap.refreshBackdrop(); application.interiorController?.refreshForDay23?.(); },
+  onWakeDay23: () => { day23State.activateDay23(); application.day23Coordinator?.ensureInitialized(); application.setAtmosphere(false); minimap.refreshBackdrop(); application.interiorController?.refreshForDay23?.(); villageMusic.start("/music/chapter/day_22/Tet Homecoming.mp3", null, 1800); },
 }));
 application.setCameraObserver((pos, target, playerPose, questTarget) => minimap.updateCamera(pos, target, playerPose, questTarget));
 
