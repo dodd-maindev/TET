@@ -16,6 +16,7 @@ export class MobileViewportGuard {
     const onViewportChange = () => {
       this.application?.handleResize();
       setTimeout(() => this.application?.handleResize(), 200);
+      setTimeout(() => this.application?.handleResize(), 520);
       if (this.isMobile) this.evaluate();
     };
     window.addEventListener("orientationchange", onViewportChange);
@@ -58,6 +59,7 @@ export class MobileViewportGuard {
       await FullscreenService.requestFullscreen();
       this.application?.handleResize();
       setTimeout(() => { this.application?.handleResize(); this.evaluate(); }, 220);
+      setTimeout(() => this.application?.handleResize(), 520);
     });
   }
 

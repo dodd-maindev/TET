@@ -15,22 +15,22 @@ body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none;
 /* Bottom-Left AI-Illustrated Tet Virtual Joystick */
 .mobile-joystick-base {
   position: fixed;
-  left: max(22px, env(safe-area-inset-left));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  width: 122px;
-  height: 122px;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 114px;
+  height: 114px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: auto;
   touch-action: none;
-  opacity: 0.52;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
+  opacity: 0.72;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
   transition: opacity 0.15s, filter 0.15s;
 }
 .mobile-joystick-base.active {
-  opacity: 0.82;
+  opacity: 0.94;
   filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.55));
 }
 .mobile-joy-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -39,18 +39,18 @@ body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none;
   width: 54px;
   height: 54px;
   pointer-events: none;
-  transition: transform 0.04s linear;
+  will-change: transform;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.52));
 }
 .mobile-knob-art { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-/* Bottom-Right Ergonomic Diagonal Thumb Arc (3 AI Tet Action Buttons) */
+/* Bottom-Right Ergonomic Quarter-Arc Thumb Cluster (Jump / Sprint / Overview) */
 .mobile-action-arc {
   position: fixed;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  width: 176px;
-  height: 150px;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 148px;
+  height: 152px;
   pointer-events: none;
 }
 
@@ -58,7 +58,7 @@ body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none;
   position: absolute;
   padding: 0;
   border: none;
-  background: transparent;
+  background: rgba(36, 10, 8, 0.30);
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -69,16 +69,20 @@ body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.36;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
+  opacity: 0.84;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.42));
   transition: transform 0.12s, filter 0.15s, opacity 0.15s;
 }
 .mobile-act-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
 .mobile-act-btn span {
   position: absolute;
-  bottom: -14px;
+  bottom: -15px;
   left: 50%;
   transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(24, 8, 6, 0.70);
   font-size: 9.5px;
   font-weight: 700;
   color: #fef3c7;
@@ -86,13 +90,13 @@ body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none;
   white-space: nowrap;
   pointer-events: none;
 }
-.mobile-act-btn:active { transform: scale(0.91); opacity: 0.82; }
-.mobile-act-btn.active { opacity: 0.85; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85)); }
+.mobile-act-btn:active { transform: scale(0.91); opacity: 0.98; }
+.mobile-act-btn.active { opacity: 0.98; filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85)); }
 
-/* Diagonal arc positions matching user sketch: Overview (bottom-inner) -> Sprint (mid) -> Jump (upper-right) */
-.mobile-act-btn.arc-overview { left: 8px; bottom: 8px; width: 50px; height: 50px; }
-.mobile-act-btn.arc-sprint { left: 62px; bottom: 48px; width: 54px; height: 54px; }
-.mobile-act-btn.arc-jump { right: 6px; bottom: 82px; width: 62px; height: 62px; }
+/* Quarter-arc: Jump at bottom-right thumb anchor, Sprint inner-left, Overview perched cleanly above */
+.mobile-act-btn.arc-jump { right: 8px; bottom: 16px; left: auto; width: 58px; height: 58px; }
+.mobile-act-btn.arc-sprint { right: 78px; bottom: 26px; left: auto; width: 54px; height: 54px; }
+.mobile-act-btn.arc-overview { right: 14px; bottom: 92px; left: auto; width: 46px; height: 46px; }
 
 /* Hide desktop keyboard hints & reticle on touch devices */
 body.is-mobile-touch .tet-key-hints,
@@ -134,42 +138,75 @@ body.is-mobile-touch .quest-objective {
   overflow: hidden;
 }
 
+body.is-mobile-touch #hud-menu-btn,
+body.is-mobile-touch .tet-circle-label { display: none; }
 body.is-mobile-touch .tet-action-bar {
   position: fixed;
-  top: max(8px, env(safe-area-inset-top));
+  top: max(6px, env(safe-area-inset-top));
   bottom: auto;
   right: auto;
   left: 50%;
-  transform: translateX(-50%) scale(0.76);
+  transform: translateX(-50%);
   transform-origin: top center;
   gap: 10px;
-  opacity: 0.45;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(54, 12, 12, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  opacity: 0.90;
   transition: opacity 0.15s;
 }
-body.is-mobile-touch .tet-action-bar:active { opacity: 0.9; }
+body.is-mobile-touch .tet-circle-art { width: 32px; height: 32px; }
+body.is-mobile-touch .tet-action-bar:active { opacity: 1; }
+body.is-mobile-touch .tet-fps-badge { left: max(8px, env(safe-area-inset-left)); top: 162px; font-size: 10px; padding: 2px 7px; }
 
 body.is-mobile-touch .tet-quick-drawer {
-  top: 68px;
+  top: 52px;
   bottom: auto;
   right: auto;
   left: 50%;
   transform: translateX(-50%);
   width: min(86vw, 320px);
 }
+body.is-mobile-touch.has-minigame-hud .tet-action-bar { opacity: 0; pointer-events: none; }
+body.is-mobile-touch .minigame-modal { top: max(6px, env(safe-area-inset-top)); }
+body.is-mobile-touch .minigame-card {
+  min-width: 0; width: max-content; max-width: min(62vw, 290px);
+  padding: 5px 11px 6px; border-radius: 14px; gap: 4px;
+}
+body.is-mobile-touch .minigame-card.has-action { padding: 4px 10px; gap: 7px; border-radius: 999px; max-width: min(64vw, 310px); }
+body.is-mobile-touch .minigame-card.has-action .minigame-progress-track { width: 44px; height: 4px; }
+body.is-mobile-touch .minigame-card.has-action .activity-label { white-space: nowrap; font-size: 10.5px; }
+body.is-mobile-touch .activity-label { font-size: 10.5px; line-height: 1.25; }
+body.is-mobile-touch .minigame-progress-track { height: 4px; }
+body.is-mobile-touch .minigame-action-btn { margin-top: 1px; padding: 3px 10px; font-size: 10.5px; }
+body.is-mobile-touch .minigame-card.has-action .minigame-action-btn { margin-top: 0; }
 
 @media (max-width: 960px), (max-height: 520px) {
   .minimap-panel { top: 8px; left: 8px; transform: scale(0.54); transform-origin: top left; }
+  .tet-fps-badge { left: max(8px, env(safe-area-inset-left)); top: 162px; font-size: 10px; padding: 2px 7px; }
   .quest-panel { top: 8px; right: 8px; width: 380px; max-width: none; padding: 10px 14px; gap: 4px; transform: scale(0.60); transform-origin: top right; }
   .quest-sublist { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
   .quest-objective { padding: 4px 8px; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .dialogue-box { width: min(94vw, 600px); min-height: 128px; bottom: 10px; padding: 18px 34px 16px; }
   .dialogue-text { font-size: 13.5px; line-height: 1.45; min-height: 32px; }
-  .interact-prompt { bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(56vw, 320px); font-size: 12.5px; padding: 9px 15px; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 38; }
-  .door-prompt-button { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 54px); max-width: min(56vw, 320px); font-size: 12.5px; padding: 9px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 39; }
-  .intro-title-screen h2 { font-size: 25px; }
-  .intro-title-screen p { font-size: 12.5px; }
+  .interact-prompt { bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(46vw, 285px); font-size: 12px; padding: 8px 14px; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 38; }
+  .door-prompt-button { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 54px); max-width: min(46vw, 285px); font-size: 12px; padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 39; }
+  .intro-title-screen { gap: 7px; padding: 10px 16px; justify-content: center; }
+  .intro-title-screen h2 { font-size: 23px; }
+  .intro-title-screen p { font-size: 12px; }
+  .player-name-input { margin-top: 2px; padding: 7px 14px; font-size: 13px; }
+  .start-intro-button { margin-top: 2px; padding: 9px 22px; font-size: 13.5px; }
   .intro-subtitle { bottom: 16px !important; font-size: 13px; max-width: 90vw; }
-  .minigame-card { padding: 8px 14px; font-size: 12px; max-width: 88vw; }
+  .minigame-modal { top: max(6px, env(safe-area-inset-top)); }
+  .minigame-card { min-width: 0; width: max-content; max-width: min(62vw, 290px); padding: 5px 11px 6px; border-radius: 14px; gap: 4px; }
+  .minigame-card.has-action { padding: 4px 10px; gap: 7px; border-radius: 999px; max-width: min(64vw, 310px); }
+  .minigame-card.has-action .minigame-progress-track { width: 44px; height: 4px; }
+  .minigame-card.has-action .activity-label { white-space: nowrap; font-size: 10.5px; }
+  .activity-label { font-size: 10.5px; line-height: 1.25; }
+  .minigame-progress-track { height: 4px; }
+  .minigame-action-btn { margin-top: 1px; padding: 3px 10px; font-size: 10.5px; }
+  .minigame-card.has-action .minigame-action-btn { margin-top: 0; }
 }
 
 /* Mobile Orientation & Fullscreen Recovery Guard Overlay */

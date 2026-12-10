@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { TetWaterShaderFactory } from "../infrastructure/TetWaterShaderFactory.js";
 import { TetSkyDomeFactory } from "../infrastructure/TetSkyDomeFactory.js";
 import { PondKoiSteeringController } from "./PondKoiSteeringController.js";
@@ -6,45 +7,73 @@ import { PondSwimVfxController } from "./PondSwimVfxController.js";
 import { RiverWildlifeController } from "./RiverWildlifeController.js";
 
 /**
- * Updates ambient village animations including organic free-roaming Koi, pond frogs on lotus pads,
- * 3-part swim water trail VFX, water clock, sky dome, boat, petals, and lanterns.
+ * Updates ambient village animations with distance culling for pond wildlife, petals, and lanterns.
  */
 export class VillageAnimationSystem {
-  /** Initializes animation targets, Koi/Frog AI controllers, and soft swim water VFX. */
+  /** Initializes animation targets, cached world positions, Koi/Frog AI, and soft swim water VFX. */
   constructor({ scene = null, carpList, boat, petals, swayTargets, twinkleMats = [] }) {
     this.scene = scene; this.carpList = carpList; this.boat = boat;
     this.petals = petals; this.swayTargets = swayTargets; this.twinkleMats = twinkleMats;
-    this.elapsed = 0;
-    const wildlife = scene?.userData?.pondWildlife;
+    this.elapsed = 0; this._pondVisible = true; this._gardenVisible = true; this._petalDummy = new THREE.Object3D();
+    const wildlife = scene?.userData?.pondWildlife; this.wildlife = wildlife;
+    this._swayCoords = swayTargets.map((s) => {
+      const wp = new THREE.Vector3(); s.updateWorldMatrix(true, false); s.getWorldPosition(wp); return [wp.x, wp.z];
+    });
     this.koiCtrl = new PondKoiSteeringController(carpList, wildlife?.bounds, wildlife?.lotusPads || [], wildlife?.frogs || []);
     this.frogCtrl = new PondFrogBehaviorController(wildlife?.frogs || [], wildlife?.lotusPads || [], wildlife?.bounds, carpList);
     this.swimVfx = scene ? new PondSwimVfxController(scene, carpList, wildlife?.frogs || [], this.frogCtrl) : null;
     this.riverWildlife = scene ? new RiverWildlifeController(scene) : null;
   }
 
-  /** Advances all ambient world animations, organic fish/frog AI, and soft water trail VFX. */
+  /** Toggles dynamic pond wildlife mesh visibility when entering or leaving pond render range. */
+  setPondVisible(visible) {
+    if (this._pondVisible === visible) return;
+    this._pondVisible = visible;
+    for (const c of this.carpList) c.visible = visible;
+    for (const f of (this.wildlife?.frogs || [])) f.visible = visible;
+    for (const p of (this.wildlife?.lotusPads || [])) if (p.mesh) p.mesh.visible = visible;
+    if (this.swimVfx?.root) this.swimVfx.root.visible = visible;
+  }
+
+  /** Advances ambient world animations with distance culling for pond, spring garden, and lanterns. */
   update(deltaSeconds, playerPose = null, isOverview = false) {
     this.elapsed += deltaSeconds;
     const nearPond = !playerPose || isOverview || Math.hypot(playerPose.x + 8, playerPose.z - 46) <= 62;
-    const nearRiver = !playerPose || isOverview || Math.hypot(playerPose.x - 46, playerPose.z - 55) <= 68;
+    this.setPondVisible(nearPond);
     if (nearPond) {
       this.koiCtrl.update(deltaSeconds);
       this.frogCtrl.update(deltaSeconds, this.elapsed);
       this.swimVfx?.update(deltaSeconds, this.elapsed);
     }
+    const nearRiver = !playerPose || isOverview || Math.hypot(playerPose.x - 46, playerPose.z - 55) <= 68;
     if (nearRiver) this.riverWildlife?.update(deltaSeconds, this.boat?.userData?.activeWake || null);
 
     if (this.boat && !this.boat.userData?.isControlled) {
       this.boat.position.y = 0.34 + Math.sin(this.elapsed * 1.8) * 0.05;
       this.boat.rotation.z = Math.sin(this.elapsed * 1.3) * 0.032;
     }
-    for (const petal of this.petals) {
-      petal.position.y -= deltaSeconds * petal.userData.speed;
-      petal.position.x += Math.sin(this.elapsed * 2 + petal.userData.phase) * 0.008;
-      petal.rotation.x += deltaSeconds * 1.4;
-      if (petal.position.y < 0.1) petal.position.y = 5.0;
+    const nearGarden = !playerPose || isOverview || Math.hypot(playerPose.x + 54, playerPose.z + 40) <= 58;
+    const pMesh = this.petals[0], pData = pMesh?.isInstancedMesh ? pMesh.userData?.petalData : null;
+    if (this._gardenVisible !== nearGarden) { this._gardenVisible = nearGarden; for (const p of this.petals) p.visible = nearGarden; }
+    if (nearGarden && pData) {
+      for (let i = 0; i < pData.length; i += 1) {
+        const d = pData[i];
+        d.y -= deltaSeconds * d.speed; if (d.y < 0.1) d.y = 5.0;
+        d.x += Math.sin(this.elapsed * 2 + d.phase) * 0.008; d.rx += deltaSeconds * 1.4;
+        this._petalDummy.position.set(d.x, d.y, d.z); this._petalDummy.rotation.set(d.rx, 0, 0); this._petalDummy.updateMatrix();
+        pMesh.setMatrixAt(i, this._petalDummy.matrix);
+      }
+      pMesh.instanceMatrix.needsUpdate = true;
+    } else if (nearGarden) {
+      for (const petal of this.petals) { petal.position.y -= deltaSeconds * petal.userData.speed; petal.position.x += Math.sin(this.elapsed * 2 + petal.userData.phase) * 0.008; petal.rotation.x += deltaSeconds * 1.4; if (petal.position.y < 0.1) petal.position.y = 5.0; }
     }
-    this.swayTargets.forEach((lantern, idx) => { lantern.rotation.z = Math.sin(this.elapsed * 2.1 + idx) * 0.06; });
+    for (let i = 0; i < this.swayTargets.length; i += 1) {
+      if (playerPose && !isOverview) {
+        const dx = playerPose.x - this._swayCoords[i][0], dz = playerPose.z - this._swayCoords[i][1];
+        if (dx * dx + dz * dz > 2025) continue;
+      }
+      this.swayTargets[i].rotation.z = Math.sin(this.elapsed * 2.1 + i) * 0.06;
+    }
     for (const item of this.twinkleMats) item.mat.emissiveIntensity = 0.85 + Math.sin(this.elapsed * 3.8 + item.phase) * 0.65;
     TetWaterShaderFactory.updateTime(this.scene, this.elapsed);
     TetSkyDomeFactory.updateTime(this.scene, this.elapsed);

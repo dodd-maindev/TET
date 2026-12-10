@@ -19,7 +19,7 @@ export class PlayerCharacterController {
     this.cameraRig = new PlayerCameraRig(environment); this.vrmLoader = new VrmCharacterLoader();
     this.vrm = null; this.animState = null; this.nameplate = null; this.contactShadow = null; this.playerName = "Người Con Xa Quê";
     this.isIndoor = false; this.posture = "stand"; this.seatPlan = null; this.cameraLockedByActivity = false; this.isMovementLocked = false;
-    this.velocity = new THREE.Vector3(); this.elapsed = 0; this.isTalking = false;
+    this.velocity = new THREE.Vector3(); this._zeroVel = new THREE.Vector3(); this.elapsed = 0; this.isTalking = false; this._gx = Infinity; this._gz = Infinity; this._gy = 0;
     this.input = new PlayerInputHandler({
       onMoveKey: () => {
         if (!this.cameraLockedByActivity && !this.isMovementLocked && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
@@ -57,7 +57,12 @@ export class PlayerCharacterController {
     const tYaw = Math.atan2(dir.x, dir.z);
     this.vrm.scene.rotation.y += Math.atan2(Math.sin(tYaw - this.vrm.scene.rotation.y), Math.cos(tYaw - this.vrm.scene.rotation.y)) * Math.min(1, dt * rate);
   }
-  /** Updates accelerated movement, smooth seat transitions, OBB collision, animations, and VRM physics. */
+  /** Synchronizes the third-person camera rig cleanly after all collisions are resolved. */
+  syncCamera(dt) {
+    if (!this.vrm || this.cameraLockedByActivity || this.posture !== "stand") return;
+    this.cameraRig.update(this.vrm.scene.position, this.velocity.length(), dt, this.vrm.scene);
+  }
+  /** Updates accelerated movement, smooth seat transitions, cached ground height, animations, and VRM physics. */
   update(dt) {
     if (!this.vrm) return;
     this.elapsed += dt; if (this.contactShadow) this.contactShadow.visible = this.posture === "stand";
@@ -72,19 +77,22 @@ export class PlayerCharacterController {
     const { isSprinting } = this.input.getAxes(), jumpState = this.animState?.getJumpMotionState() || { isJumping: false, airborneFactor: 0 };
     if (jumpState.isJumping) {
       if (this.jumpDir) this.turnToward(this.jumpDir, 16, dt);
-      if (jumpState.airborneFactor > 0) this.velocity.copy(this.jumpDir || new THREE.Vector3()).multiplyScalar(4.5); else this.velocity.set(0, 0, 0);
+      if (jumpState.airborneFactor > 0) this.velocity.copy(this.jumpDir || this._zeroVel).multiplyScalar(4.5); else this.velocity.set(0, 0, 0);
     } else if (this.isMovementLocked || this.animState?.isBowing()) {
       this.velocity.set(0, 0, 0);
     } else {
-      const desiredDir = this.getInputDirection(), targetVel = desiredDir.lengthSq() > 0 ? desiredDir.normalize().multiplyScalar(isSprinting ? 4.6 : 2.25) : new THREE.Vector3();
+      const desiredDir = this.getInputDirection(), targetVel = desiredDir.lengthSq() > 0 ? desiredDir.normalize().multiplyScalar(isSprinting ? 4.6 : 2.25) : this._zeroVel;
       this.velocity.lerp(targetVel, Math.min(1, dt * (targetVel.lengthSq() > 0 ? 7.5 : 10.0)));
     }
     const speed = this.velocity.length(), p = this.vrm.scene.position;
     if (speed > 0.08) { p.addScaledVector(this.velocity, dt); if (!this.isIndoor) this.collisionSystem?.resolvePosition(p, 0.36); if (!jumpState.isJumping) this.turnToward(this.velocity, 10, dt); }
-    if (!this.isIndoor) p.y += ((this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0) - p.y) * Math.min(1, dt * 18);
+    if (!this.isIndoor) {
+      if (Math.hypot(p.x - this._gx, p.z - this._gz) > 0.12) { this._gx = p.x; this._gz = p.z; this._gy = this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0; }
+      p.y += (this._gy - p.y) * Math.min(1, dt * 18);
+    }
     PlayerLocomotionAudioHelper.update(this, dt, speed, isSprinting, jumpState.isJumping);
     this.animState?.update(dt, speed, isSprinting); PlayerCarryPropHelper.syncCarpBasinCarry(this, speed, this.elapsed);
-    if (!this.cameraLockedByActivity) this.cameraRig.update(p, speed, dt, this.vrm.scene);
+    if (this.isIndoor) this.syncCamera(dt);
     VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalking);
   }
 }

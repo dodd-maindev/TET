@@ -30,8 +30,7 @@ export class Day23VillageNpcsAndSpots {
     const tears = new THREE.Group(), tMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88 });
     for (const sx of [-0.055, 0.055]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), tMat); d.scale.set(0.8, 1.4, 0.8); d.position.set(sx, -0.02, 0.165); tears.add(d); }
     npcs.beBi.limbs?.head?.add(tears); npcs.beBi.tearsGroup = tears;
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0xe7c888, roughness: 0.78, side: THREE.DoubleSide });
-    const nonLa = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.14, 14, 1, true), hatMat);
+    const nonLa = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.14, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0xe7c888, roughness: 0.78, side: THREE.DoubleSide }));
     nonLa.position.set(0, 0.20, 0); npcs.laiDo.limbs?.head?.add(nonLa);
     const scarfMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85 });
     const scarfNeck = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.024, 6, 14), scarfMat);
@@ -58,7 +57,10 @@ export class Day23VillageNpcsAndSpots {
       if (!n.onBoat && n.boatWalkPhase !== "walking_to_boat") n.update(dt, playerPose);
     }
     if (playerCtrl?.posture === "stand") DynamicBodyCollisionResolver.resolvePlayerAgainstNpcs(playerCtrl?.vrm?.scene?.position, playerCtrl.velocity, visibleNpcs, 0.72);
-
+    const hasExtra = extraSpots.some(Boolean);
+    this._spotTimer = (this._spotTimer || 0) - dt;
+    if (!hasExtra && !this._hadExtra && this._spotTimer > 0) return this._cachedSpot;
+    this._hadExtra = hasExtra; this._spotTimer = 0.066;
     const pSpot = props?.pinwheelSpot || { x: -15.5, z: -9.5 };
     const boatLabel = day23State.boatCleanupAccepted && day23State.litterCleaned >= 6 && !day23State.riverCleaned ? i18n.pick("Báo Bác Lái Đò đã vớt sạch rác trên sông", "Report river cleanup finished to Boatman") : i18n.pick("Trò chuyện với Bác Lái Đò", "Talk to the River Boatman");
     const cand = [
@@ -78,11 +80,8 @@ export class Day23VillageNpcsAndSpots {
       day23State.boatCleanupAccepted && !day23State.riverCleaned && day23State.litterCleaned < 6 && { type: "boat-cleanup", x: 41.8, z: 56.4, r: 3.6, label: i18n.pick("🚣 Lên đò cùng Bác Lái Đò vớt rác trên sông", "🚣 Step onto sampan boat to clean river litter") },
     ].filter(Boolean);
     let best = null, minD = Infinity;
-    for (const c of cand) {
-      const d = Math.hypot(playerPose.x - c.x, playerPose.z - c.z);
-      if (d < (c.r ?? 3.5) && (c.prio ? (!best?.prio || d < minD) : (!best?.prio && d < minD))) { minD = d; best = c; }
-    }
-    return best;
+    for (const c of cand) { const d = Math.hypot(playerPose.x - c.x, playerPose.z - c.z); if (d < (c.r ?? 3.5) && (c.prio ? (!best?.prio || d < minD) : (!best?.prio && d < minD))) { minD = d; best = c; } }
+    return (this._cachedSpot = best);
   }
 
   /** Enforces solid collision against outdoor Mom, Dad, Photographer NPC, and camera gear props. */

@@ -102,8 +102,8 @@ export class MinimapPresenter {
   refreshBackdrop() { this.renderer.setBackdropCanvas(this.application.captureMinimapSnapshot()); }
   /** Re-renders the minimap at a smooth 20 FPS cadence (instant on hover) to save 2D canvas CPU. */
   updateCamera(cameraPos, cameraTarget, playerPose, questTarget) {
-    const now = performance.now();
-    if (!this.hoveredItem && now - this.lastRenderTime < 50) return;
+    const now = performance.now(), minGap = document.body?.classList?.contains("is-mobile-touch") ? 100 : 50;
+    if (!this.hoveredItem && now - this.lastRenderTime < minGap) return;
     this.lastRenderTime = now;
     this.renderer.render({
       zones: this.zones, homes: this.homes, hoveredId: this.hoveredItem?.id || null,

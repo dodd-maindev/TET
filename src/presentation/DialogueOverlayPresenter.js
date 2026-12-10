@@ -34,7 +34,11 @@ export class DialogueOverlayPresenter {
   /** Shows or hides the lower-center interaction prompt pill with an optional key badge. */
   setPrompt(label, keyCap = "F") {
     if (!this.promptEl) return;
-    if (!label || this.isOpen) { this.promptEl.classList.add("hidden"); return; }
+    const hidden = !label || this.isOpen;
+    const sig = hidden ? "" : `${keyCap}|${label}`;
+    if (this._lastPromptSig === sig) return;
+    this._lastPromptSig = sig;
+    if (hidden) { this.promptEl.classList.add("hidden"); return; }
     if (this.promptKeyEl) this.promptKeyEl.textContent = keyCap;
     this.promptTextEl.textContent = label;
     this.promptEl.classList.remove("hidden");

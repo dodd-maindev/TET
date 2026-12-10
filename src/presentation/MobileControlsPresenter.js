@@ -37,19 +37,22 @@ export class MobileControlsPresenter {
 
   /** Tracks left-thumb joystick drags and forwards smooth analog axes to PlayerInputHandler. */
   bindJoystick() {
-    const updateStick = (touch) => {
+    const setJoyCenter = () => {
       const rect = this.joyBase.getBoundingClientRect();
-      const dx = touch.clientX - (rect.left + rect.width / 2), dy = touch.clientY - (rect.top + rect.height / 2);
+      this.joyCx = rect.left + rect.width / 2; this.joyCy = rect.top + rect.height / 2;
+    };
+    const updateStick = (touch) => {
+      const dx = touch.clientX - this.joyCx, dy = touch.clientY - this.joyCy;
       const dist = Math.hypot(dx, dy), clamped = Math.min(this.joyMaxR, dist);
       const nx = dist > 0.01 ? (dx / dist) * (clamped / this.joyMaxR) : 0;
       const ny = dist > 0.01 ? (dy / dist) * (clamped / this.joyMaxR) : 0;
-      this.joyKnob.style.transform = `translate(${nx * this.joyMaxR}px, ${ny * this.joyMaxR}px)`;
+      this.joyKnob.style.transform = `translate3d(${nx * this.joyMaxR}px, ${ny * this.joyMaxR}px, 0)`;
       this.application?.playerController?.input?.setVirtualAxes(-ny, nx, this.sprintHeld);
     };
     this.joyBase.addEventListener("touchstart", (e) => {
       if (this.joyTouchId !== null) return;
       const t = e.changedTouches[0]; this.joyTouchId = t.identifier;
-      this.joyBase.classList.add("active"); updateStick(t); e.preventDefault();
+      setJoyCenter(); this.joyBase.classList.add("active"); updateStick(t); e.preventDefault();
     }, { passive: false });
     window.addEventListener("touchmove", (e) => {
       for (const t of e.changedTouches) if (t.identifier === this.joyTouchId) { updateStick(t); return; }
@@ -57,7 +60,7 @@ export class MobileControlsPresenter {
     const endJoy = (e) => {
       for (const t of e.changedTouches) if (t.identifier === this.joyTouchId) {
         this.joyTouchId = null; this.joyBase.classList.remove("active");
-        this.joyKnob.style.transform = "translate(0px, 0px)";
+        this.joyKnob.style.transform = "translate3d(0px, 0px, 0)";
         this.application?.playerController?.input?.setVirtualAxes(0, 0, false);
       }
     };

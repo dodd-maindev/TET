@@ -1,7 +1,7 @@
 /* Sleek non-intrusive floating 3D activity progress pill (replaces old full-screen modal) */
 .minigame-modal {
   position: fixed;
-  top: 22px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 46;
@@ -64,3 +64,6 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 .minigame-action-btn:active { transform: scale(0.95); }
+.minigame-card.has-action { flex-direction: row; align-items: center; min-width: 0; max-width: 92vw; padding: 6px 12px; gap: 10px; }
+.minigame-card.has-action .minigame-progress-track { width: 72px; flex-shrink: 0; }
+.minigame-card.has-action .minigame-action-btn { margin-top: 0; white-space: nowrap; flex-shrink: 0; }

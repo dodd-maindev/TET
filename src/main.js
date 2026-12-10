@@ -14,14 +14,13 @@ import { MobileViewportGuard } from "./presentation/MobileViewportGuard.js";
 import { FullscreenService } from "./infrastructure/FullscreenService.js";
 import { day23State } from "./domain/day23/Day23StateService.js";
 import { i18n } from "./infrastructure/i18n/LocalizationService.js";
+import { FpsMonitorPresenter } from "./presentation/FpsMonitorPresenter.js";
 
 const viewport = document.getElementById("viewport-container");
 const application = new VillageMapApplication(viewport);
-const minimap = new MinimapPresenter(application);
-const introOverlay = new IntroOverlayPresenter();
-const loadingScreen = new LoadingScreenPresenter();
-const villageMusic = new VillageMusicController();
-const tetHud = new TetHudBarPresenter({ villageMusic, application });
+const minimap = new MinimapPresenter(application), introOverlay = new IntroOverlayPresenter(), loadingScreen = new LoadingScreenPresenter();
+const villageMusic = new VillageMusicController(), fpsMonitor = new FpsMonitorPresenter(application);
+const tetHud = new TetHudBarPresenter({ villageMusic, application, fpsMonitor });
 new TetClockHudPresenter();
 const cinemaHud = new Day22MiniGamePresenter();
 new GameCursorPresenter();
@@ -35,6 +34,7 @@ i18n.applyDom();
 
 let isEnteringVillage = false;
 let villageReadyPromise = null;
+const tryEnter = () => (isEnteringVillage ? false : (isEnteringVillage = true));
 
 /** Ensures the village map & player VRM are built in the background (idempotent). */
 function ensureVillageReady() {
@@ -50,8 +50,7 @@ function ensureVillageReady() {
 
 /** Smoothly masks the intro-to-village switch behind the Tet loading screen. */
 async function enterVillageSmoothly(skipRequested) {
-  if (isEnteringVillage) return;
-  isEnteringVillage = true;
+  if (!tryEnter()) return;
   await loadingScreen.runTransition(
     i18n.pick("Đang về tới Làng Tết...", "Arriving at Tet Village..."),
     i18n.pick("Mở cổng làng và chuẩn bị không khí đón xuân", "Opening the village gate for the New Year"),
@@ -76,6 +75,7 @@ introOverlay.bindEvents((name) => beginIntro(name, false), (name) => beginIntro(
 
 application.setIntroController(introController);
 application.setLoadingScreen(loadingScreen);
+application.setFpsMonitor(fpsMonitor);
 application.setInteriorController(new HouseInteriorController({
   environment: application.environment, renderer: application.environment.renderer, camera: application.environment.camera,
   villageScene: application.environment.scene, loadingScreen, villageMusic,

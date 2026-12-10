@@ -4,8 +4,12 @@ import * as THREE from "three";
  * Generates painterly foliage and bark textures plus curved branching trunks for natural trees.
  */
 export class OrganicTreeHelper {
-  /** Creates a painterly leaf-dapple CanvasTexture to eliminate smooth plastic shading. */
+  static _foliageCache = new Map();
+
+  /** Creates a cached painterly leaf-dapple CanvasTexture to eliminate smooth plastic shading. */
   static createFoliageTexture(baseHex, highlightHex, shadowHex) {
+    const key = `${baseHex}:${highlightHex}:${shadowHex}`;
+    if (this._foliageCache.has(key)) return this._foliageCache.get(key);
     const canvas = document.createElement("canvas");
     canvas.width = 128;
     canvas.height = 128;
@@ -26,6 +30,7 @@ export class OrganicTreeHelper {
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    this._foliageCache.set(key, texture);
     return texture;
   }
 

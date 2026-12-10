@@ -21,6 +21,8 @@ export class Day22MiniGamePresenter {
   show(label, progressPercent = 0, actionBtn = null) {
     if (!this.modal || !this.card) return;
     this.modal.classList.remove("hidden");
+    document.body?.classList?.add("has-minigame-hud");
+    this.card.classList.toggle("has-action", Boolean(actionBtn?.label));
     const btnHtml = actionBtn?.label ? `<button type="button" id="minigame-action-btn" class="minigame-action-btn">${actionBtn.label}</button>` : "";
     this.card.innerHTML = `
       <span class="activity-label">${label}</span>
@@ -35,7 +37,11 @@ export class Day22MiniGamePresenter {
   }
 
   /** Hides the floating activity progress pill. */
-  hide() { this.modal?.classList.add("hidden"); }
+  hide() {
+    this.modal?.classList.add("hidden");
+    document.body?.classList?.remove("has-minigame-hud");
+    this.card?.classList?.remove("has-action");
+  }
 
   /** Toggles cinema letterbox bars & hides HUD panels during self-playing 3D story cutscenes. */
   setCinematicMode(enabled) {

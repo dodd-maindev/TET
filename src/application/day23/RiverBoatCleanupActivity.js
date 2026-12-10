@@ -40,7 +40,7 @@ export class RiverBoatCleanupActivity {
   tryDisembark() {
     if (this.phase !== "rowing") return;
     const done = this.litter.filter((l) => l.userData.cleaned).length, total = this.litter.length || 6;
-    if (done >= total && !this.isNearPier()) { this.hud?.show(i18n.pick("🚣 Thuyền còn xa cầu gỗ! Chèo về sát cầu gỗ Bến Sông rồi nhấn/chạm [E] lên bờ nhé!", "🚣 Still far from the pier! Row back near the wooden pier, then press/tap [E]!"), 100); return; }
+    if (done >= total && !this.isNearPier()) { this.hud?.show(i18n.pick("🚣 Chèo về sát cầu gỗ để lên bờ!", "🚣 Row closer to the pier to dock!"), 100); return; }
     RiverBoatBoardingHelper.startDisembarking(this, DOCK_X, DOCK_Z, DOCK_YAW);
   }
   /** Updates HUD banner and tappable mobile dock button when cleaned count or pier proximity changes. */
@@ -48,9 +48,9 @@ export class RiverBoatCleanupActivity {
     if (this.phase !== "rowing") return;
     const done = this.litter.filter((l) => l.userData.cleaned).length, total = this.litter.length || 6, nearDock = this.isNearPier();
     const key = `${done}:${this.nearCount}:${nearDock ? 1 : 0}`; if (key === this._lastHudKey) return; this._lastHudKey = key;
-    const dockAct = { label: i18n.pick("⚓ Về bến / Lên bờ [E]", "⚓ Dock / Disembark [E]"), onClick: () => this.tryDisembark() };
-    if (done >= total) { this.hud?.show(nearDock ? i18n.pick("⚓ Đã cập sát cầu gỗ Bến Sông! Nhấn/chạm [E] lên bờ rồi báo Bác Lái Đò hoàn thành.", "⚓ Near the pier! Press/tap [E] to disembark and report to Boatman.") : i18n.pick("✨ Đã vớt đủ 6/6 rác! Hãy chèo về sát cầu gỗ Bến Sông rồi lên bờ nhé!", "✨ Collected 6/6 litter! Row back to the wooden pier to disembark!"), 100, nearDock ? dockAct : null); return; }
-    const cue = this.nearCount > 0 ? i18n.pick(`🖱️ Tới gần rác rồi! Chạm/Click vào rác trên nước để vung vợt vớt (${done}/${total})`, `🖱️ Litter within reach! Tap/Click floating litter to scoop (${done}/${total})`) : i18n.pick(`🚣 Bác Lái Đò đứng lái sau · Đã vớt ${done}/${total} rác — Lái tới gần rác rồi chạm để vớt`, `🚣 Boatman rowing astern · Litter ${done}/${total} — Steer near trash & tap to scoop`); this.hud?.show(cue, Math.round((done / total) * 100), dockAct);
+    const dockAct = { label: i18n.pick("⚓ Lên bờ", "⚓ Dock"), onClick: () => this.tryDisembark() };
+    if (done >= total) { this.hud?.show(nearDock ? i18n.pick("⚓ Sát bến · Bấm lên bờ", "⚓ At pier · Dock now") : i18n.pick(`✨ Đủ ${total}/${total} · Về cầu gỗ`, `✨ ${total}/${total} · To pier`), 100, nearDock ? dockAct : null); return; }
+    const cue = this.nearCount > 0 ? i18n.pick(`🖱️ Chạm vớt! (${done}/${total})`, `🖱️ Tap trash! (${done}/${total})`) : i18n.pick(`🚣 Rác: ${done}/${total}`, `🚣 Litter: ${done}/${total}`); this.hud?.show(cue, Math.round((done / total) * 100), dockAct);
   }
   /** Plays a crisp river net-scoop splash via TetSoundEffectService. */
   playSplash() { tetSfx.play("net_scoop"); }

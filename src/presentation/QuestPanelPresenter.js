@@ -50,11 +50,13 @@ export class QuestPanelPresenter {
     }
   }
 
-  /** Updates the live distance readout in meters toward the active quest waypoint. */
+  /** Updates the live distance readout in meters toward the active quest waypoint only when changed. */
   setDistance(meters, isIndoor = false) {
     if (!this.distanceEl) return;
-    if (isIndoor) { this.distanceEl.textContent = i18n.t("hud.inHouse"); return; }
-    this.distanceEl.textContent = meters == null ? i18n.pick("✓ Xong", "✓ Done") : `🧭 ${Math.round(meters)}m`;
+    const text = isIndoor ? i18n.t("hud.inHouse") : (meters == null ? i18n.pick("✓ Xong", "✓ Done") : `🧭 ${Math.round(meters)}m`);
+    if (this._lastDistText === text) return;
+    this._lastDistText = text;
+    this.distanceEl.textContent = text;
   }
 
   /** Briefly shows a celebratory golden banner when a sub-quest is completed. */

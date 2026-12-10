@@ -87,7 +87,14 @@ export class HouseInteriorController {
   }
 
   /** Shows or hides the clickable [E] house-door action button. */
-  setDoorPrompt(label) { if (!this.promptBtn) return; this.promptBtn.classList.toggle("hidden", !label); if (label) this.promptText.textContent = label; }
+  setDoorPrompt(label) {
+    if (!this.promptBtn) return;
+    const key = label || "";
+    if (this._lastDoorLabel === key) return;
+    this._lastDoorLabel = key;
+    this.promptBtn.classList.toggle("hidden", !label);
+    if (label) this.promptText.textContent = label;
+  }
   /** Enters the nearby house or exits the current interior when E or the button is triggered. */
   triggerActiveDoor() { if (!this.isTransitioning && this.playerController?.vrm) { if (this.isInside() && this.isNearExitDoor) this.exitHouse(); else if (!this.isInside() && this.nearbyPortal) this.enterHouse(this.nearbyPortal); } }
 

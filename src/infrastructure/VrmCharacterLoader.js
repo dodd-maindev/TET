@@ -24,10 +24,11 @@ export class VrmCharacterLoader {
     VRMUtils.combineSkeletons(gltf.scene);
     VRMUtils.rotateVRM0(vrm);
 
+    const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)")?.matches);
     const calibrated = new Set();
     vrm.scene.traverse((obj) => {
       if (!obj.isMesh) return;
-      obj.castShadow = true; obj.receiveShadow = true; obj.frustumCulled = false;
+      obj.castShadow = !isMobile; obj.receiveShadow = true; obj.frustumCulled = false;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
         if (!mat || calibrated.has(mat)) continue;
@@ -43,6 +44,15 @@ export class VrmCharacterLoader {
         }
       }
     });
+    if (vrm.springBoneManager && !vrm.springBoneManager._throttled60Hz) {
+      const sb = vrm.springBoneManager, origUpdate = sb.update.bind(sb);
+      let acc = 0;
+      sb._throttled60Hz = true;
+      sb.update = (delta) => {
+        acc += delta;
+        if (acc >= 0.016) { origUpdate(Math.min(0.05, acc)); acc = 0; }
+      };
+    }
     return vrm;
   }
 

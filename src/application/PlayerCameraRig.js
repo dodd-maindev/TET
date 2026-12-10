@@ -26,6 +26,7 @@ export class PlayerCameraRig {
     this.overviewLook = new THREE.Vector3(0, 1, 0);
     this._pivot = new THREE.Vector3(); this._dir = new THREE.Vector3(); this._negDir = new THREE.Vector3();
     this._thirdPos = new THREE.Vector3(); this._thirdLook = new THREE.Vector3(); this._look = new THREE.Vector3();
+    this._moveFwd = new THREE.Vector3(); this._moveRight = new THREE.Vector3(); this._moveOut = new THREE.Vector3();
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
 
     const dom = environment.renderer.domElement;
@@ -85,11 +86,11 @@ export class PlayerCameraRig {
     this.isHoldingOverview = isHolding;
   }
 
-  /** Computes ground-plane movement vector strictly from the Third-Person camera yaw. */
+  /** Computes ground-plane movement vector strictly from the Third-Person camera yaw without allocations. */
   computeMoveVector(fwd, strafe) {
-    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).normalize();
-    const right = new THREE.Vector3().crossVectors(forward, THREE.Object3D.DEFAULT_UP).normalize();
-    return forward.multiplyScalar(fwd).addScaledVector(right, strafe);
+    this._moveFwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).normalize();
+    this._moveRight.crossVectors(this._moveFwd, THREE.Object3D.DEFAULT_UP).normalize();
+    return this._moveOut.copy(this._moveFwd).multiplyScalar(fwd).addScaledVector(this._moveRight, strafe);
   }
 
   /** Smoothly updates Third-Person zoom orbit and Hold-V village overview interpolation. */

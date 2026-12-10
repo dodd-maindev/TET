@@ -15,7 +15,7 @@ import { FamilyNeighborhoodBuilder } from "../infrastructure/zones/FamilyNeighbo
 import { VillageBorderBuilder } from "../infrastructure/zones/VillageBorderBuilder.js";
 import { TetVillageDecorZoneBuilder } from "../infrastructure/zones/TetVillageDecorZoneBuilder.js";
 import { MinimapSnapshotService } from "../infrastructure/MinimapSnapshotService.js";
-import { StaticMeshBatcher } from "../infrastructure/StaticMeshBatcher.js";
+import { ScenePerformanceOptimizer } from "../infrastructure/ScenePerformanceOptimizer.js";
 import { VillageAnimationSystem } from "./VillageAnimationSystem.js";
 import { VillageEntryFlyover } from "./VillageEntryFlyover.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
@@ -42,6 +42,7 @@ export class VillageMapApplication {
   setIntroController(introController) { this.introController = introController; }
   setInteriorController(interiorController) { this.interiorController = interiorController; }
   setLoadingScreen(loadingScreen) { this.loadingScreen = loadingScreen; }
+  setFpsMonitor(fpsMonitor) { this.fpsMonitor = fpsMonitor; }
   /** Builds all terrain & 10 village zones across yielded animation frames so the loading spinner stays 60 FPS. */
   async start(onProgress = null) {
     const scene = this.environment.scene, archFactory = new TraditionalArchitectureFactory();
@@ -61,9 +62,9 @@ export class VillageMapApplication {
         const shadowBox = new THREE.Box3(), shadowSz = new THREE.Vector3();
         scene.traverse((o) => {
           if (!o.isMesh || o.material?.transparent || dynamicSkip.includes(o)) return;
-          if (o.geometry?.type !== "PlaneGeometry" && o.geometry?.type !== "ShapeGeometry" && shadowBox.setFromObject(o).getSize(shadowSz).y > 0.85) o.castShadow = true;
+          if (o.geometry?.type !== "PlaneGeometry" && o.geometry?.type !== "ShapeGeometry" && shadowBox.setFromObject(o).getSize(shadowSz).y > 1.35) o.castShadow = true;
         });
-        StaticMeshBatcher.batchStaticMeshes(scene, [...this.swayTargets, ...carpList, ...petals, boat, doors?.leftPivot, doors?.rightPivot, ...dynamicSkip], twinkleMats, 48);
+        ScenePerformanceOptimizer.optimizeStaticVillage(scene, [...this.swayTargets, ...carpList, ...petals, boat, doors?.leftPivot, doors?.rightPivot, ...dynamicSkip], twinkleMats, 48);
       },
     ];
     for (let i = 0; i < stages.length; i += 1) {
@@ -115,6 +116,7 @@ export class VillageMapApplication {
   /** Executes the per-frame intro cutscene or main Tet Village render loop. */
   animate() {
     requestAnimationFrame(() => this.animate());
+    this.fpsMonitor?.recordFrame();
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.loadingScreen?.isVisible) return;
     if (this.introController?.isActive) { this.introController.updateAndRender(dt); return; }
@@ -144,9 +146,10 @@ export class VillageMapApplication {
     }
     const cam = this.environment.camera, rig = this.playerController?.cameraRig;
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
-    const targetFar = isOverview ? 460 : 155;
+    const targetFar = isOverview ? 460 : (this.environment.isTouchMobile ? 118 : 155);
     if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
     this.animationSystem.update(dt, playerPose, isOverview); this.npcManager?.update(dt, playerPose, isOverview);
+    this.playerController?.syncCamera(dt);
     this.interiorController?.update(dt, playerPose); this.questManager?.update(dt, playerPose, false);
     this.environment.updateShadowFocus(playerPose?.x || 0, playerPose?.z || 0, isOverview);
     this.environment.updateAndRender(dt);
