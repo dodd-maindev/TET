@@ -42,7 +42,7 @@ export class Day23AltarScoringService {
         const s = Math.min(d, 2.25 * dt); pos.x += (dx / d) * s; pos.z += (dz / d) * s;
         act.playerCtrl.turnToward(new THREE.Vector3(dx, 0, dz), 9, dt); act.playerCtrl.animState?.update(dt, 1.5, false);
         Day23AltarTrayBuilder.animateVrm(vrm, "carry", 0, 0);
-        if (act.altarGroup) { const y = vrm.scene.rotation.y; act.altarGroup.scale.setScalar(0.72); act.altarGroup.position.set(pos.x + Math.sin(y) * 0.44, 0.96, pos.z + Math.cos(y) * 0.44); act.altarGroup.rotation.y = y; }
+        if (act.altarGroup) { const y = vrm.scene.rotation.y; act.altarGroup.scale.setScalar(0.72); act.altarGroup.position.set(pos.x + Math.sin(y) * 0.37, 1.03, pos.z + Math.cos(y) * 0.37); act.altarGroup.rotation.y = y; }
         camera.position.lerp(new THREE.Vector3(pos.x - 1.6, 2.25, pos.z + 2.5), Math.min(1, dt * 3)); camera.lookAt(pos.x, 1.0, pos.z);
         vrm.update(dt); return false;
       }
@@ -50,27 +50,27 @@ export class Day23AltarScoringService {
       act.placeStepT = 0; act.placeStartYaw = vrm.scene.rotation.y;
     }
     act.placeStepT += dt;
-    const t = act.placeStepT, [ax, ay, az] = ALTAR_COORDS.TRAY_POS, bz = ALTAR_COORDS.BOW_STAND_Z, trayZClear = STAND_CLEAR_Z - 0.44;
+    const t = act.placeStepT, [ax, ay, az] = ALTAR_COORDS.TRAY_POS, bz = ALTAR_COORDS.BOW_STAND_Z, trayZClear = STAND_CLEAR_Z - 0.37;
     act.playerCtrl.animState?.playClip("Idle", false, 1.0);
     if (t < 0.35) {
       const u = smooth(t / 0.35); pos.set(ax, 0, STAND_CLEAR_Z);
       vrm.scene.rotation.y = act.placeStartYaw + Math.atan2(Math.sin(Math.PI - act.placeStartYaw), Math.cos(Math.PI - act.placeStartYaw)) * u;
       Day23AltarTrayBuilder.animateVrm(vrm, "carry", 0, 0);
-      if (act.altarGroup) { act.altarGroup.position.set(ax, 0.96, trayZClear); act.altarGroup.rotation.set(0, 0, 0); }
+      if (act.altarGroup) { act.altarGroup.position.set(ax, 1.03, trayZClear); act.altarGroup.rotation.set(0, 0, 0); }
     } else if (t < 1.05) {
-      // Lift tray straight UP to y=1.48 while staying well outside Ban Tho front face (z=-4.90)
+      // Lift tray straight UP to y=1.44 while staying well outside Ban Tho front face (z=-4.90)
       const u = smooth((t - 0.35) / 0.70); pos.set(ax, 0, STAND_CLEAR_Z); vrm.scene.rotation.set(0, Math.PI, 0);
-      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", u * 0.6, 0);
-      if (act.altarGroup) act.altarGroup.position.set(ax, 0.96 + (1.48 - 0.96) * u, trayZClear);
+      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", u, 0);
+      if (act.altarGroup) act.altarGroup.position.set(ax, 1.03 + (1.44 - 1.03) * u, trayZClear);
     } else if (t < 1.85) {
       // Extend high over Ban Tho lip first, then lower smoothly onto TRAY_POS in the final 40%
       const v = smooth((t - 1.05) / 0.80), down = smooth(Math.max(0, (v - 0.60) / 0.40));
       pos.set(ax, 0, STAND_CLEAR_Z + (bz - STAND_CLEAR_Z) * v); vrm.scene.rotation.set(0, Math.PI, 0);
-      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", 0.6 + 0.4 * v, 0);
-      if (act.altarGroup) { act.altarGroup.position.set(ax, 1.48 - (1.48 - ay) * down, trayZClear + (az - trayZClear) * v); act.altarGroup.scale.setScalar(0.72 + (ALTAR_COORDS.TRAY_SCALE - 0.72) * v); }
+      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", 1.0 - down * 0.25, 0);
+      if (act.altarGroup) { act.altarGroup.position.set(ax, 1.44 - (1.44 - ay) * down, trayZClear + (az - trayZClear) * v); act.altarGroup.scale.setScalar(0.72 + (ALTAR_COORDS.TRAY_SCALE - 0.72) * v); }
     } else if (t < 2.45) {
       const w = smooth((t - 1.85) / 0.60); pos.set(ax * (1 - w), 0, bz); vrm.scene.rotation.set(0, Math.PI, 0);
-      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", 1 - w, 0);
+      Day23AltarTrayBuilder.animateVrm(vrm, "set_tray", Math.max(0, 0.75 * (1 - w)), 0);
       if (act.altarGroup) { act.altarGroup.position.set(ax, ay, az); act.altarGroup.scale.setScalar(ALTAR_COORDS.TRAY_SCALE); }
     } else {
       pos.set(0.0, 0, bz); vrm.scene.rotation.set(0, Math.PI, 0);

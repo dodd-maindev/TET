@@ -80,9 +80,9 @@ export class CentralHomeZoneBuilder {
   addCourtyardProps(group, scene) {
     const maiTree = FoliagePropFactory.createBlossomTree(0xfacc15, 1.0); maiTree.position.set(-5.2, 0.1, 2.2); group.add(maiTree);
     const daoTree = FoliagePropFactory.createBlossomTree(0xf472b6, 1.05); daoTree.position.set(5.2, 0.1, 2.0); group.add(daoTree);
-    for (const x of [-2.4, 2.4]) {
-      const kumquat = FoliagePropFactory.createKumquatTree(); kumquat.scale.setScalar(0.65); kumquat.position.set(x, 0.1, 5.8); group.add(kumquat);
-      const pot = TetStreetDecorFactory.createMarigoldPot(); pot.position.set(x * 1.12, 0.1, 5.0); group.add(pot);
+    for (const x of [-4.2, 4.2]) {
+      const kumquat = FoliagePropFactory.createKumquatTree(); kumquat.scale.setScalar(0.65); kumquat.position.set(x, 0.1, 5.85); group.add(kumquat);
+      const pot = TetStreetDecorFactory.createMarigoldPot(); pot.position.set(x * 1.18, 0.1, 5.45); group.add(pot);
     }
     const banhChung = TetArchitectureDecorFactory.createBanhChungPotCorner();
     banhChung.position.set(-5.9, 0.1, -4.8); group.add(banhChung);

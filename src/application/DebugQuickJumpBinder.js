@@ -1,13 +1,16 @@
 import { day23State } from "../domain/day23/Day23StateService.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
 import { DebugQuickJumpHelper } from "./DebugQuickJumpHelper.js";
+import { DebugIndoorJumpHelper } from "./DebugIndoorJumpHelper.js";
 
 const DEBUG_BUTTONS = [
   ["debug-skip-village-button", "⚡ [DEBUG] Vào thẳng Cổng Làng"],
   ["debug-skip-home-button", "🏠 [DEBUG] Vào thẳng Trong Nhà"],
   ["debug-skip-day23-button", "🌅 [DEBUG] Vào thẳng Sáng 23"],
+  ["debug-skip-altar-button", "🍡 [DEBUG] Bày Mâm Cỗ · Cúng Táo Quân"],
   ["debug-skip-carp-button", "🐟 [DEBUG] Vào thẳng Bến Sông · Thả Cá"],
   ["debug-skip-bamboo-button", "🎍 [DEBUG] Vào thẳng Vườn Tre · Dựng Cây Nêu"],
+  ["debug-skip-sleep23-button", "🌙 [DEBUG] Đi Ngủ Cuối Ngày 23"],
 ];
 
 /**
@@ -41,8 +44,10 @@ export class DebugQuickJumpBinder {
     bind("debug-skip-village-button", (c) => this.jumpVillageOrHome(c, false));
     bind("debug-skip-home-button", (c) => this.jumpVillageOrHome(c, true));
     bind("debug-skip-day23-button", (c) => this.jumpDay23(c));
+    bind("debug-skip-altar-button", (c) => DebugIndoorJumpHelper.jumpToAltarOffering(c));
     bind("debug-skip-carp-button", (c) => DebugQuickJumpHelper.jumpToCarpRelease(c));
     bind("debug-skip-bamboo-button", (c) => DebugQuickJumpHelper.jumpToBambooGrove(c));
+    bind("debug-skip-sleep23-button", (c) => DebugIndoorJumpHelper.jumpToDay23Sleep(c));
   }
 
   /** Jumps past intro/flyover directly to the Village Gate or inside Character Home. */

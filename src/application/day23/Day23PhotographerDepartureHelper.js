@@ -50,9 +50,8 @@ export class Day23PhotographerDepartureHelper {
 
     if (st.phase === "walk") {
       const [tx, tz] = DEPART_WPS[Math.min(st.wpIdx, DEPART_WPS.length - 1)];
-      const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(npc.group.position, tx, tz, 1.70, dt, playerPose ? [playerPose] : []);
+      const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(npc.group.position, tx, tz, 1.70, dt, playerPose ? [playerPose] : [], null, collisionSystem, 0.34);
       if (!res.arrived) {
-        collisionSystem?.resolvePosition(npc.group.position, 0.34);
         npc.group.position.y = Math.max(0.06, collisionSystem?.getGroundHeight(npc.group.position.x, npc.group.position.z) ?? 0.06);
         npc.turnToward(res.steerX, res.steerZ, dt * 7);
         npc.elapsed += dt; npc.animateLimbs(true);

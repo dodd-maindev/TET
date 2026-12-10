@@ -32,14 +32,15 @@ export class Day23EveningSleepActivity {
     const activeFrames = newMomPhoto?.userData?.activeFrames || (newMomPhoto ? [newMomPhoto] : []);
     activeFrames.forEach((f) => { f.visible = false; });
     Object.assign(this, {
-      mode: "sleep", t: 0, didLie: false, hasPhoto: activeFrames.length > 0, activeFrames,
+      mode: "sleep", t: 0, sitElapsed: 0, photosStarted: false, photoT: 0,
+      didLie: false, hasPhoto: activeFrames.length > 0, activeFrames,
       placedFlags: new Set(), rustledFlags: new Set(), lampOff: false,
       newMomPhoto, camera, playerCtrl, roomRefs, hud: hudBanner, loadingScreen, onComplete,
     });
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.cameraLockedByActivity = true;
-    playerCtrl.setPosture("sit", [-6.35, 0.14, -3.30], Math.PI / 2, [new THREE.Vector3(-5.88, 0, -3.30)]);
+    playerCtrl.setPosture("sit", [-6.18, 0.14, -3.58], Math.PI * 0.58, [new THREE.Vector3(-5.72, 0, -3.42)]);
     hudBanner.setSubtitle(i18n.pick("Bạn nhẹ nhàng ngồi xuống mép giường, mở những tấm ảnh kỷ niệm ngày 23…", "You sit softly on the bed edge, taking out today's treasured photos…"));
     hudBanner.setCinematicMode(true);
   }

@@ -55,9 +55,9 @@ export class HouseInteriorRoomsBuilder {
 
     const { photoGroup, lampShade } = BedroomFurnishingFactory.buildNightstandAndLamp(scene, { wood, gold });
     const wardrobeDoors = BedroomFurnishingFactory.buildWardrobeDeskAndDecor(scene, { wood, red, gold });
-    BedroomWindowViewFactory.build(scene, { wood, red });
+    const windowView = BedroomWindowViewFactory.build(scene, { wood, red });
     const bLight = new THREE.PointLight(0xffc98b, 14, 12, 1.45); bLight.position.set(-7.2, 3.1, -1.0); scene.add(bLight);
     const moonLight = new THREE.PointLight(0x93c5fd, 0, 15, 1.35); moonLight.position.set(-9.6, 2.5, -1.4); scene.add(moonLight);
-    return { bedroomLight: bLight, moonLight, lampShade, photoGroup, quilt, wardrobeDoors };
+    return { bedroomLight: bLight, moonLight, lampShade, photoGroup, quilt, wardrobeDoors, windowView };
   }
 }

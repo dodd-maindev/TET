@@ -60,9 +60,8 @@ export class Day23MomMarketCompanion {
     this.syncWalkHint(this.phase === "to_gate" && Math.hypot(playerPose.x - this.mom.group.position.x, playerPose.z - this.mom.group.position.z) < (this.walkHintOn ? 5.0 : 4.5));
     if (this.phase === "to_gate" || this.phase === "to_stall" || this.phase === "returning_home") {
       const list = this.phase === "to_gate" ? GATE_WPS : this.phase === "to_stall" ? STALL_WPS : HOME_WPS, [tx, tz] = list[this.wpIdx];
-      const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.mom.group.position, tx, tz, 2.25, dt, [playerPose]);
+      const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.mom.group.position, tx, tz, 2.25, dt, [playerPose], null, this.playerCtrl?.collisionSystem, 0.36);
       if (!res.arrived) {
-        this.playerCtrl?.collisionSystem?.resolvePosition(this.mom.group.position, 0.36);
         this.mom.group.position.y = Math.max(0.06, this.playerCtrl?.collisionSystem?.getGroundHeight(this.mom.group.position.x, this.mom.group.position.z) ?? 0.06);
         this.mom.turnToward(res.steerX, res.steerZ, dt * 8); this.mom.elapsed += dt; this.mom.animateLimbs(true); this.keepBasketLevel(); return;
       }

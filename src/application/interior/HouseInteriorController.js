@@ -64,6 +64,7 @@ export class HouseInteriorController {
       };
       clampRoomAndProps();
       this.roomRefs?.particles?.update(dt);
+      this.roomRefs?.windowView?.update(dt, { mode: this.environment?.atmosphereMode || "day", minutesOfDay: tetClockService.minutesOfDay });
       this.roomRefs?.tvController?.setHintVisible(this.interactions.hasLitIncense && !this.interactions.hasTurnedOffTv);
       this.roomRefs?.tvController?.update(dt);
       this.routines.update(dt, this.indoorNpcs, this.interactions.isBusyWith3dActivity() || this.npcManager.dialogue.isOpen);
@@ -154,6 +155,7 @@ export class HouseInteriorController {
       this.interiorScene.environment = this.villageScene.environment;
       this.interiorScene.environmentIntensity = 0.06;
       this.roomRefs = HouseInteriorSceneBuilder.build(this.interiorScene, portal);
+      this.roomRefs?.windowView?.update(0, { mode: this.environment?.atmosphereMode || "day", minutesOfDay: tetClockService.minutesOfDay });
       this.interiorCollision = new VillageCollisionSystem(); this.interiorCollision.collectFromScene(this.interiorScene);
       if (portal.id === "character-home") {
         this.indoorNpcs = HomeFamilySpawner.spawn(this.interiorScene);

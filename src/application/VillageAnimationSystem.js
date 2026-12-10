@@ -85,6 +85,6 @@ export class VillageAnimationSystem {
     const fc = this.scene?.fog?.color;
     const isNight = Boolean(fc && fc.r < 0.25), isSunset = Boolean(fc && fc.r > 0.85 && fc.b < 0.62);
     this.fireflies?.update(deltaSeconds, playerPose, isNight ? 1.0 : isSunset ? 0.32 : 0.0, this.scene?.fog);
-    this.dayWildlife?.update(deltaSeconds, isNight ? 0.0 : isSunset ? 0.78 : 1.0, this.scene?.fog);
+    this.dayWildlife?.update(deltaSeconds, isNight ? 0.0 : isSunset ? 0.78 : 1.0, this.scene?.fog, playerPose, isOverview);
   }
 }

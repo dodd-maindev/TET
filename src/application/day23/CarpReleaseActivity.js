@@ -1,18 +1,15 @@
 import * as THREE from "three";
 import { CarpFishFactory } from "../../infrastructure/CarpFishFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
+import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
-/**
- * Interactive 3D Carp Release at the River Dock: player walks to pier edge, holds solid brass
- * basin in BOTH hands, tilts smoothly so 3 carp leap & wag tails, then tucks bag into basket.
- */
+/** Interactive 3D Carp Release at the River Dock: player walks to pier edge, holds solid copper basin, tilts smoothly & packs bag. */
 export class CarpReleaseActivity {
   /** Initializes tilt state, carp leap arcs, water ripples, and basket prop references. */
   constructor() { this.isActive = false; this.raycaster = new THREE.Raycaster(); this.mouse = new THREE.Vector2(); this.camGoal = new THREE.Vector3(44.25, 1.62, 50.85); }
-
   /** Walks player smoothly to the River Dock pier edge and spawns basin & rattan basket. */
   start({ villageScene, camera, playerCtrl, riverCarp, hudBanner, onComplete }) {
     if (this.isActive) return;
@@ -67,7 +64,6 @@ export class CarpReleaseActivity {
     tetClockService.awardBonus("d23-eco-bag", 1, "Thả cá văn minh, không xả túi nilon", "Eco-friendly carp release");
     this.hud.show(i18n.pick("✨ Đã cất gọn túi vào làn mang về, giữ sông quê xanh sạch!", "✨ Packed bag into basket — river kept spotless!"), 100);
   }
-
   /** Animates pier walk-up, two-handed VRM basin tilt pose, carp leaps, and basket bend. */
   update(dt, camera) {
     if (!this.isActive) return;
@@ -79,16 +75,15 @@ export class CarpReleaseActivity {
       pos.set(43.63, 0.56, 53.41); vrm.scene.rotation.set(0, 1.22, 0); this.playerCtrl.animState?.playClip("Idle", false, 1.0); this.playerCtrl.animState?.mixer.update(0.2);
       this.basin.visible = true; this.phase = "tilt"; this.hud.show(i18n.pick("🐟 Nhấn GIỮ và kéo xuống từ từ để nghiêng chậu thả 3 cá chép đỏ (0/3)", "🐟 HOLD & drag down slowly to tilt basin & release 3 red carp (0/3)"), 0);
     }
-    const b = (n, x, y, z) => vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
-    if (this.tuckT >= 0) { this.tuckT += dt; b("spine", 0.42 * Math.sin(Math.min(1, this.tuckT / 0.7) * Math.PI), 0, 0); if (this.tuckT >= 0.75) this.finish(); }
-    else { b("spine", 0.18 + this.tilt * 0.18, 0, 0); b("chest", 0.12, 0, 0); b("head", 0.22, 0, 0); b("leftUpperArm", 0.24, -0.82, -0.78); b("rightUpperArm", 0.24, 0.82, 0.78); b("leftLowerArm", 0, -0.85 - this.tilt * 0.35, 0); b("rightLowerArm", 0, 0.85 + this.tilt * 0.35, 0); }
+    this.basin.position.set(44.00, 1.01 - this.tilt * 0.08, 53.55);
+    if (this.tuckT >= 0) { this.tuckT += dt; VrmRitualPoseLibrary.applyCarpCarry(vrm, 0.4, 0.25); vrm.humanoid?.getNormalizedBoneNode("spine")?.rotation.set(0.42 * Math.sin(Math.min(1, this.tuckT / 0.7) * Math.PI), 0, 0); if (this.tuckT >= 0.75) this.finish(); }
+    else VrmRitualPoseLibrary.applyCarpReleaseTilt(vrm, this.tilt);
     vrm.update(dt);
     this.basinFish.forEach((f, i) => { if (f.userData.tailPivot) f.userData.tailPivot.rotation.y = Math.sin(now * 2 + i) * 0.32; });
     for (const lp of this.leaping) { lp.t = Math.min(1, lp.t + dt * 1.45); lp.fish.position.set(44.08 + lp.t * 1.45, 0.98 - lp.t * 0.82 + Math.sin(lp.t * Math.PI) * 0.50, 53.60 + (lp.targetZ - 53.60) * lp.t); lp.fish.rotation.set((lp.t - 0.45) * 1.35, 1.15, 0); if (lp.fish.userData.tailPivot) lp.fish.userData.tailPivot.rotation.y = Math.sin(now * 3) * 0.45; if (lp.t >= 1) lp.fish.visible = false; }
     for (const r of this.ripples) { r.t = Math.min(1, r.t + dt * 0.7); r.mesh.scale.setScalar(1 + r.t * 5.2); r.mesh.material.opacity = 0.85 * (1 - r.t); }
     (this.riverCarp || []).forEach((c, i) => { c.visible = i < this.releasedCount; });
   }
-
   /** Completes Carp Release quest, checks Noon checkpoint, and shifts phase to afternoon. */
   finish() {
     if (!this.isActive) return; this.isActive = false;

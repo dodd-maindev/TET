@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
+import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
@@ -61,16 +62,15 @@ export class AltarIncenseActivity {
     for (const zBone of ["hips", "upperChest", "leftShoulder", "rightShoulder", "rightHand"]) b(zBone, 0, 0, 0);
     if (t < 5.4) {
       const bow = 0.5 - 0.5 * Math.cos((t / 5.4) * Math.PI * 6);
-      b("spine", 0.24 * bow, 0, 0); b("chest", 0.16 * bow, 0, 0); b("head", 0.22 * bow, 0, 0);
-      b("leftUpperArm", 0.2, -1.1, -0.75); b("rightUpperArm", 0.2, 1.1, 0.75); b("leftLowerArm", 0, -1.35, 0); b("rightLowerArm", 0, 1.35, 0);
-      b("rightHand", 0, 0, 0.25); this.applyHandGrip(b, 1, 1); this.incenseBundle.rotation.set(-0.14 - 0.28 * bow, 0, 0);
+      VrmRitualPoseLibrary.applyPrayerBow(vrm, bow, Math.min(1, t / 0.45));
+      this.applyHandGrip(b, 1, 1); this.incenseBundle.rotation.set(-0.14 - 0.28 * bow, 0, 0);
       this.hud?.show(i18n.pick(`🙏 Thành kính vái gia tiên (${Math.min(3, Math.floor((t / 5.4) * 3) + 1)}/3 vái)…`, `🙏 Bowing respectfully (${Math.min(3, Math.floor((t / 5.4) * 3) + 1)}/3)…`), (t / 8.45) * 100);
       this.setSub?.(this.isQuestMode ? i18n.pick("Cậu chắp tay thành kính vái ba vái, báo cáo ông bà tổ tiên con đã về ăn Tết…", "Bowing three times, reporting home to the ancestors…") : i18n.pick("Thành kính dâng nén hương thơm tưởng nhớ ông bà tổ tiên…", "Respectfully offering fragrant incense to honor the ancestors…"));
     } else if (t < 6.6) {
       const u = sm((t - 5.4) / 1.2); pos.z = mix(standZ, -4.64, u);
       b("spine", mix(0, 0.16, u), 0, 0); b("chest", mix(0, 0.10, u), 0, 0); b("head", mix(0, 0.12, u), 0, 0);
-      b("leftUpperArm", mix(0.2, 0, u), mix(-1.1, -0.22, u), mix(-0.75, -1.25, u)); b("leftLowerArm", 0, mix(-1.35, -0.25, u), 0);
-      b("rightUpperArm", mix(0.2, 0, u), mix(1.1, 1.86, u), mix(0.75, -0.729, u)); b("rightLowerArm", 0, mix(1.35, 0.07, u), 0);
+      b("leftUpperArm", mix(0.05, 0, u), mix(-0.45, -0.22, u), mix(-1.1, -1.25, u)); b("leftLowerArm", 0, mix(-1.4, -0.25, u), 0);
+      b("rightUpperArm", mix(0.05, 0, u), mix(0.45, 1.86, u), mix(1.1, -0.729, u)); b("rightLowerArm", 0, mix(1.4, 0.07, u), 0);
       b("rightHand", 0, 0, mix(0.25, 0, u)); this.applyHandGrip(b, 1, mix(1, 0, u)); this.incenseBundle.rotation.set(mix(-0.14, 0, u), 0, 0);
       this.hud?.show(i18n.pick("🕯️ Đưa hương qua vành bát hương…", "🕯️ Raising incense above the bowl rim…"), (t / 8.45) * 100);
     } else if (t < 7.35) {

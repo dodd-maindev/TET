@@ -1,3 +1,5 @@
+import { NpcSmartDetourStepper } from "../npc/NpcSmartDetourStepper.js";
+
 /**
  * Walks Grandpa, Grandma, Mom, and Dad slowly on foot back through the front wooden double
  * doors after Grandpa's Cay Neu legend instead of vanishing abruptly on the stone stools.
@@ -7,7 +9,7 @@ export class Day23FamilyHouseReturnHelper {
   static createReturnWalkers(npcs, dad) {
     const specs = [
       { key: "grandpa", npc: npcs?.grandpa, wps: [[-2.81, -1.72], [-0.30, -1.85], [0.03, -0.35]] },
-      { key: "grandma", npc: npcs?.grandma, wps: [[-4.85, -3.40], [-4.30, -1.72], [-0.30, -1.85], [0.03, -0.35]] },
+      { key: "grandma", npc: npcs?.grandma, wps: [[-4.85, -3.70], [-4.35, -5.80], [-0.35, -5.75], [-0.20, -1.85], [0.03, -0.35]] },
       { key: "mom", npc: npcs?.mom, wps: [[-3.65, -5.90], [-0.35, -5.75], [-0.20, -1.85], [0.03, -0.35]] },
       { key: "dad", npc: dad, wps: [[-0.35, -3.40], [-0.15, -1.85], [0.03, -0.35]] },
     ];
@@ -31,12 +33,10 @@ export class Day23FamilyHouseReturnHelper {
       const isFinal = w.idx >= w.wps.length - 1;
       if (Math.hypot(n.group.position.x - 0.03, n.group.position.z + 0.35) < 2.6) doorNeedOpen = true;
       if (dist > 0.22) {
-        const step = Math.min(dist, 1.35 * dt);
-        n.group.position.x += (dx / dist) * step; n.group.position.z += (dz / dist) * step;
-        if (w.idx > 0 && !isFinal) collisionSystem?.resolvePosition(n.group.position, 0.26);
+        const res = NpcSmartDetourStepper.stepToward(n.group.position, tx, tz, 1.35, dt, w.idx > 0 && !isFinal ? collisionSystem : null, 0.26);
         const gy = Math.max(0.06, collisionSystem?.getGroundHeight(n.group.position.x, n.group.position.z) ?? 0.06);
         n.group.position.y += (gy - n.group.position.y) * Math.min(1, dt * 10);
-        n.turnToward(dx, dz, dt * 7); n.elapsed += dt; n.animateLimbs(true);
+        n.turnToward(res.steerX, res.steerZ, dt * 7); n.elapsed += dt; n.animateLimbs(true);
       } else if (!isFinal) {
         w.idx += 1;
       } else {

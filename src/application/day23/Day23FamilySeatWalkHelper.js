@@ -1,4 +1,5 @@
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { NpcSmartDetourStepper } from "../npc/NpcSmartDetourStepper.js";
 
 /**
  * Coordinates the 5-person Cay Neu pose positions, Bac Pho Nhay camera setup, and smooth
@@ -35,9 +36,9 @@ export class Day23FamilySeatWalkHelper {
 
   /** Returns gate-and-table-safe waypoints from Cây Nêu to the given family stone stool. */
   static buildSeatPath(roleKey, seat) {
-    const gate = [[-0.25, -9.0], [-0.25, -7.5], [-0.30, -6.0]];
-    if (roleKey === "grandma") return [...gate, [-4.35, -5.95], [-4.95, -3.55], [seat.x, seat.z]];
-    if (roleKey === "mom") return [...gate, [-3.65, -6.05], [seat.x, seat.z]];
+    const gate = [[-0.25, -9.0], [-0.25, -7.5], [-0.30, -5.85]];
+    if (roleKey === "grandma") return [...gate, [-4.35, -5.80], [-4.85, -3.55], [seat.x, seat.z]];
+    if (roleKey === "mom") return [...gate, [-3.35, -5.85], [seat.x, seat.z]];
     if (roleKey === "dad") return [...gate, [-0.45, -3.65], [seat.x, seat.z]];
     return [...gate, [-0.45, -2.25], [seat.x, seat.z]];
   }
@@ -67,11 +68,9 @@ export class Day23FamilySeatWalkHelper {
       const [tx, tz] = w.wps[Math.min(w.idx, w.wps.length - 1)];
       const dx = tx - n.group.position.x, dz = tz - n.group.position.z, dist = Math.hypot(dx, dz);
       const isFinal = w.idx >= w.wps.length - 1;
-      if (dist > 0.09) {
-        const step = Math.min(dist, 1.65 * dt);
-        n.group.position.x += (dx / dist) * step; n.group.position.z += (dz / dist) * step;
-        if (!isFinal) collisionSystem?.resolvePosition(n.group.position, 0.28);
-        n.turnToward(dx, dz, dt * 8); n.elapsed += dt; n.animateLimbs(true);
+      if (dist > 0.12) {
+        const res = NpcSmartDetourStepper.stepToward(n.group.position, tx, tz, 1.65, dt, isFinal ? null : collisionSystem, 0.28);
+        n.turnToward(res.steerX, res.steerZ, dt * 8); n.elapsed += dt; n.animateLimbs(true);
       } else if (!isFinal) {
         w.idx += 1;
       } else {

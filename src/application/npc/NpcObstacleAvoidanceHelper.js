@@ -1,10 +1,12 @@
+import { NpcSmartDetourStepper } from "./NpcSmartDetourStepper.js";
+
 /**
  * Steers walking NPCs smoothly around the player and nearby characters ahead so NPCs never walk
  * blindly into a standing player or collide head-on with other villagers.
  */
 export class NpcObstacleAvoidanceHelper {
   /** Advances npcPos toward (targetX, targetZ) while steering clear of obstacles; avoids orbiting blocked goals. */
-  static moveWithAvoidance(npcPos, targetX, targetZ, speed, dt, obstacles = [], selfRef = null) {
+  static moveWithAvoidance(npcPos, targetX, targetZ, speed, dt, obstacles = [], selfRef = null, collisionSystem = null, radius = 0.34) {
     const dx = targetX - npcPos.x, dz = targetZ - npcPos.z, distToGoal = Math.hypot(dx, dz);
     if (distToGoal <= 0.16) return { arrived: true, steerX: 0, steerZ: 0 };
     const dirX = dx / distToGoal, dirZ = dz / distToGoal;
@@ -29,8 +31,13 @@ export class NpcObstacleAvoidanceHelper {
     let steerX = dirX + avoidX, steerZ = dirZ + avoidZ;
     const steerLen = Math.hypot(steerX, steerZ) || 1;
     steerX /= steerLen; steerZ /= steerLen;
-    const step = Math.min(distToGoal, speed * dt);
-    npcPos.x += steerX * step; npcPos.z += steerZ * step;
+    if (collisionSystem) {
+      const res = NpcSmartDetourStepper.stepToward(npcPos, targetX, targetZ, speed, dt, collisionSystem, radius, { x: steerX, z: steerZ });
+      steerX = res.steerX; steerZ = res.steerZ;
+    } else {
+      const step = Math.min(distToGoal, speed * dt);
+      npcPos.x += steerX * step; npcPos.z += steerZ * step;
+    }
 
     for (const obs of obstacles) {
       if (!obs || obs === selfRef) continue;

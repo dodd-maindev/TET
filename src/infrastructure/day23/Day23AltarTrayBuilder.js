@@ -6,6 +6,7 @@ import { Day23KitchenFoodProps } from "./Day23KitchenFoodProps.js";
 import { Day23AltarDishesFactory } from "./Day23AltarDishesFactory.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { ALTAR_COORDS } from "../interior/AncestralAltarBuilder.js";
+import { VrmRitualPoseLibrary } from "./VrmRitualPoseLibrary.js";
 
 /**
  * Builds the 0.45m lacquer Kitchen Gods tray with 9 offerings, restores saved layouts onto
@@ -76,24 +77,14 @@ export class Day23AltarTrayBuilder {
       btn.addEventListener("click", onConfirm); document.body.appendChild(btn);
     } else if (!show && btn) btn.remove();
   }
-  /** Animates reach-forward gestures, carrying, lifting onto Ban Tho, or 3 respectful bows. */
+  /** Animates reach-forward gestures, wide tray carry, high altar lift, and upright-palm bows. */
   static animateVrm(vrm, mode, param, elapsed) {
-    const b = (n, x, y, z) => vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
-    if (mode === "place" && param >= 0) {
-      const w = Math.sin(Math.min(1, param / 0.45) * Math.PI);
-      b("spine", 0.14 * w, 0, 0); b("leftUpperArm", 0.2, -0.75 * w, -1.1); b("rightUpperArm", 0.2, 0.75 * w, 1.1);
-    } else if (mode === "carry") {
-      b("spine", 0.04, 0, 0); b("leftUpperArm", 0.22, -0.85, -1.05); b("rightUpperArm", 0.22, 0.85, 1.05); b("leftLowerArm", 0, -0.75, 0); b("rightLowerArm", 0, 0.75, 0);
-    } else if (mode === "set_tray") {
-      const arc = Math.sin(Math.min(1, Math.max(0, param)) * Math.PI);
-      b("spine", 0.04 + 0.16 * arc, 0, 0);
-      b("leftUpperArm", 0.22 - 0.18 * arc, -0.85 - 0.48 * arc, -1.05 + 0.56 * arc);
-      b("rightUpperArm", 0.22 - 0.18 * arc, 0.85 + 0.48 * arc, 1.05 - 0.56 * arc);
-      b("leftLowerArm", 0, -0.75 + 0.48 * arc, 0); b("rightLowerArm", 0, 0.75 - 0.48 * arc, 0);
-    } else if (mode === "bow") {
+    if (mode === "place" && param >= 0) VrmRitualPoseLibrary.applyTrayCarry(vrm, 0.2 * Math.sin(Math.min(1, param / 0.45) * Math.PI));
+    else if (mode === "carry") VrmRitualPoseLibrary.applyTrayCarry(vrm, 0);
+    else if (mode === "set_tray") VrmRitualPoseLibrary.applyTrayCarry(vrm, param);
+    else if (mode === "bow") {
       const bow = 0.5 - 0.5 * Math.cos((Math.min(elapsed, 4.2) / 4.2) * Math.PI * 6);
-      b("spine", 0.22 * bow, 0, 0); b("chest", 0.14 * bow, 0, 0); b("head", 0.20 * bow, 0, 0);
-      b("leftUpperArm", 0.2, -1.05, -0.75); b("rightUpperArm", 0.2, 1.05, 0.75); b("leftLowerArm", 0, -1.3, 0); b("rightLowerArm", 0, 1.3, 0);
+      VrmRitualPoseLibrary.applyPrayerBow(vrm, bow, Math.min(1, elapsed / 0.45));
     }
   }
 }

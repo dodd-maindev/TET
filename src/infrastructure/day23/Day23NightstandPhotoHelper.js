@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 
 const CABINET_SLOTS = [
-  { pos: [-5.40, 0.70, -4.12], rotY: 0.08 },
-  { pos: [-5.04, 0.70, -4.16], rotY: -0.02 },
-  { pos: [-4.68, 0.70, -4.14], rotY: -0.14 },
+  { pos: [-5.48, 0.70, -4.12], rotY: 0.10 },
+  { pos: [-5.18, 0.70, -4.15], rotY: 0.00 },
+  { pos: [-4.88, 0.70, -4.13], rotY: -0.10 },
 ];
 
 /**

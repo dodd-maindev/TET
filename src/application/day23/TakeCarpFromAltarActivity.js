@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
 import { Day23AltarTrayBuilder } from "../../infrastructure/day23/Day23AltarTrayBuilder.js";
+import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
 import { PlayerCarryPropHelper } from "../PlayerCarryPropHelper.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
@@ -23,7 +24,7 @@ export class TakeCarpFromAltarActivity {
     carpItem.mesh.updateWorldMatrix(true, false);
     carpItem.mesh.getWorldPosition(this.basinPos);
     const standX = THREE.MathUtils.clamp(this.basinPos.x, -1.25, 1.35), standZ = ALTAR_COORDS.BOW_STAND_Z;
-    this.carryPos.set(standX, 1.075, standZ - 0.34);
+    this.carryPos.set(standX, 1.075, standZ - 0.32);
     Object.assign(this, { isActive: true, phase: "walk", t: 0, scene: interiorScene, camera, playerCtrl, carpItem, hud: hudBanner, standX, standZ, swapped: false });
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
@@ -33,13 +34,7 @@ export class TakeCarpFromAltarActivity {
 
   /** Applies smooth FK reach-to-altar blending into the exact two-handed PlayerCarryPropHelper grip. */
   applyArmPose(vrm, reachW, carryW) {
-    const b = (n, x, y, z) => vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z);
-    const lU = [lerp(0.18 * reachW, 0.026, carryW), lerp(-1.35 * reachW, -0.692, carryW), lerp(-0.36 * reachW, -1.010, carryW)];
-    const rU = [lerp(0.18 * reachW, 0.026, carryW), lerp(1.35 * reachW, 0.692, carryW), lerp(0.36 * reachW, 1.010, carryW)];
-    b("spine", 0.16 * reachW * (1 - carryW), 0, 0);
-    b("leftUpperArm", lU[0], lU[1], lU[2]); b("rightUpperArm", rU[0], rU[1], rU[2]);
-    b("leftLowerArm", 0, lerp(-0.22 * reachW, -1.018, carryW), 0); b("rightLowerArm", 0, lerp(0.22 * reachW, 1.018, carryW), 0);
-    b("leftHand", 0, 0, -0.16 * (reachW + carryW)); b("rightHand", 0, 0, 0.16 * (reachW + carryW));
+    VrmRitualPoseLibrary.applyCarpCarry(vrm, 1 - carryW, reachW);
   }
 
   /** Drives walk -> reach to exact basin coords -> lift back to chest carry -> seamless handoff. */

@@ -34,9 +34,8 @@ export class Day23DadBambooCompanion {
   /** Advances Dad one step along a waypoint list, resolving village collision & ground height. */
   stepAlong(list, idxKey, dt, playerPose, avoidPlayer = true, speed = 2.35) {
     const [tx, tz] = list[Math.min(this[idxKey], list.length - 1)];
-    const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.dad.group.position, tx, tz, speed, dt, avoidPlayer ? [playerPose] : []);
+    const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(this.dad.group.position, tx, tz, speed, dt, avoidPlayer ? [playerPose] : [], null, this.playerCtrl?.collisionSystem, 0.36);
     if (!res.arrived) {
-      this.playerCtrl?.collisionSystem?.resolvePosition(this.dad.group.position, 0.36);
       this.dad.group.position.y = Math.max(0.06, this.playerCtrl?.collisionSystem?.getGroundHeight(this.dad.group.position.x, this.dad.group.position.z) ?? 0.06);
       this.dad.turnToward(res.steerX, res.steerZ, dt * 7); this.dad.elapsed += dt; this.dad.animateLimbs(true); return "moving";
     }

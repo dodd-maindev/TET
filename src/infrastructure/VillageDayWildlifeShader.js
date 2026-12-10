@@ -1,6 +1,6 @@
 /**
- * WebGL1/WebGL2-safe GLSL shaders with hard ground-clearance clamping, 3D hinged wing rotation,
- * flap-and-glide swallow physics, and alpha-cutout Bezier wing/feather rendering.
+ * WebGL1/WebGL2-safe GLSL shaders with highp vertex timing, GPU distance culling,
+ * 3D hinged wing rotation, flap-and-glide swallow physics, and alpha-cutout textures.
  */
 const FLIGHT_FN = `
 vec3 dwPos(vec3 anc, vec3 orb, float ph, float sp, float t, float minY) {
@@ -21,29 +21,29 @@ vec3 dwPos(vec3 anc, vec3 orb, float ph, float sp, float t, float minY) {
 }`;
 
 export const DAY_WILDLIFE_VS = `
-precision mediump float;
+precision highp float;
 attribute vec3 aAnchor, aOrbit, aColor; attribute float aPhase, aPart;
-uniform float uTime, uSpecies, uMinY;
+uniform float uTime, uSpecies, uMinY, uMaxDist; uniform vec2 uPlayerPos;
 varying vec3 vCol; varying vec2 vUv; varying float vPart, vFogDepth, vLocalY, vLocalZ;
 ${FLIGHT_FN}
 void main() {
+  if (uMaxDist > 1.0 && distance(aAnchor.xz, uPlayerPos) > uMaxDist) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;
+  }
   vec3 p0 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime, uMinY);
   vec3 p1 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime + 0.06, uMinY);
-  vec3 fwd = length(p1 - p0) > 0.0001 ? normalize(p1 - p0) : vec3(0.0, 0.0, 1.0);
+  vec3 dMove = p1 - p0;
+  vec3 fwd = length(dMove) > 0.0001 ? normalize(dMove) : vec3(0.0, 0.0, 1.0);
   vec3 rt = normalize(abs(fwd.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), fwd));
   vec3 up = cross(fwd, rt);
 
   vec3 lp = position;
   if (aPart > 0.5 && aPart < 2.5) {
-    float side = aPart < 1.5 ? -1.0 : 1.0;
-    float flap = 0.0;
+    float side = aPart < 1.5 ? -1.0 : 1.0, flap = 0.0;
     if (uSpecies < 0.5) flap = 0.18 + 0.74 * sin(uTime * 11.5 + aPhase * 7.0);
     else if (uSpecies < 1.5) flap = 0.12 + 0.58 * sin(uTime * 42.0 + aPhase * 9.0);
     else if (uSpecies < 2.5) flap = 0.06 + 0.28 * sin(uTime * 32.0 + aPhase * 7.0 + lp.z * 26.0);
-    else {
-      float burst = smoothstep(-0.2, 0.4, sin(uTime * 1.15 + aPhase * 5.0));
-      flap = mix(0.08, 0.52 * sin(uTime * 9.2 + aPhase * 7.0), burst);
-    }
+    else flap = mix(0.08, 0.52 * sin(uTime * 9.2 + aPhase * 7.0), smoothstep(-0.2, 0.4, sin(uTime * 1.15 + aPhase * 5.0)));
     float ang = side * flap, c = cos(ang), s = sin(ang);
     lp.xy = vec2(lp.x * c - lp.y * s, lp.x * s + lp.y * c);
   }
@@ -74,6 +74,6 @@ void main() {
   } else {
     base = (vPart > 2.5 || vLocalY > -0.003) ? vec3(0.08, 0.13, 0.25) : vec3(0.95, 0.94, 0.92);
   }
-  vec3 outCol = pow(clamp(mix(base, uFogColor, fogF), 0.0, 1.0), vec3(1.0 / 2.2));
-  gl_FragColor = vec4(outCol, alpha * uDayAlpha);
+  vec3 lin = clamp(mix(base, uFogColor, fogF), 0.0, 1.0);
+  gl_FragColor = vec4(mix(lin, sqrt(lin), 0.88), alpha * uDayAlpha);
 }`;

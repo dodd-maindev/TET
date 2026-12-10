@@ -66,8 +66,7 @@ export class Day23PhotoEscortController {
       // Constant calm human walk speed with obstacle avoidance when trailing the player
       const spd = 2.15, goalDist = Math.max(0, d - 1.15);
       if (goalDist > 0) {
-        const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(npc.group.position, playerPose.x, playerPose.z, Math.min(spd, goalDist / Math.max(dt, 1e-3)), dt, (this.getFamilyNpcs?.() || []).map((n) => n?.group?.position), npc.group.position);
-        this.playerCtrl?.collisionSystem?.resolvePosition(npc.group.position, 0.36);
+        const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(npc.group.position, playerPose.x, playerPose.z, Math.min(spd, goalDist / Math.max(dt, 1e-3)), dt, (this.getFamilyNpcs?.() || []).map((n) => n?.group?.position), npc.group.position, this.playerCtrl?.collisionSystem, 0.36);
         npc.group.position.y = Math.max(0.06, this.playerCtrl?.collisionSystem?.getGroundHeight(npc.group.position.x, npc.group.position.z) ?? 0.06);
         npc.turnToward(res.steerX, res.steerZ, dt * 6);
       } else npc.turnToward(dx, dz, dt * 6);

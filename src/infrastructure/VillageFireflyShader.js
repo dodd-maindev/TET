@@ -12,7 +12,7 @@ vec3 ffPos(vec3 anc, vec3 orb, float ph, float t, vec2 pPos) {
 }`;
 
 export const FIREFLY_BODY_VS = `
-precision mediump float;
+precision highp float;
 attribute vec3 aAnchor, aOrbit; attribute float aPhase, aHue, aPart;
 uniform float uTime; uniform vec2 uPlayerPos;
 varying float vPulse, vHue, vPart, vFogDepth;
@@ -25,7 +25,7 @@ void main() {
   vec3 up = cross(fwd, rt), lp = position;
   if (aPart > 0.6 && aPart < 1.5) lp.y += sin(uTime * 36.0 + aPhase * 11.0) * abs(lp.x) * 1.15;
   vec3 wp = p0 + rt * lp.x + up * lp.y + fwd * lp.z;
-  vPulse = 0.22 + 0.78 * pow(max(0.0, 0.5 + 0.5 * sin(uTime * (0.95 + aOrbit.z * 0.75) + aPhase)), 1.7);
+  vPulse = 0.22 + 0.78 * pow(max(0.0001, 0.5 + 0.5 * sin(uTime * (0.95 + aOrbit.z * 0.75) + aPhase)), 1.7);
   vHue = aHue; vPart = aPart;
   vec4 mv = viewMatrix * modelMatrix * vec4(wp, 1.0); vFogDepth = -mv.z;
   gl_Position = projectionMatrix * mv;
@@ -50,7 +50,7 @@ void main() {
 }`;
 
 export const FIREFLY_VS = `
-precision mediump float;
+precision highp float;
 attribute vec3 aOrbit; attribute float aPhase, aSize, aHue;
 uniform float uTime, uPixelRatio; uniform vec2 uPlayerPos;
 varying float vPulse, vHue, vFogDepth;
@@ -60,7 +60,7 @@ void main() {
   vec3 p1 = ffPos(position, aOrbit, aPhase, uTime + 0.08, uPlayerPos);
   vec3 fwd = length(p1 - p0) > 0.0001 ? normalize(p1 - p0) : vec3(0.0, 0.0, 1.0);
   vec3 wp = p0 - fwd * 0.025;
-  vPulse = 0.22 + 0.78 * pow(max(0.0, 0.5 + 0.5 * sin(uTime * (0.95 + aOrbit.z * 0.75) + aPhase)), 1.7);
+  vPulse = 0.22 + 0.78 * pow(max(0.0001, 0.5 + 0.5 * sin(uTime * (0.95 + aOrbit.z * 0.75) + aPhase)), 1.7);
   vHue = aHue;
   vec4 mv = viewMatrix * modelMatrix * vec4(wp, 1.0); vFogDepth = -mv.z;
   gl_PointSize = clamp((aSize * uPixelRatio * (0.55 + 0.70 * vPulse)) / max(1.8, vFogDepth), 4.0, 26.0);
@@ -75,7 +75,7 @@ void main() {
   float r = length((gl_PointCoord - 0.5) * 2.0);
   if (r >= 1.0) discard;
   float env = 1.0 - r * r;
-  float intensity = (exp(-r * r * 36.0) * 1.4 + exp(-r * r * 7.5) * 0.55 + pow(1.0 - r, 3.0) * 0.48) * env;
+  float intensity = (exp(-r * r * 36.0) * 1.4 + exp(-r * r * 7.5) * 0.55 + pow(max(0.0001, 1.0 - r), 3.0) * 0.48) * env;
   vec3 col = mix(vec3(1.55, 1.38, 0.34), vec3(1.15, 1.65, 0.36), vHue);
   float fogAttn = clamp(exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth), 0.0, 1.0);
   float alpha = intensity * uNightAlpha * (0.20 + 0.80 * vPulse) * fogAttn;
