@@ -86,6 +86,15 @@ export class TetClockAndFireworkService {
     return true;
   }
 
+  /** Consumes one owned firework item before lighting it in the outdoor village. */
+  consumeFirework(itemId) {
+    const owned = this.ownedFireworks.get(itemId) || 0;
+    if (owned <= 0) return false;
+    this.ownedFireworks.set(itemId, owned - 1);
+    this.emit();
+    return true;
+  }
+
   /** Formats minutes-of-day as HH:MM. */
   static formatTime(totalMin) {
     const h = Math.floor(totalMin / 60) % 24, m = Math.floor(totalMin % 60);

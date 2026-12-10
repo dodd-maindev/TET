@@ -82,5 +82,17 @@ export class DebugQuickJumpHelper {
       }
     });
   }
+
+  /** Jumps to open front village courtyard at night with 50 pts & x3 of all 4 firework tiers. */
+  static async jumpToFireworkTestYard(context) {
+    const { application } = context;
+    await this.runDay23Jump(context, "🎆 [DEBUG] Sân Đêm · Test 4 Pháo Hoa...", "Cấp sẵn 50 Điểm Pháo Hoa & đủ 4 loại pháo trong Ba Lô", () => {
+      for (const id of ["sparkler", "fountain", "chrysanthemum", "grand-finale"]) tetClockService.ownedFireworks.set(id, 3);
+      tetClockService.points = Math.max(tetClockService.points, 50); tetClockService.startNewDay(21 * 60, null);
+      const pc = application.playerController;
+      if (pc?.vrm) { pc.isIndoor = false; pc.posture = "stand"; pc.cameraLockedByActivity = false; pc.vrm.scene.position.set(0, 0.06, -28.0); pc.vrm.scene.rotation.set(0, 0, 0); pc.cameraRig?.setMode("third", pc.vrm.scene); }
+    });
+    application.setAtmosphere(true);
+  }
 }
 

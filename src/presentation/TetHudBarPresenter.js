@@ -51,7 +51,16 @@ export class TetHudBarPresenter {
 
   /** Renders keepsakes, Day 23 photo album, and Firework Currency Shop inside the quick drawer. */
   renderBag() {
-    TetBagDrawerRenderer.render(this.drawer, () => this.closeDrawer(), () => this.renderBag());
+    TetBagDrawerRenderer.render(this.drawer, () => this.closeDrawer(), () => this.renderBag(), {
+      isNight: Boolean(this.application?.isNightMode),
+      onToggleNight: () => { tetSfx.play("ui_choice"); this.application?.toggleAtmosphere(); },
+      onUseFirework: (id) => {
+        const res = this.application?.startFireworkShow(id);
+        if (res?.ok) { this.closeDrawer(); return; }
+        const warn = document.getElementById("fw-warn-msg");
+        if (warn) { warn.textContent = res?.reason || ""; warn.classList.remove("hidden"); }
+      },
+    });
   }
 
   /** Renders live music/SFX sliders, fullscreen toggle, FPS badge/limit controls, and VI/EN settings. */

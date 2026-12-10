@@ -76,3 +76,8 @@
   font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 .fw-buy-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }
+.fw-item-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+.fw-use-btn { padding: 5px 9px; border-radius: 999px; border: 1px solid #f59e0b; background: linear-gradient(135deg, #d97706, #b45309); color: #fffbeb; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.fw-header-right { display: flex; gap: 6px; align-items: center; }
+.fw-night-pill { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(180, 114, 58, 0.45); background: #fffbeb; color: #5c2512; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+.fw-warn-msg { margin: 4px 0 6px; padding: 5px 8px; border-radius: 8px; background: #fee2e2; color: #991b1b; font-size: 11px; font-weight: 700; }

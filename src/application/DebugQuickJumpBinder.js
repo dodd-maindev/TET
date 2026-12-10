@@ -10,6 +10,7 @@ const DEBUG_BUTTONS = [
   ["debug-skip-altar-button", "🍡 [DEBUG] Bày Mâm Cỗ · Cúng Táo Quân"],
   ["debug-skip-carp-button", "🐟 [DEBUG] Vào thẳng Bến Sông · Thả Cá"],
   ["debug-skip-bamboo-button", "🎍 [DEBUG] Vào thẳng Vườn Tre · Dựng Cây Nêu"],
+  ["debug-skip-firework-button", "🎆 [DEBUG] Sân Đêm · Test 4 Pháo Hoa"],
   ["debug-skip-sleep23-button", "🌙 [DEBUG] Đi Ngủ Cuối Ngày 23"],
 ];
 
@@ -47,6 +48,7 @@ export class DebugQuickJumpBinder {
     bind("debug-skip-altar-button", (c) => DebugIndoorJumpHelper.jumpToAltarOffering(c));
     bind("debug-skip-carp-button", (c) => DebugQuickJumpHelper.jumpToCarpRelease(c));
     bind("debug-skip-bamboo-button", (c) => DebugQuickJumpHelper.jumpToBambooGrove(c));
+    bind("debug-skip-firework-button", (c) => DebugQuickJumpHelper.jumpToFireworkTestYard(c));
     bind("debug-skip-sleep23-button", (c) => DebugIndoorJumpHelper.jumpToDay23Sleep(c));
   }
 

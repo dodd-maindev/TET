@@ -13,14 +13,14 @@ const WISH_LABELS = {
  * Renders the Tet Bag drawer content: Day 23 keepsakes, captured WebGL photos, and Firework shop.
  */
 export class TetBagDrawerRenderer {
-  /** Builds the complete HTML markup and binds close/buy callbacks for the Bag drawer. */
-  static render(drawer, onClose, onRefresh) {
-    const pts = tetClockService.points;
-    const fwItems = FireworkCatalog.getAll();
+  /** Builds the complete HTML markup and binds close/buy/light/atmosphere callbacks for the Bag drawer. */
+  static render(drawer, onClose, onRefresh, handlers = {}) {
+    const pts = tetClockService.points, fwItems = FireworkCatalog.getAll();
     const listHtml = fwItems.map((it) => {
       const owned = tetClockService.ownedFireworks.get(it.id) || 0;
       const badge = owned > 0 ? ` · <strong style="color:#15803d;">×${owned}</strong>` : "";
-      return `<div class="fw-item-row"><img src="${it.icon}" alt="" /><div class="fw-item-info"><div class="fw-item-name">${it.name}${badge}</div><div class="fw-item-desc">${it.desc}</div></div><button type="button" class="fw-buy-btn" data-fw-buy="${it.id}" ${pts >= it.cost ? "" : "disabled"}>${it.cost} 🎆</button></div>`;
+      const useBtn = owned > 0 ? `<button type="button" class="fw-use-btn" data-fw-use="${it.id}">🔥 ${i18n.pick("Đốt", "Light")}</button>` : "";
+      return `<div class="fw-item-row"><img src="${it.icon}" alt="" /><div class="fw-item-info"><div class="fw-item-name">${it.name}${badge}</div><div class="fw-item-desc">${it.desc}</div></div><div class="fw-item-actions">${useBtn}<button type="button" class="fw-buy-btn" data-fw-buy="${it.id}" ${pts >= it.cost ? "" : "disabled"}>${it.cost} 🎆</button></div></div>`;
     }).join("");
 
     const keepsakes = [];
@@ -39,15 +39,19 @@ export class TetBagDrawerRenderer {
       <div class="tet-bag-section-title">📸 ${i18n.pick(`Album Ảnh 23 Tháng Chạp (${day23State.photos.length}/3)`, `Day 23 Photo Album (${day23State.photos.length}/3)`)}</div>
       <div class="tet-photo-grid">${day23State.photos.map((p) => `<div class="tet-photo-card"><img src="${p.dataUrl}" alt="" /><span>${i18n.pick(p.vi, p.en)}</span></div>`).join("") || `<div class="tet-bag-empty">${i18n.pick("Tìm 3 vòng vàng quanh làng để chụp ảnh!", "Visit 3 golden rings in the village to snap photos!")}</div>`}</div>` : "";
 
+    const nightLbl = handlers.isNight ? i18n.pick("☀️ Trời Ngày", "☀️ Day") : i18n.pick("🌙 Trời Đêm", "🌙 Night");
     drawer.innerHTML = `
       <div class="tet-drawer-title"><span>🎒 ${i18n.t("hud.bagTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
       ${bagItemsHtml}${photosHtml}
-      <div class="fw-shop-header"><span>${i18n.pick("Quỹ Pháo Hoa Giao Thừa", "New Year's Eve Fireworks")}</span><span class="fw-shop-bal"><img src="/images/ui/icon-firework-point.png" alt="" />${pts}</span></div>
+      <div class="fw-shop-header"><span>${i18n.pick("Quỹ Pháo Hoa Giao Thừa", "New Year's Eve Fireworks")}</span><div class="fw-header-right"><button type="button" class="fw-night-pill" id="fw-toggle-night">${nightLbl}</button><span class="fw-shop-bal"><img src="/images/ui/icon-firework-point.png" alt="" />${pts}</span></div></div>
+      <div id="fw-warn-msg" class="fw-warn-msg hidden"></div>
       <div class="fw-shop-list">${listHtml}</div>`;
     document.getElementById("drawer-x")?.addEventListener("click", onClose);
+    document.getElementById("fw-toggle-night")?.addEventListener("click", () => { handlers.onToggleNight?.(); onRefresh(); });
     drawer.querySelectorAll("[data-fw-buy]").forEach((btn) => btn.addEventListener("click", () => {
       const item = fwItems.find((f) => f.id === btn.getAttribute("data-fw-buy"));
       if (item && tetClockService.buyFirework(item)) onRefresh();
     }));
+    drawer.querySelectorAll("[data-fw-use]").forEach((btn) => btn.addEventListener("click", () => handlers.onUseFirework?.(btn.getAttribute("data-fw-use"))));
   }
 }

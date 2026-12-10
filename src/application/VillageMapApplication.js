@@ -27,6 +27,9 @@ import { Day23Coordinator } from "./day23/Day23Coordinator.js";
 import { DialogueOverlayPresenter } from "../presentation/DialogueOverlayPresenter.js";
 import { QuestPanelPresenter } from "../presentation/QuestPanelPresenter.js";
 import { VillageAmbientAudioController } from "../infrastructure/audio/VillageAmbientAudioController.js";
+import { FireworkStreakParticleSystem } from "../infrastructure/fireworks/FireworkStreakParticleSystem.js";
+import { FireworkShowDirector } from "./fireworks/FireworkShowDirector.js";
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 
 /** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
@@ -60,8 +63,9 @@ export class VillageMapApplication {
       () => { new FamilyNeighborhoodBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new VillageBorderBuilder().build(scene, archFactory); twinkleMats = new TetVillageDecorZoneBuilder().build(scene, this.swayTargets); },
       () => {
         this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
+        this.fireworkParticles = new FireworkStreakParticleSystem(scene, this.environment.isTouchMobile);
         const doors = scene.userData.homeDoors;
-        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome, scene.userData.dayWildlife?.mesh, scene.userData.fireflies?.group, scene.userData.roadGroup].filter(Boolean);
+        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome, scene.userData.dayWildlife?.mesh, scene.userData.fireflies?.group, scene.userData.roadGroup, this.fireworkParticles.mesh].filter(Boolean);
         const shadowBox = new THREE.Box3(), shadowSz = new THREE.Vector3();
         scene.traverse((o) => {
           if (!o.isMesh || o.material?.transparent || dynamicSkip.includes(o)) return;
@@ -79,6 +83,7 @@ export class VillageMapApplication {
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());
     this.npcManager = new VillageNpcManager(scene, new DialogueOverlayPresenter(), this.questManager, this.playerController);
     this.day23Coordinator = new Day23Coordinator({ environment: this.environment, playerController: this.playerController, dialogue: this.npcManager.dialogue, questManager: this.questManager });
+    this.fireworkDirector = new FireworkShowDirector({ scene, playerController: this.playerController, collisionSystem: this.collisionSystem, particles: this.fireworkParticles, hud: this.npcManager.dialogue });
     this.npcManager.setDay23Coordinator(this.day23Coordinator);
     if (this.playerName) { this.playerController.setPlayerName(this.playerName); this.npcManager.setPlayerName(this.playerName); }
     this.interiorController?.bindSystems(this.playerController, this.npcManager, this.questManager);
@@ -93,6 +98,14 @@ export class VillageMapApplication {
 
   /** Smoothly flies the camera to focus on a selected village zone. */
   focusZone(zone) { this.playerController?.releaseCameraFollow(); this.environment.flyTo(zone.target, zone.cameraOffset); }
+  /** Starts holding a handheld sparkler or lighting one of the ground firework tiers outdoors. */
+  startFireworkShow(itemId) {
+    if (this.interiorController?.isInside()) return { ok: false, reason: i18n.pick("⚠️ Ra ngoài sân Làng Tết mới đốt pháo hoa được nhé!", "⚠️ Step outside to the village courtyard to light fireworks!") };
+    if (this.fireworkDirector?.isActive || this.day23Coordinator?.isBusy()) return { ok: false, reason: i18n.pick("⚠️ Đang trong một màn đốt pháo hoặc hoạt cảnh khác!", "⚠️ Finish the current scene first!") };
+    if (!tetClockService.consumeFirework(itemId)) return { ok: false, reason: i18n.pick("⚠️ Bạn chưa có pháo hoa loại này trong túi.", "⚠️ You don't own this firework yet.") };
+    this.fireworkDirector.start(itemId, this.environment.camera);
+    return { ok: true };
+  }
   /** Returns the camera to the bird's-eye overview from the Village Gate side. */
   focusOverview() { this.playerController?.releaseCameraFollow(); this.environment.flyTo([0, 1, 0], [-8, 92, -122]); }
   /** Sets Spring Daylight (false) or Warm Evening/Night Lantern Mode (true) and toggles it. */
@@ -130,11 +143,13 @@ export class VillageMapApplication {
       this.environment.renderScene(this.environment.scene, this.environment.camera, dt, false); return;
     }
     const isDialogueOpen = Boolean(this.npcManager?.dialogue?.isOpen);
-    const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning || this.day23Coordinator?.isBusy());
+    const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning || this.day23Coordinator?.isBusy() || this.fireworkDirector?.isActive);
     tetClockService.setPaused(clockPaused);
     tetClockService.update(dt);
-    if (this.playerController) this.playerController.isMovementLocked = (isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || Boolean(this.day23Coordinator?.isBusy());
+    if (this.playerController) this.playerController.isMovementLocked = (isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive);
     this.playerController?.update(dt);
+    this.fireworkDirector?.update(dt, this.environment.camera);
+    this.fireworkParticles?.update(dt, this.environment.camera);
     const playerPose = this.playerController?.getPlayerPose();
     const tvIsOff = Boolean(this.interiorController?.roomRefs?.tvController?.isOff);
     this.ambientAudio.update(dt, {
@@ -151,10 +166,10 @@ export class VillageMapApplication {
     }
     const cam = this.environment.camera, rig = this.playerController?.cameraRig;
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
-    const targetFar = isOverview ? 460 : (this.environment.isTouchMobile ? 118 : 155);
+    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.environment.isTouchMobile ? 118 : 155);
     if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
     this.animationSystem.update(dt, playerPose, isOverview, this.npcManager?.npcs); this.npcManager?.update(dt, playerPose, isOverview);
-    this.playerController?.syncCamera(dt);
+    if (!this.fireworkDirector?.isActive) this.playerController?.syncCamera(dt);
     this.interiorController?.update(dt, playerPose); this.questManager?.update(dt, playerPose, false);
     this.environment.updateShadowFocus(playerPose?.x || 0, playerPose?.z || 0, isOverview);
     this.environment.updateAndRender(dt);
