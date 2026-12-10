@@ -74,11 +74,19 @@ export class TetNatureSoundSynthesizer {
     [0, 0.052, 0.104, 0.156].forEach((d) => S.tone(ctx, { f0: 4150 * p, f1: 4020 * p, dur: 0.036, gain: 0.068 * v, delay: d, dest, pan }));
   }
 
-  /** Plays a bright two-note daytime village songbird chirp. */
+  /** Plays 3 natural Vietnamese village songbird phrases (chao mao warble, swallow twitter, garden trill). */
   static playBirdChirp(ctx, dest, v, pan = 0) {
-    const p = 0.92 + Math.random() * 0.16;
-    S.tone(ctx, { f0: 2150 * p, f1: 2950 * p, dur: 0.07, gain: 0.11 * v, dest, pan });
-    S.tone(ctx, { f0: 2550 * p, f1: 3200 * p, dur: 0.08, gain: 0.10 * v, delay: 0.09, dest, pan });
+    const p = 0.90 + Math.random() * 0.22, phrase = Math.floor(Math.random() * 3);
+    if (phrase === 0) {
+      [[2250, 2980, 0.065, 0], [2650, 3350, 0.075, 0.085], [2420, 3150, 0.09, 0.175]].forEach(([f0, f1, dur, d]) =>
+        S.tone(ctx, { f0: f0 * p, f1: f1 * p, dur, gain: 0.11 * v, delay: d, dest, pan }));
+    } else if (phrase === 1) {
+      S.tone(ctx, { f0: 2900 * p, f1: 3750 * p, dur: 0.055, gain: 0.10 * v, dest, pan });
+      S.tone(ctx, { f0: 3200 * p, f1: 2450 * p, dur: 0.070, gain: 0.095 * v, delay: 0.075, dest, pan });
+    } else {
+      [0, 0.058, 0.116, 0.174].forEach((d, idx) =>
+        S.tone(ctx, { f0: (2500 + idx * 140) * p, f1: (2850 + idx * 160) * p, dur: 0.044, gain: 0.09 * v, delay: d, dest, pan }));
+    }
   }
 
   /** Plays gentle pure-sine pond & river water ripples along the shore without white noise hiss. */

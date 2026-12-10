@@ -72,6 +72,7 @@ const beginIntro = (name, skip) => {
   if (skip) introController.skipToDisembark(); else introController.startPlayback();
 };
 introOverlay.bindEvents((name) => beginIntro(name, false), (name) => beginIntro(name, true));
+if (import.meta.env.DEV) import("./application/DebugQuickJumpBinder.js").then(({ DebugQuickJumpBinder }) => DebugQuickJumpBinder.bindAll({ application, introController, ensureVillageReady, loadingScreen, minimap, cinemaHud, tetHud, villageMusic, viewportGuard, FullscreenService, tryEnter }));
 
 application.setIntroController(introController);
 application.setLoadingScreen(loadingScreen);

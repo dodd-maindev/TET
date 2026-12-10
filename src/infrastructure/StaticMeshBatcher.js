@@ -38,7 +38,7 @@ export class StaticMeshBatcher {
     const buckets = new Map(), vcMats = new Map(), box = new THREE.Box3(), ctr = new THREE.Vector3(), sz = new THREE.Vector3();
 
     root.traverse((o) => {
-      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || !o.geometry || Array.isArray(o.material) || !o.material) return;
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.geometry?.isInstancedBufferGeometry || o.material?.isShaderMaterial || o.userData?.noBatch || !o.visible || !o.geometry || Array.isArray(o.material) || !o.material) return;
       if (isSkipped(o)) return;
       const m = o.material;
       box.setFromObject(o).getCenter(ctr); box.getSize(sz);

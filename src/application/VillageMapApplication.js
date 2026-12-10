@@ -53,7 +53,7 @@ export class VillageMapApplication {
     let petals = [], carpList = [], boat = null, twinkleMats = [];
     const stages = [
       () => { new VillageTerrainBuilder().build(scene); new CentralHomeZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
-      () => { petals = new SpringGardenZoneBuilder().build(scene); new VillageGateZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
+      () => { petals = new SpringGardenZoneBuilder().build(scene, this.swayTargets); new VillageGateZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
       () => { new VillageShrineZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new MarketZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
       () => { new CommunalHouseZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new BambooGroveZoneBuilder().build(scene, archFactory); },
       () => { carpList = new CarpPondZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); boat = new RiverDockZoneBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); },
@@ -61,7 +61,7 @@ export class VillageMapApplication {
       () => {
         this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
         const doors = scene.userData.homeDoors;
-        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome].filter(Boolean);
+        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome, scene.userData.dayWildlife?.mesh, scene.userData.fireflies?.group, scene.userData.roadGroup].filter(Boolean);
         const shadowBox = new THREE.Box3(), shadowSz = new THREE.Vector3();
         scene.traverse((o) => {
           if (!o.isMesh || o.material?.transparent || dynamicSkip.includes(o)) return;
@@ -138,7 +138,8 @@ export class VillageMapApplication {
     const playerPose = this.playerController?.getPlayerPose();
     const tvIsOff = Boolean(this.interiorController?.roomRefs?.tvController?.isOff);
     this.ambientAudio.update(dt, {
-      playerPose, isIndoor: this.interiorController?.isInside(),
+      playerPose, listenerYaw: this.playerController?.cameraRig?.yaw ?? playerPose?.yaw ?? 0,
+      isIndoor: this.interiorController?.isInside(),
       isNight: this.isNightMode || this.environment?.atmosphereMode === "night",
       isSunset: this.environment?.atmosphereMode === "sunset",
       tvIsOff, hasPinwheel: Boolean(this.day23Coordinator?.villageProps?.homePinwheel?.visible)
@@ -152,7 +153,7 @@ export class VillageMapApplication {
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
     const targetFar = isOverview ? 460 : (this.environment.isTouchMobile ? 118 : 155);
     if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
-    this.animationSystem.update(dt, playerPose, isOverview); this.npcManager?.update(dt, playerPose, isOverview);
+    this.animationSystem.update(dt, playerPose, isOverview, this.npcManager?.npcs); this.npcManager?.update(dt, playerPose, isOverview);
     this.playerController?.syncCamera(dt);
     this.interiorController?.update(dt, playerPose); this.questManager?.update(dt, playerPose, false);
     this.environment.updateShadowFocus(playerPose?.x || 0, playerPose?.z || 0, isOverview);

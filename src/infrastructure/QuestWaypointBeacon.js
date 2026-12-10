@@ -10,15 +10,17 @@ export class QuestWaypointBeacon {
     this.dummy = new THREE.Object3D();
     const dashGeo = new THREE.PlaneGeometry(0.16, 0.62); dashGeo.rotateX(-Math.PI / 2);
     const dashMat = new THREE.MeshBasicMaterial({
-      color: 0xfde047, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide,
+      color: 0xfde047, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide,
     });
     this.dashes = new THREE.InstancedMesh(dashGeo, dashMat, this.maxDashes);
+    this.dashes.renderOrder = 12; this.dashes.userData.noCollide = true; this.dashes.userData.noBatch = true;
     this.dashes.frustumCulled = false; this.dashes.visible = false;
     scene.add(this.dashes);
 
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide });
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.88, 24), ringMat);
     this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.14; this.ring.visible = false;
+    this.ring.renderOrder = 12; this.ring.userData.noCollide = true; this.ring.userData.noBatch = true;
     scene.add(this.ring);
   }
 

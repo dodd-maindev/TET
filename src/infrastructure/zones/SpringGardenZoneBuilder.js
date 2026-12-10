@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { FoliagePropFactory } from "../FoliagePropFactory.js";
 
 /**
- * Builds the lush organic Spring Garden zone (Vuon xuan) with instanced drifting petals.
+ * Builds the organic Spring Garden zone (Vuon xuan) with delicately lit curved falling petals.
  */
 export class SpringGardenZoneBuilder {
-  /** Constructs multi-scale Peach, Apricot, Kumquat groves and a single InstancedMesh for 45 drifting petals. */
+  /** Constructs Peach, Apricot, Kumquat groves and 45 lit curved drifting petals. */
   build(scene) {
     const garden = new THREE.Group();
     garden.position.set(-54, 0, -40);
@@ -28,10 +28,15 @@ export class SpringGardenZoneBuilder {
       garden.add(kumquat);
     }
 
-    const petalColors = [0xf472b6, 0xfacc15];
-    const petalInst = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.2, 0.15), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 45);
+    const petalMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    petalMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;");
+    };
+    petalMat.customProgramCacheKey = () => "tet-petal-v1";
+
+    const petalInst = new THREE.InstancedMesh(this.createCuppedPetalGeometry(), petalMat, 45);
     petalInst.boundingSphere = new THREE.Sphere(new THREE.Vector3(-54, 3, -40), 18);
-    const dummy = new THREE.Object3D(), c = new THREE.Color(), petalData = [];
+    const dummy = new THREE.Object3D(), c = new THREE.Color(), petalData = [], petalColors = [0xf472b6, 0xfacc15];
     for (let i = 0; i < 45; i += 1) {
       const d = { x: -54 + (Math.random() - 0.5) * 20, y: 1 + Math.random() * 5, z: -40 + (Math.random() - 0.5) * 18, rx: 0, speed: 0.4 + Math.random() * 0.4, phase: Math.random() * Math.PI * 2 };
       petalData.push(d);
@@ -43,5 +48,17 @@ export class SpringGardenZoneBuilder {
     petalInst.userData.petalData = petalData;
     scene.add(petalInst, garden);
     return [petalInst];
+  }
+
+  /** Builds a delicate 6-vertex cupped teardrop blossom petal (~0.06m) with smooth normals. */
+  createCuppedPetalGeometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute([
+      0, -0.028, 0.004, -0.022, -0.004, 0, 0.022, -0.004, 0,
+      -0.018, 0.018, 0.004, 0.018, 0.018, 0.004, 0, 0.032, 0.010,
+    ], 3));
+    g.setIndex([0, 2, 1, 1, 2, 4, 1, 4, 3, 3, 4, 5]);
+    g.computeVertexNormals();
+    return g;
   }
 }

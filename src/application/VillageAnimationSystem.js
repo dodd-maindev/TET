@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { TetWaterShaderFactory } from "../infrastructure/TetWaterShaderFactory.js";
 import { TetSkyDomeFactory } from "../infrastructure/TetSkyDomeFactory.js";
+import { tetClockService } from "./TetClockAndFireworkService.js";
 import { PondKoiSteeringController } from "./PondKoiSteeringController.js";
 import { PondFrogBehaviorController } from "./PondFrogBehaviorController.js";
 import { PondSwimVfxController } from "./PondSwimVfxController.js";
@@ -15,6 +16,9 @@ export class VillageAnimationSystem {
     this.scene = scene; this.carpList = carpList; this.boat = boat;
     this.petals = petals; this.swayTargets = swayTargets; this.twinkleMats = twinkleMats;
     this.elapsed = 0; this._pondVisible = true; this._gardenVisible = true; this._petalDummy = new THREE.Object3D();
+    this.grass = scene?.userData?.interactiveGrass || null;
+    this.fireflies = scene?.userData?.fireflies || null;
+    this.dayWildlife = scene?.userData?.dayWildlife || null;
     const wildlife = scene?.userData?.pondWildlife; this.wildlife = wildlife;
     this._swayCoords = swayTargets.map((s) => {
       const wp = new THREE.Vector3(); s.updateWorldMatrix(true, false); s.getWorldPosition(wp); return [wp.x, wp.z];
@@ -35,8 +39,8 @@ export class VillageAnimationSystem {
     if (this.swimVfx?.root) this.swimVfx.root.visible = visible;
   }
 
-  /** Advances ambient world animations with distance culling for pond, spring garden, and lanterns. */
-  update(deltaSeconds, playerPose = null, isOverview = false) {
+  /** Advances ambient world animations with distance culling for pond, spring garden, lanterns, and grass. */
+  update(deltaSeconds, playerPose = null, isOverview = false, npcs = null) {
     this.elapsed += deltaSeconds;
     const nearPond = !playerPose || isOverview || Math.hypot(playerPose.x + 8, playerPose.z - 46) <= 62;
     this.setPondVisible(nearPond);
@@ -76,6 +80,11 @@ export class VillageAnimationSystem {
     }
     for (const item of this.twinkleMats) item.mat.emissiveIntensity = 0.85 + Math.sin(this.elapsed * 3.8 + item.phase) * 0.65;
     TetWaterShaderFactory.updateTime(this.scene, this.elapsed);
-    TetSkyDomeFactory.updateTime(this.scene, this.elapsed);
+    TetSkyDomeFactory.updateTime(this.scene, this.elapsed, tetClockService.minutesOfDay);
+    this.grass?.update(deltaSeconds, playerPose, isOverview, npcs);
+    const fc = this.scene?.fog?.color;
+    const isNight = Boolean(fc && fc.r < 0.25), isSunset = Boolean(fc && fc.r > 0.85 && fc.b < 0.62);
+    this.fireflies?.update(deltaSeconds, playerPose, isNight ? 1.0 : isSunset ? 0.32 : 0.0, this.scene?.fog);
+    this.dayWildlife?.update(deltaSeconds, isNight ? 0.0 : isSunset ? 0.78 : 1.0, this.scene?.fog);
   }
 }
