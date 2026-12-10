@@ -1,33 +1,29 @@
+const VALID_CAPS = [30, 60, 90, 120, 0];
+
 /**
- * Displays a lightweight color-coded real-time FPS & DPR badge driven by the main render loop.
+ * Displays the color-coded live FPS pill inside the Quest header and enforces optional frame-rate caps.
  */
 export class FpsMonitorPresenter {
-  /** Initializes persisted visibility and mounts the HUD badge element. */
+  /** Initializes persisted FPS visibility + cap preference and binds to #tet-fps-badge. */
   constructor(application = null) {
     this.application = application;
-    const saved = typeof localStorage !== "undefined" ? localStorage.getItem("tet_show_fps") : null;
-    this.enabled = saved !== "0";
+    const savedOn = typeof localStorage !== "undefined" ? localStorage.getItem("tet_show_fps") : null;
+    const savedCap = typeof localStorage !== "undefined" ? Number(localStorage.getItem("tet_fps_cap") || 0) : 0;
+    this.enabled = savedOn !== "0";
+    this.fpsCap = VALID_CAPS.includes(savedCap) ? savedCap : 0;
     this.frames = 0;
     this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
-    this.badge = this.mountBadge();
+    this._lastRenderMs = 0;
+    this.badge = typeof document !== "undefined" ? document.getElementById("tet-fps-badge") : null;
     this.setEnabled(this.enabled);
   }
 
-  /** Creates and attaches the compact floating FPS badge element. */
-  mountBadge() {
-    if (typeof document === "undefined" || !document.body) return null;
-    const el = document.createElement("div");
-    el.id = "tet-fps-badge";
-    el.className = "tet-fps-badge";
-    el.textContent = "-- FPS";
-    document.body.appendChild(el);
-    return el;
-  }
-
-  /** Returns whether the live FPS monitor badge is currently enabled. */
+  /** Returns whether the live FPS badge is currently enabled. */
   isEnabled() { return this.enabled; }
+  /** Returns the active FPS limit (30, 60, 90, 120, or 0 for Unlimited). */
+  getFpsCap() { return this.fpsCap; }
 
-  /** Shows or hides the FPS badge and persists visibility preference. */
+  /** Shows or hides the Quest header FPS pill and persists visibility preference. */
   setEnabled(on) {
     this.enabled = Boolean(on);
     if (typeof localStorage !== "undefined") localStorage.setItem("tet_show_fps", this.enabled ? "1" : "0");
@@ -36,7 +32,27 @@ export class FpsMonitorPresenter {
     this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
   }
 
-  /** Records one main render-loop frame and refreshes the FPS + DPR badge every 500ms. */
+  /** Sets the target FPS limit (0 = Unlimited), persists it, and notifies adaptive DPR. */
+  setFpsCap(cap) {
+    const num = Number(cap);
+    this.fpsCap = VALID_CAPS.includes(num) ? num : 0;
+    if (typeof localStorage !== "undefined") localStorage.setItem("tet_fps_cap", String(this.fpsCap));
+    this._lastRenderMs = 0; this.frames = 0;
+    this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
+    this.application?.environment?.postProcessor?.setTargetFps?.(this.fpsCap);
+  }
+
+  /** Returns true when a new frame should update & render under the configured FPS limit. */
+  shouldRenderFrame(now = performance.now()) {
+    if (!this.fpsCap) return true;
+    if (!this._lastRenderMs) { this._lastRenderMs = now; return true; }
+    const minInterval = 1000 / this.fpsCap, elapsed = now - this._lastRenderMs;
+    if (elapsed < minInterval - 1.2) return false;
+    this._lastRenderMs = elapsed > minInterval * 2 ? now : this._lastRenderMs + minInterval;
+    return true;
+  }
+
+  /** Records one rendered frame and updates the color-coded FPS pill every 500ms. */
   recordFrame() {
     if (!this.enabled) return;
     this.frames += 1;
@@ -44,10 +60,11 @@ export class FpsMonitorPresenter {
     const dt = now - this.lastStamp;
     if (dt < 500) return;
     const fps = Math.round((this.frames * 1000) / Math.max(1, dt));
-    const dpr = this.application?.environment?.renderer?.getPixelRatio?.() || (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
     if (this.badge) {
-      this.badge.textContent = `${fps} FPS · ${dpr.toFixed(1)}x`;
-      this.badge.style.color = fps >= 50 ? "#4ade80" : fps >= 30 ? "#fbbf24" : "#f87171";
+      const greenMin = this.fpsCap ? Math.min(50, Math.round(this.fpsCap * 0.85)) : 50;
+      const amberMin = this.fpsCap === 30 ? 22 : 30;
+      this.badge.textContent = `${fps} FPS`;
+      this.badge.style.color = fps >= greenMin ? "#4ade80" : fps >= amberMin ? "#fbbf24" : "#f87171";
     }
     this.frames = 0;
     this.lastStamp = now;

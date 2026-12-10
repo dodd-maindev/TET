@@ -12,7 +12,7 @@ export class ScenePerformanceOptimizer {
     const keepMats = new Set((preserveMaterials || []).map((t) => t?.mat || t).filter(Boolean));
     const isSkipped = (obj) => { for (let p = obj; p; p = p.parent) if (skip.has(p)) return true; return false; };
 
-    this.convertMatteMaterials(scene, isSkipped, keepMats);
+    this.convertMatteMaterials(scene, keepMats);
     const mergedCount = StaticMeshBatcher.batchStaticMeshes(scene, skipObjects, preserveMaterials, chunkSize);
     const dynamicNodes = this.collectDynamicNodes(scene, skip);
     this.pruneEmptyGroups(scene, dynamicNodes);
@@ -20,11 +20,11 @@ export class ScenePerformanceOptimizer {
     return mergedCount;
   }
 
-  /** Converts non-metallic bump-free static MeshStandardMaterials into cached MeshLambertMaterials. */
-  static convertMatteMaterials(scene, isSkipped, keepMats) {
+  /** Converts non-metallic bump-free village MeshStandardMaterials (including non-VRM sway/door meshes) into cached MeshLambertMaterials. */
+  static convertMatteMaterials(scene, keepMats) {
     const cache = new Map(), oldMats = new Set();
     scene.traverse((o) => {
-      if (!o.isMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.material || isSkipped(o)) return;
+      if (!o.isMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.material) return;
       const m = o.material;
       if (!m.isMeshStandardMaterial || keepMats.has(m) || (m.metalness ?? 0) > 0.15 || m.bumpMap || m.emissiveMap || m.normalMap) return;
       const key = `${m.color?.getHex?.() ?? 0xffffff}:${m.map?.uuid || ""}:${m.alphaMap?.uuid || ""}:${m.emissive?.getHex?.() ?? 0}:${(m.emissiveIntensity ?? 1).toFixed(2)}:${m.vertexColors ? 1 : 0}:${m.transparent ? 1 : 0}:${(m.opacity ?? 1).toFixed(2)}:${(m.alphaTest ?? 0).toFixed(2)}:${m.side}:${m.depthWrite ? 1 : 0}:${m.fog !== false ? 1 : 0}`;

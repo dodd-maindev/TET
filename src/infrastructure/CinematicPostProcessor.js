@@ -17,7 +17,7 @@ export class CinematicPostProcessor {
     this.maxPixelRatio = Math.min(dpr, this.isTouchHiDpi ? 1.85 : 1.5);
     this.minPixelRatio = this.isTouchHiDpi ? Math.min(dpr, 1.5) : 1.0;
     this.currentPixelRatio = this.maxPixelRatio;
-    this.fpsAccum = 0; this.fpsFrames = 0; this.adjustCooldown = 0; this.isHighRefresh = false;
+    this.fpsAccum = 0; this.fpsFrames = 0; this.adjustCooldown = 0; this.isHighRefresh = false; this.fpsCap = 0;
     this.envMap = this.createEnvironmentMap(renderer);
     this.composer = null; this.bloomPass = null; this.gradePass = null;
     if (!this.isTouchHiDpi) {
@@ -59,7 +59,9 @@ export class CinematicPostProcessor {
     this.bloomPass?.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
     this.gradePass?.uniforms?.uTexel?.value.set(1 / Math.max(1, width * this.currentPixelRatio), 1 / Math.max(1, height * this.currentPixelRatio));
   }
-  /** Monitors 30-frame FPS while keeping mobile crisp (>= 1.5x) and favoring smooth 60+ FPS. */
+  /** Syncs the user's configured FPS limit so low caps (30/60) do not trigger false DPR drops. */
+  setTargetFps(cap) { this.fpsCap = Number(cap) || 0; this.fpsAccum = 0; this.fpsFrames = 0; }
+  /** Monitors 30-frame FPS while keeping mobile crisp (>= 1.5x) and respecting user FPS caps. */
   trackPerformance(dt) {
     if (!dt || dt <= 0) return;
     this.adjustCooldown = Math.max(0, this.adjustCooldown - dt); this.fpsAccum += dt; this.fpsFrames += 1;
@@ -68,8 +70,8 @@ export class CinematicPostProcessor {
     this.fpsAccum = 0; this.fpsFrames = 0;
     if (this.adjustCooldown > 0) return;
     if (avgFps > 68) this.isHighRefresh = true;
-    const dropAt = this.isTouchHiDpi ? (this.isHighRefresh ? 92 : 48) : 46;
-    const raiseAt = this.isTouchHiDpi && this.isHighRefresh ? 112 : 57;
+    const dropAt = this.fpsCap > 0 ? Math.max(24, Math.round(this.fpsCap * 0.82)) : (this.isTouchHiDpi ? (this.isHighRefresh ? 92 : 48) : 46);
+    const raiseAt = this.fpsCap > 0 ? Math.round(this.fpsCap * 0.94) : (this.isTouchHiDpi && this.isHighRefresh ? 112 : 57);
     let nextRatio = this.currentPixelRatio;
     if (avgFps < dropAt && nextRatio > this.minPixelRatio) nextRatio = Math.max(this.minPixelRatio, nextRatio - 0.15);
     else if (avgFps > raiseAt && nextRatio < this.maxPixelRatio) nextRatio = Math.min(this.maxPixelRatio, nextRatio + 0.10);

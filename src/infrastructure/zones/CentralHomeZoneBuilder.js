@@ -79,12 +79,13 @@ export class CentralHomeZoneBuilder {
   /** Adds red Tet couplets and warm glowing lanterns to the front veranda and gate. */
   addCoupletsAndLanterns(group, archFactory, lanternLights, swayTargets) {
     const coupletMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.6 });
+    const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
     for (const x of [-1.9, 1.9]) {
       const couplet = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.9, 0.06), coupletMat);
       couplet.position.set(x, 1.85, -0.55);
       group.add(couplet);
 
-      const lantern = archFactory.createRedLantern(lanternLights, swayTargets, true);
+      const lantern = archFactory.createRedLantern(lanternLights, swayTargets, !isMobile || x < 0);
       lantern.position.set(x * 1.65, 2.85, -0.2);
       group.add(lantern);
     }

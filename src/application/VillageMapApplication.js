@@ -42,7 +42,10 @@ export class VillageMapApplication {
   setIntroController(introController) { this.introController = introController; }
   setInteriorController(interiorController) { this.interiorController = interiorController; }
   setLoadingScreen(loadingScreen) { this.loadingScreen = loadingScreen; }
-  setFpsMonitor(fpsMonitor) { this.fpsMonitor = fpsMonitor; }
+  setFpsMonitor(fpsMonitor) {
+    this.fpsMonitor = fpsMonitor;
+    this.environment?.postProcessor?.setTargetFps?.(fpsMonitor?.getFpsCap?.() || 0);
+  }
   /** Builds all terrain & 10 village zones across yielded animation frames so the loading spinner stays 60 FPS. */
   async start(onProgress = null) {
     const scene = this.environment.scene, archFactory = new TraditionalArchitectureFactory();
@@ -116,6 +119,7 @@ export class VillageMapApplication {
   /** Executes the per-frame intro cutscene or main Tet Village render loop. */
   animate() {
     requestAnimationFrame(() => this.animate());
+    if (this.fpsMonitor && !this.fpsMonitor.shouldRenderFrame(performance.now())) return;
     this.fpsMonitor?.recordFrame();
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.loadingScreen?.isVisible) return;

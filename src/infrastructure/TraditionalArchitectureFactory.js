@@ -20,6 +20,7 @@ export class TraditionalArchitectureFactory {
     this.crimsonMaterial = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.52 });
     this.stoneMaterial = new THREE.MeshStandardMaterial({ color: 0xb7b1a3, roughness: 0.86 });
     this.goldMaterial = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.5 });
+    this.glowDoorMaterial = new THREE.MeshLambertMaterial({ color: 0x6b2c15, emissive: 0xf59e0b, emissiveIntensity: 0.28 });
   }
 
   /** Creates a 1-, 2-, or 3-tier concave Vietnamese tiled roof with optional solar finial. */
@@ -69,9 +70,8 @@ export class TraditionalArchitectureFactory {
       house.add(pillar);
     }
     if (hasGlowWindows) {
-      const doorMat = new THREE.MeshStandardMaterial({ color: 0x6b2c15, emissive: 0xf59e0b, emissiveIntensity: 0.28 });
       for (const offset of [-width * 0.24, 0, width * 0.24]) {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(width * 0.17, wallHeight * 0.68, 0.1), doorMat);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(width * 0.17, wallHeight * 0.68, 0.1), this.glowDoorMaterial);
         panel.position.set(offset, 0.55 + wallHeight * 0.34, depth / 2 + 0.03);
         house.add(panel);
       }

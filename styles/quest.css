@@ -1,6 +1,6 @@
 /* Warm Vietnamese Tet parchment Quest Tracker HUD (Main Quest -> Sub-Quests) */
 .quest-panel {
-  position: fixed; top: 12px; right: 16px; width: 304px; padding: 18px 22px 20px;
+  position: fixed; top: 12px; right: 16px; width: 322px; padding: 18px 22px 20px;
   border-radius: 10px;
   background: url("/images/ui/quest-card-bg.jpg") center / 100% 100% no-repeat;
   border: 1px solid rgba(180, 90, 40, 0.55);
@@ -9,7 +9,7 @@
   transition: width 0.25s ease, padding 0.25s ease;
 }
 .quest-panel.hidden { display: none; }
-.quest-panel.collapsed { width: 196px; padding: 14px 18px; }
+.quest-panel.collapsed { width: 232px; padding: 14px 18px; }
 .quest-panel.collapsed .quest-body { display: none; }
 
 .quest-toggle-btn {
@@ -31,6 +31,13 @@
 .quest-day { font-size: 12.5px; font-weight: 800; color: #5c2512; line-height: 1.2; }
 .quest-time { font-size: 11px; font-weight: 700; color: #9a4a24; }
 
+.quest-badges { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.quest-fps-badge {
+  padding: 3px 7px; border-radius: 999px; font: 800 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgba(42, 18, 10, 0.86); border: 1px solid rgba(217, 152, 86, 0.55);
+  color: #4ade80; white-space: nowrap;
+}
+.quest-fps-badge.hidden { display: none; }
 .quest-distance {
   padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
   background: rgba(185, 28, 28, 0.12); border: 1px solid rgba(185, 28, 28, 0.35); color: #991b1b;

@@ -158,7 +158,6 @@ body.is-mobile-touch .tet-action-bar {
 }
 body.is-mobile-touch .tet-circle-art { width: 32px; height: 32px; }
 body.is-mobile-touch .tet-action-bar:active { opacity: 1; }
-body.is-mobile-touch .tet-fps-badge { left: max(8px, env(safe-area-inset-left)); top: 162px; font-size: 10px; padding: 2px 7px; }
 
 body.is-mobile-touch .tet-quick-drawer {
   top: 52px;
@@ -184,7 +183,6 @@ body.is-mobile-touch .minigame-card.has-action .minigame-action-btn { margin-top
 
 @media (max-width: 960px), (max-height: 520px) {
   .minimap-panel { top: 8px; left: 8px; transform: scale(0.54); transform-origin: top left; }
-  .tet-fps-badge { left: max(8px, env(safe-area-inset-left)); top: 162px; font-size: 10px; padding: 2px 7px; }
   .quest-panel { top: 8px; right: 8px; width: 380px; max-width: none; padding: 10px 14px; gap: 4px; transform: scale(0.60); transform-origin: top right; }
   .quest-sublist { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
   .quest-objective { padding: 4px 8px; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

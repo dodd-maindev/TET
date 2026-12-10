@@ -38,8 +38,10 @@ export class LanternFactory {
     const { lanternGeo, lanternMat } = this.getSharedAssets();
     lantern.add(new THREE.Mesh(lanternGeo, lanternMat));
 
-    if (withPointLight && lanternLights.length < 4) {
-      const light = new THREE.PointLight(0xff7b29, 0, 9);
+    const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
+    const maxLights = isMobile ? 2 : 4, lightDist = isMobile ? 13 : 9;
+    if (withPointLight && lanternLights.length < maxLights) {
+      const light = new THREE.PointLight(0xff7b29, 0, lightDist);
       light.position.y = -0.1;
       lantern.add(light);
       lanternLights.push(light);
