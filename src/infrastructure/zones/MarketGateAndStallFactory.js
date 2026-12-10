@@ -40,15 +40,15 @@ export class MarketGateAndStallFactory {
   static createArtisanalStall(theme, awningHex, archFactory) {
     const stall = new THREE.Group();
     const weaveTex = MarketTextureFactory.getWeaveTexture("#92400e", "#eab308", 2);
-    const skirtMat = new THREE.MeshStandardMaterial({ map: weaveTex, bumpMap: weaveTex, bumpScale: 0.015, roughness: 0.8 });
+    const skirtMat = new THREE.MeshStandardMaterial({ map: weaveTex, roughness: 0.8 });
     const bambooMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.72 });
     const awningMat = new THREE.MeshStandardMaterial({ map: MarketTextureFactory.getAwningTexture(awningHex), roughness: 0.72 });
     const nonMat = new THREE.MeshStandardMaterial({ map: MarketTextureFactory.getWeaveTexture("#d97706", "#fef08a", 2), roughness: 0.75, side: THREE.DoubleSide });
 
     const top = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 1.56), archFactory.woodMaterial);
-    top.position.y = 0.84; top.castShadow = true; stall.add(top);
+    top.position.y = 0.84; stall.add(top);
     const body = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.80, 1.42), skirtMat);
-    body.position.y = 0.40; body.castShadow = true; stall.add(body);
+    body.position.y = 0.40; stall.add(body);
 
     for (const x of [-1.64, 1.64]) {
       for (const z of [-0.66, 0.66]) {

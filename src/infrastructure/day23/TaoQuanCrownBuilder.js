@@ -12,7 +12,7 @@ export class TaoQuanCrownBuilder {
     const g = new THREE.Group();
     const brocade = MarketTextureFactory.getBrocadeTexture(bodyHex === 0xdc2626 ? "#b91c1c" : "#1e40af");
     const cloth = new THREE.MeshStandardMaterial({ map: brocade, roughness: 0.42 });
-    const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xf59e0b, emissiveIntensity: 0.3, metalness: 0.85, roughness: 0.15 });
+    const mirrorMat = new THREE.MeshLambertMaterial({ color: 0xfef9c3, emissive: 0xf59e0b, emissiveIntensity: 0.35 });
 
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.080, 0.028, 16), cloth); brim.position.y = 0.014; g.add(brim);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.070, 0.105, 16), cloth); cap.position.y = 0.075; g.add(cap);
@@ -49,7 +49,7 @@ export class TaoQuanCrownBuilder {
   static createCrownSetTray(wingFlags, goldMat) {
     const trayGroup = new THREE.Group();
     const weaveTex = MarketTextureFactory.getWeaveTexture("#92400e", "#eab308", 2);
-    const metMat = new THREE.MeshStandardMaterial({ map: weaveTex, bumpMap: weaveTex, bumpScale: 0.015, roughness: 0.82 });
+    const metMat = new THREE.MeshStandardMaterial({ map: weaveTex, roughness: 0.82 });
     const tray = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.032, 0.58), metMat); tray.position.y = 0.016; trayGroup.add(tray);
     const liner = new THREE.Mesh(new THREE.PlaneGeometry(0.80, 0.52), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 }));
     liner.rotation.x = -Math.PI / 2; liner.position.y = 0.033; trayGroup.add(liner);

@@ -23,6 +23,7 @@ export class TouchCameraLookController {
         this.pinchDist = Math.hypot(cam[0].clientX - cam[1].clientX, cam[0].clientY - cam[1].clientY);
         this.lookTouchId = null; return;
       }
+      if (this.lookTouchId !== null && ![...e.touches].some((t) => t.identifier === this.lookTouchId)) this.lookTouchId = null;
       if (this.lookTouchId !== null) return;
       for (const t of e.changedTouches) {
         if (this.isControlTouch(t.identifier)) continue;
@@ -48,6 +49,7 @@ export class TouchCameraLookController {
 
     const endLook = (e) => {
       if (getCamTouches(e).length < 2) this.pinchDist = 0;
+      if (e.touches.length === 0) { this.lookTouchId = null; return; }
       for (const t of e.changedTouches) if (t.identifier === this.lookTouchId) this.lookTouchId = null;
     };
     dom.addEventListener("touchend", endLook);

@@ -6,7 +6,7 @@ import * as THREE from "three";
 export class MarketFestiveStallGoodsBuilder {
   /** Populates fanned crimson incense bundles, brass incense burner, hanging scrolls & Tet fans. */
   static buildIncenseScroll(add) {
-    const gold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.62, roughness: 0.28 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.28 });
     const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.46 });
     const creamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.72 });
     for (const [ix, tilt] of [[-1.08, 0.08], [-0.46, 0], [0.16, -0.08]]) {
@@ -59,7 +59,7 @@ export class MarketFestiveStallGoodsBuilder {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.026, 0.045, 10), celadon);
       cup.position.set(cx, 0.94, cz); add(cup);
     }
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.55, roughness: 0.3 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 });
     for (const [tx, tz] of [[0.92, -0.06], [1.24, 0.08]]) {
       const box = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 12), redLacquer);
       box.position.set(tx, 1.02, tz); add(box);

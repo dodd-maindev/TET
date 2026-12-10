@@ -38,7 +38,7 @@ export class TetHudBarPresenter {
     if (this.activeDrawer === kind) { this.closeDrawer(); return; }
     this.activeDrawer = kind;
     if (!this.drawer) return;
-    this.drawer.classList.remove("hidden");
+    this.drawer.classList.remove("hidden"); document.body?.classList?.add("has-drawer-open");
     if (kind === "bag") this.renderBag();
     else if (kind === "settings") this.renderSettings();
   }
@@ -46,7 +46,7 @@ export class TetHudBarPresenter {
   /** Hides the active quick drawer panel. */
   closeDrawer() {
     this.activeDrawer = null;
-    this.drawer?.classList.add("hidden");
+    this.drawer?.classList.add("hidden"); document.body?.classList?.remove("has-drawer-open");
   }
 
   /** Renders keepsakes, Day 23 photo album, and Firework Currency Shop inside the quick drawer. */

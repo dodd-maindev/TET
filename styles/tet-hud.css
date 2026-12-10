@@ -46,11 +46,14 @@
 }
 
 .tet-quick-drawer {
-  position: fixed; bottom: 86px; right: 20px; width: 326px; max-height: 70vh; overflow-y: auto; overflow-x: hidden; padding: 14px 16px; border-radius: 16px;
+  position: fixed; bottom: 86px; right: 20px; width: 326px; max-height: 70vh; overflow-y: auto; overflow-x: hidden; padding: 14px 16px; border-radius: 16px; z-index: 48; touch-action: pan-y; -webkit-overflow-scrolling: touch;
   background: linear-gradient(155deg, rgba(254, 246, 228, 0.97), rgba(246, 231, 200, 0.95));
   border: 1.5px solid rgba(217, 152, 86, 0.75); color: #4a2312; pointer-events: auto;
   box-shadow: 0 14px 32px rgba(28, 10, 6, 0.42); display: flex; flex-direction: column; gap: 10px;
 }
+.tet-bag-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tet-bag-tab { padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(180, 114, 58, 0.42); background: rgba(255, 251, 235, 0.72); color: #7c2d12; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center; }
+.tet-bag-tab.active { background: linear-gradient(135deg, #b91c1c, #d97706); color: #fffbeb; border-color: #fde047; }
 .tet-bag-section-title { font-size: 11.5px; font-weight: 800; color: #7c2d12; margin-top: 2px; }
 .tet-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .tet-photo-card { display: flex; flex-direction: column; gap: 3px; background: rgba(255,255,255,0.6); padding: 3px; border-radius: 7px; border: 1px solid rgba(180, 114, 58, 0.4); }

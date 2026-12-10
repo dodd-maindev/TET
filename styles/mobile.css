@@ -10,7 +10,12 @@ button, canvas, .dialogue-box, .minimap-panel, .quest-panel, .tet-hud-layer, .in
 .quest-panel { transform: scale(0.88); transform-origin: top right; }
 
 .mobile-controls-layer { position: fixed; inset: 0; pointer-events: none; z-index: 26; transition: opacity 0.16s; }
-body.is-dialogue-open .mobile-controls-layer { opacity: 0; pointer-events: none; }
+body.is-dialogue-open .mobile-controls-layer,
+body.has-drawer-open .mobile-controls-layer { opacity: 0; pointer-events: none; }
+body.has-drawer-open .tet-hud-layer { z-index: 48; }
+body.is-activity-locked .mobile-controls-layer,
+body.has-drawer-open .mobile-controls-layer *,
+body.is-activity-locked .mobile-controls-layer * { opacity: 0; pointer-events: none !important; }
 
 /* Bottom-Left AI-Illustrated Tet Virtual Joystick */
 .mobile-joystick-base {
@@ -160,12 +165,25 @@ body.is-mobile-touch .tet-circle-art { width: 32px; height: 32px; }
 body.is-mobile-touch .tet-action-bar:active { opacity: 1; }
 
 body.is-mobile-touch .tet-quick-drawer {
-  top: 52px;
+  top: 50px;
   bottom: auto;
   right: auto;
   left: 50%;
   transform: translateX(-50%);
-  width: min(86vw, 320px);
+  width: min(92vw, 440px);
+  max-height: calc(100dvh - 58px);
+  padding: 10px 12px;
+  gap: 7px;
+  z-index: 50;
+}
+@media (max-height: 520px) {
+  body.is-mobile-touch .tet-quick-drawer .fw-shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  body.is-mobile-touch .tet-quick-drawer .fw-item-row { padding: 5px 6px; gap: 6px; }
+  body.is-mobile-touch .tet-quick-drawer .fw-item-row img { width: 28px; height: 28px; }
+  body.is-mobile-touch .tet-quick-drawer .fw-item-desc { display: none; }
+  body.is-mobile-touch .tet-quick-drawer .fw-item-actions { flex-direction: column; gap: 3px; }
+  body.is-mobile-touch .tet-quick-drawer .fw-buy-btn,
+  body.is-mobile-touch .tet-quick-drawer .fw-use-btn { padding: 4px 8px; font-size: 10.5px; }
 }
 body.is-mobile-touch.has-minigame-hud .tet-action-bar { opacity: 0; pointer-events: none; }
 body.is-mobile-touch .minigame-modal { top: max(6px, env(safe-area-inset-top)); }

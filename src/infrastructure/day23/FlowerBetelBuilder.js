@@ -53,7 +53,7 @@ export class FlowerBetelBuilder {
     const g = new THREE.Group();
     const weaveTex = MarketTextureFactory.getWeaveTexture("#b45309", "#facc15", 2);
     const leafTex = MarketTextureFactory.getLeafVeinTexture(quality === "wilted" ? "#3f6212" : "#15803d", "#4ade80");
-    const metMat = new THREE.MeshStandardMaterial({ map: weaveTex, bumpMap: weaveTex, bumpScale: 0.015, roughness: 0.82 });
+    const metMat = new THREE.MeshStandardMaterial({ map: weaveTex, roughness: 0.82 });
     const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, roughness: 0.52, side: THREE.DoubleSide });
 
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.24, 0.024, 22), metMat); base.position.y = 0.012; g.add(base);

@@ -49,7 +49,9 @@ export class MobileControlsPresenter {
       this.joyKnob.style.transform = `translate3d(${nx * this.joyMaxR}px, ${ny * this.joyMaxR}px, 0)`;
       this.application?.playerController?.input?.setVirtualAxes(-ny, nx, this.sprintHeld);
     };
+    const hasTouch = (list, id) => id !== null && [...list].some((t) => t.identifier === id);
     this.joyBase.addEventListener("touchstart", (e) => {
+      if (this.joyTouchId !== null && !hasTouch(e.touches, this.joyTouchId)) this.joyTouchId = null;
       if (this.joyTouchId !== null) return;
       const t = e.changedTouches[0]; this.joyTouchId = t.identifier;
       setJoyCenter(); this.joyBase.classList.add("active"); updateStick(t); e.preventDefault();
@@ -58,7 +60,8 @@ export class MobileControlsPresenter {
       for (const t of e.changedTouches) if (t.identifier === this.joyTouchId) { updateStick(t); return; }
     }, { passive: true });
     const endJoy = (e) => {
-      for (const t of e.changedTouches) if (t.identifier === this.joyTouchId) {
+      if (this.joyTouchId === null) return;
+      if (hasTouch(e.changedTouches, this.joyTouchId) || !hasTouch(e.touches, this.joyTouchId) || e.touches.length === 0) {
         this.joyTouchId = null; this.joyBase.classList.remove("active");
         this.joyKnob.style.transform = "translate3d(0px, 0px, 0)";
         this.application?.playerController?.input?.setVirtualAxes(0, 0, false);
@@ -69,6 +72,7 @@ export class MobileControlsPresenter {
 
   /** Wires multi-touch hold-to-sprint (works simultaneously with joystick), Jump, and Overview. */
   bindActionButtons() {
+    const hasTouch = (list, id) => id !== null && [...list].some((t) => t.identifier === id);
     const setSprint = (active) => {
       this.sprintHeld = active; this.sprintBtn?.classList.toggle("active", active);
       const inp = this.application?.playerController?.input;
@@ -76,10 +80,11 @@ export class MobileControlsPresenter {
     };
     this.sprintBtn?.addEventListener("touchstart", (e) => {
       e.preventDefault(); e.stopPropagation();
+      if (this.sprintTouchId !== null && !hasTouch(e.touches, this.sprintTouchId)) this.sprintTouchId = null;
       if (this.sprintTouchId === null && e.changedTouches.length) this.sprintTouchId = e.changedTouches[0].identifier;
       setSprint(true);
     }, { passive: false });
-    const endSprint = (e) => { for (const t of e.changedTouches) if (t.identifier === this.sprintTouchId) { this.sprintTouchId = null; setSprint(false); } };
+    const endSprint = (e) => { if (this.sprintTouchId !== null && (hasTouch(e.changedTouches, this.sprintTouchId) || !hasTouch(e.touches, this.sprintTouchId) || e.touches.length === 0)) { this.sprintTouchId = null; setSprint(false); } };
     window.addEventListener("touchend", endSprint); window.addEventListener("touchcancel", endSprint);
     this.sprintBtn?.addEventListener("mousedown", () => setSprint(true));
     window.addEventListener("mouseup", () => { if (this.sprintHeld && this.sprintTouchId === null) setSprint(false); });

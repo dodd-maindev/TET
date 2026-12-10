@@ -61,7 +61,7 @@
 }
 .fw-shop-bal { display: inline-flex; align-items: center; gap: 4px; color: #b91c1c; }
 .fw-shop-bal img { width: 18px; height: 18px; }
-.fw-shop-list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
+.fw-shop-list { display: flex; flex-direction: column; gap: 7px; }
 .fw-item-row {
   display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 10px;
   background: rgba(255, 251, 235, 0.85); border: 1px solid rgba(180, 114, 58, 0.35);

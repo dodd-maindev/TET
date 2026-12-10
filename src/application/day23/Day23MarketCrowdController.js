@@ -38,13 +38,16 @@ export class Day23MarketCrowdController {
       if (npc.nameplate) npc.nameplate.visible = false;
       let basket = null;
       if (cfg.basket && npc.limbs?.leftArm) {
-        basket = MarketBasketPropBuilder.createBasket(cfg.basket);
+        basket = MarketBasketPropBuilder.createBasket(cfg.basket, true);
         basket.position.set(0.038, -0.43, 0.02); basket.rotation.y = Math.PI / 2;
         MarketBasketPropBuilder.syncMomBasket(basket, true);
         npc.limbs.leftArm.add(basket);
       }
+      npc.group.traverse((o) => { if (o.isMesh) o.castShadow = false; });
       return { npc, basket, wps: cfg.wps, wpIdx: 1, wait: (idx % 3) * 0.8, speed: cfg.speed };
     });
+    this._allNpcs = [...this.vendors, ...this.shoppers.map((s) => s.npc)];
+    this._obs = [null, ...this._allNpcs.map((n) => n.group.position)];
     this._crowdVisible = true;
   }
 
@@ -64,7 +67,7 @@ export class Day23MarketCrowdController {
     if (!visible || dist > 42) return;
     const p = playerCtrl?.vrm?.scene?.position;
     for (const v of this.vendors) v.update(dt, playerPose);
-    const obs = [playerPose, ...this.vendors.map((v) => v.group.position), ...this.shoppers.map((x) => x.npc.group.position)].filter(Boolean);
+    this._obs[0] = playerPose || this._obs[1];
     for (const s of this.shoppers) {
       const n = s.npc;
       if (s.wait > 0) {
@@ -72,7 +75,7 @@ export class Day23MarketCrowdController {
         n.elapsed += dt; n.animateLimbs(false);
       } else {
         const [tx, tz] = s.wps[s.wpIdx];
-        const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(n.group.position, tx, tz, s.speed, dt, obs, n.group.position);
+        const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(n.group.position, tx, tz, s.speed, dt, this._obs, n.group.position);
         n.group.position.x = Math.max(-64.2, Math.min(-45.8, n.group.position.x));
         n.group.position.z = Math.max(4.65, Math.min(11.15, n.group.position.z));
         if (!res.arrived) {
@@ -83,6 +86,6 @@ export class Day23MarketCrowdController {
       }
       if (s.basket && n.limbs?.leftArm) { n.limbs.leftArm.rotation.z = 0.22; s.basket.rotation.x = -n.limbs.leftArm.rotation.x * 0.72; }
     }
-    if (p && playerCtrl?.posture === "stand") DynamicBodyCollisionResolver.resolvePlayerAgainstNpcs(p, playerCtrl.velocity, [...this.vendors, ...this.shoppers.map((s) => s.npc)], 0.70);
+    if (p && playerCtrl?.posture === "stand") DynamicBodyCollisionResolver.resolvePlayerAgainstNpcs(p, playerCtrl.velocity, this._allNpcs, 0.70);
   }
 }
