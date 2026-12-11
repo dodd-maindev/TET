@@ -61,7 +61,7 @@ export class BedroomFurnishingFactory {
     const drawerBox = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.58, 0.68), wood); drawerBox.position.set(0.56, 0.39, 0); desk.add(drawerBox);
     for (const dy of [0.22, 0.42, 0.58]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), gold); k.position.set(0.56, dy, -0.35); desk.add(k); }
     for (const [lx, lz] of [[-0.74, -0.32], [-0.74, 0.32], [0.74, -0.32], [0.74, 0.32]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.70, 0.06), darkWood); l.position.set(lx, 0.35, lz); desk.add(l); }
-    [0xb91c1c, 0x1d4ed8, 0x15803d, 0xd97706, 0x7e22ce].forEach((c, i) => { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22 + (i % 2) * 0.04, 0.18), new THREE.MeshStandardMaterial({ color: c })); bk.position.set(-0.62 + i * 0.048, 0.87, 0.18); desk.add(bk); });
+    [0xb91c1c, 0x1d4ed8, 0x15803d, 0xd97706, 0x7e22ce].forEach((c, i) => { const bk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22 + (i % 2) * 0.04, 0.18), new THREE.MeshStandardMaterial({ color: c })); bk.position.set(-0.32 + i * 0.048, 0.87, 0.24); desk.add(bk); });
     const nb = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.015, 0.22), new THREE.MeshStandardMaterial({ color: 0xf8fafc })); nb.position.set(-0.08, 0.77, -0.05); nb.rotation.y = 0.12; desk.add(nb);
     const penCup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.11, 10), red); penCup.position.set(0.32, 0.81, 0.20); desk.add(penCup);
     // Sleek brass-and-emerald gooseneck study lamp on the open left corner (+x = 0.56) opposite the books

@@ -54,6 +54,7 @@ export class InteractiveGrassMaterialFactory {
   vec4 gBase = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
 #endif
   float gDist = 1.0 - smoothstep(uFadeStart, uFadeEnd, distance(gBase.xz, uPlayerPos));
+  if (gDist <= 0.001) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vTip = clamp(transformed.y / ${tipH}, 0.0, 1.0);
   vShade = 0.86 + 0.26 * fract(sin(dot(gBase.xz, vec2(12.9898, 78.233))) * 43758.5453);
   vec3 gLocal = transformed * gDist;

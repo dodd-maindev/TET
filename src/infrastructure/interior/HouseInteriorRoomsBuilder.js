@@ -4,6 +4,7 @@ import { VietnameseFeastFactory } from "./VietnameseFeastFactory.js";
 import { KitchenFurnishingFactory } from "./KitchenFurnishingFactory.js";
 import { BedroomFurnishingFactory } from "./BedroomFurnishingFactory.js";
 import { BedroomWindowViewFactory } from "./BedroomWindowViewFactory.js";
+import { FoliagePropFactory } from "../FoliagePropFactory.js";
 
 /**
  * Furnishes the Kitchen & Dining Wing (right) and Cozy Bedroom Wing (left) of a Tet house interior.
@@ -55,6 +56,9 @@ export class HouseInteriorRoomsBuilder {
 
     const { photoGroup, lampShade } = BedroomFurnishingFactory.buildNightstandAndLamp(scene, { wood, gold });
     const wardrobeDoors = BedroomFurnishingFactory.buildWardrobeDeskAndDecor(scene, { wood, red, gold });
+    const deskKumquat = FoliagePropFactory.createKumquatTree();
+    deskKumquat.scale.setScalar(0.22); deskKumquat.position.set(-7.00, 0.76, 4.76);
+    deskKumquat.traverse((o) => { o.userData.noCollide = true; }); scene.add(deskKumquat);
     const windowView = BedroomWindowViewFactory.build(scene, { wood, red });
     const bLight = new THREE.PointLight(0xffc98b, 14, 12, 1.45); bLight.position.set(-7.2, 3.1, -1.0); scene.add(bLight);
     const moonLight = new THREE.PointLight(0x93c5fd, 0, 15, 1.35); moonLight.position.set(-9.6, 2.5, -1.4); scene.add(moonLight);

@@ -40,7 +40,7 @@ export class WildlifeHabitatSpawner {
 
   /** Populates Honeybees around Spring Garden blossoms, courtyards, and meadow wildflowers. */
   static fillBees(a, n, rand) {
-    const hubs = [[-54, -40, 8], [-5.1, -3.2, 2.2], [5.1, -3.0, 2.2], [-46, 48, 7], [-5, 48, 7], [52, -44, 6], ...FamilyHomeDefinition.getAllHomes().map((h) => [h.x + Math.sin(h.rotY) * 2.2, h.z + Math.cos(h.rotY) * 2.2, 2.5])];
+    const hubs = [[-54, -40, 14], [-5.1, -3.2, 2.2], [5.1, -3.0, 2.2], [-46, 48, 7], [-5, 48, 7], [52, -44, 6], ...FamilyHomeDefinition.getAllHomes().map((h) => [h.x + Math.sin(h.rotY) * 2.2, h.z + Math.cos(h.rotY) * 2.2, 2.5])];
     for (let i = 0; i < n; i += 1) {
       const [bx, bz, rad] = hubs[i % hubs.length], ang = rand() * Math.PI * 2, d = rand() * rad;
       this.writeSlot(a, i, bx + Math.cos(ang) * d, 1.15 + rand() * 1.2, bz + Math.sin(ang) * d, 0.6 + rand() * 0.75, 0.16 + rand() * 0.14, 1.9 + rand() * 1.2, 0xfbbf24, rand);

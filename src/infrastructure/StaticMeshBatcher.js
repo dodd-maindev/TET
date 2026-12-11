@@ -43,7 +43,7 @@ export class StaticMeshBatcher {
       const m = o.material;
       box.setFromObject(o).getCenter(ctr); box.getSize(sz);
       const canVertexBatch = Math.max(sz.x, sz.z) <= 36 && !keepMats.has(m) && m.isMeshLambertMaterial && !m.map && !m.bumpMap && !m.alphaMap && !m.transparent && (m.emissive?.getHex?.() ?? 0) === 0;
-      const cell = canVertexBatch ? 28 : (chunkSize || 48);
+      const cell = canVertexBatch ? 56 : (chunkSize || 64);
       const chunkKey = cell > 0 ? `:${Math.floor(ctr.x / cell)},${Math.floor(ctr.z / cell)}` : "";
       const key = (canVertexBatch
         ? `VC:${m.side}:${o.castShadow ? 1 : 0}:${o.receiveShadow ? 1 : 0}`

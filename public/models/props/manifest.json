@@ -1,0 +1,66 @@
+{
+  "props": {
+    "apricot_tree": {
+      "file": "apricot_tree.glb",
+      "height": 3.85,
+      "scale": [1.18, 0.94, 1.45],
+      "trunkRadius": 1.00,
+      "cullDist": 98
+    },
+    "peach_tree": {
+      "file": "peach_tree.glb",
+      "height": 4.05,
+      "scale": [1.08, 1.0, 1.15],
+      "trunkRadius": 1.05,
+      "cullDist": 98
+    },
+    "village_tree": {
+      "file": "village_tree.glb",
+      "height": 5.8,
+      "scale": [1.05, 1.0, 1.05],
+      "trunkRadius": 1.65,
+      "trunkOffset": [-0.18, 0],
+      "cullDist": 112
+    },
+    "banyan_tree": {
+      "file": "village_tree.glb",
+      "height": 8.6,
+      "scale": [1.14, 1.0, 1.14],
+      "trunkRadius": 2.45,
+      "trunkOffset": [-0.26, 0],
+      "cullDist": 120
+    },
+    "kumquat_pot": {
+      "file": "kumquat_tree.glb",
+      "height": 2.35,
+      "scale": [1.06, 1.0, 1.12],
+      "trunkRadius": 0.72,
+      "castShadow": false,
+      "contactShadowRadius": 0.62,
+      "cullDist": 46,
+      "sunlitBounce": 0.11
+    },
+    "marigold_pot": {
+      "file": "marigold_pot.glb",
+      "height": 0.92,
+      "scale": [1.0, 1.0, 1.0],
+      "trunkRadius": 0.50,
+      "castShadow": false,
+      "contactShadowRadius": 0.52,
+      "cullDist": 38,
+      "sunlitBounce": 0.12
+    },
+    "tet_lantern": {
+      "file": "tet_lantern.glb",
+      "height": 1.25,
+      "yOffset": -0.88,
+      "castShadow": false,
+      "receiveShadow": false,
+      "noCollide": true,
+      "liftDarkBark": false,
+      "cullDist": 56,
+      "sunlitBounce": 0.22,
+      "nightGlow": 0.92
+    }
+  }
+}

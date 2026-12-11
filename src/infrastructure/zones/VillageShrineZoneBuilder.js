@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { VillageFloraFactory } from "../VillageFloraFactory.js";
 import { TetArchitectureDecorFactory } from "../TetArchitectureDecorFactory.js";
+import { TetFestivalPoleFactory } from "../TetFestivalPoleFactory.js";
 
 /**
  * Builds the Village Temple/Shrine (Chua / Mieu lang) at (52, -44) with Tam Quan gate, painted plaque & Banyan.
@@ -55,17 +56,13 @@ export class VillageShrineZoneBuilder {
     zone.add(cpl.left, cpl.right);
   }
 
-  /** Adds the Tet Cay Neu pole inside the courtyard and a monumental Banyan tree before the gate. */
+  /** Adds the traditional bamboo Cay Neu pole inside the courtyard and a monumental Banyan tree before the gate. */
   addCayNeuAndGiantBanyan(zone, archFactory, lanternLights, swayTargets) {
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.12, 8.2, 8),
-      new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.75 })
-    );
-    pole.position.set(5.5, 4.4, 2.5); zone.add(pole);
-    const banner = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.05), archFactory.crimsonMaterial);
-    banner.position.set(4.9, 6.8, 2.5); zone.add(banner);
-    const topLantern = archFactory.createRedLantern(lanternLights, swayTargets, false);
-    topLantern.position.set(4.9, 8.1, 2.5); zone.add(topLantern);
+    const neu = TetFestivalPoleFactory.createTraditionalCayNeu(swayTargets, () => {
+      const l = archFactory.createRedLantern(lanternLights, swayTargets, false);
+      l.scale.setScalar(0.75); return l;
+    });
+    neu.scale.setScalar(0.92); neu.position.set(5.3, 0.35, 2.5); zone.add(neu);
 
     const giantBanyan = VillageFloraFactory.createBanyanTree(1.38);
     giantBanyan.position.set(-7.5, 0, 14.5); zone.add(giantBanyan);

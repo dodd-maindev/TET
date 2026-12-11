@@ -1,4 +1,5 @@
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
+import { NpcObstacleAvoidanceHelper } from "./NpcObstacleAvoidanceHelper.js";
 import { DynamicBodyCollisionResolver } from "../DynamicBodyCollisionResolver.js";
 import { ReunionDialogueScript } from "../../domain/day22/ReunionDialogueScript.js";
 import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
@@ -43,7 +44,7 @@ export class VillageNpcManager {
     this.dad = new NpcCharacterAgent({ id: "dad", name: "Ba", role: "dad", homePos: [3.2, 0.1, -3.5], greetPos: [1.3, 0.1, -5.2], optionalVrmUrl: "/models/npc_dad.vrm", scene: this.scene });
     this.mom = new NpcCharacterAgent({ id: "mom", name: "Mẹ", role: "mom", homePos: [-1.4, 0.1, -2.0], greetPos: [-1.1, 0.1, -5.0], optionalVrmUrl: "/models/npc_mom.vrm", scene: this.scene });
     this.neighbor = new NpcCharacterAgent({ id: "neighbor-22", name: "Bác Hàng Xóm", role: "grandpa", propType: "none", homePos: [11.5, 0.0, -35.0], greetPos: [11.5, 0.0, -35.0], scene: this.scene });
-    this.neighborStroll = [[11.5, -35.0], [2.4, -36.5], [1.6, -24.5], [-10.5, -23.0]];
+    this.neighborStroll = [[11.5, -35.0], [2.4, -36.5], [1.0, -24.5], [-10.5, -23.0]];
     this.neighborWpIdx = 1; this.neighborWait = 0; this.neighborGreeted = false;
     this.neighbor.state = "idle";
     this.dad.group.visible = false; this.mom.group.visible = false;
@@ -61,15 +62,11 @@ export class VillageNpcManager {
     if (nb.isTalkingFlag || this.dialogue.isOpen) return;
     if (this.neighborWait > 0) { this.neighborWait -= dt; nb.animateLimbs(false); return; }
     const [tx, tz] = this.neighborStroll[this.neighborWpIdx];
-    const dx = tx - nb.group.position.x, dz = tz - nb.group.position.z, d = Math.hypot(dx, dz);
-    if (d > 0.25) {
-      const step = Math.min(d, 1.15 * dt);
-      nb.group.position.x += (dx / d) * step; nb.group.position.z += (dz / d) * step;
-      nb.turnToward(dx, dz, dt * 6); nb.animateLimbs(true);
-    } else {
-      this.neighborWait = 2.4;
-      this.neighborWpIdx = (this.neighborWpIdx + 1) % this.neighborStroll.length;
-    }
+    const obstacles = [{ x: playerPose.x, z: playerPose.z, r: 0.48 }];
+    for (const n of this.npcs) if (n !== nb && n.group.visible && n.state !== "indoor") obstacles.push(n.group.position);
+    const res = NpcObstacleAvoidanceHelper.moveWithAvoidance(nb.group.position, tx, tz, 1.15, dt, obstacles, nb.group.position, this.playerCtrl?.collisionSystem, 0.36);
+    if (!res.arrived) { nb.turnToward(res.steerX, res.steerZ, dt * 6); nb.animateLimbs(true); }
+    else { this.neighborWait = 2.4; this.neighborWpIdx = (this.neighborWpIdx + 1) % this.neighborStroll.length; nb.animateLimbs(false); }
   }
 
   /** Attaches the outdoor Day 23 coordinator for village prompts and interactions. */

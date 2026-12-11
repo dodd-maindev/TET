@@ -6,6 +6,9 @@ import { PondKoiSteeringController } from "./PondKoiSteeringController.js";
 import { PondFrogBehaviorController } from "./PondFrogBehaviorController.js";
 import { PondSwimVfxController } from "./PondSwimVfxController.js";
 import { RiverWildlifeController } from "./RiverWildlifeController.js";
+import { GlbDistanceCuller } from "./GlbDistanceCuller.js";
+import { BlossomPetalFallSystem } from "../infrastructure/BlossomPetalFallSystem.js";
+import { GlbLanternSwayHook } from "../infrastructure/GlbLanternSwayHook.js";
 
 /**
  * Updates ambient village animations with distance culling for pond wildlife, petals, and lanterns.
@@ -27,6 +30,8 @@ export class VillageAnimationSystem {
     this.frogCtrl = new PondFrogBehaviorController(wildlife?.frogs || [], wildlife?.lotusPads || [], wildlife?.bounds, carpList);
     this.swimVfx = scene ? new PondSwimVfxController(scene, carpList, wildlife?.frogs || [], this.frogCtrl) : null;
     this.riverWildlife = scene ? new RiverWildlifeController(scene) : null;
+    this.glbCuller = scene ? new GlbDistanceCuller(scene) : null;
+    this.blossomPetals = scene ? new BlossomPetalFallSystem(scene) : null;
   }
 
   /** Toggles dynamic pond wildlife mesh visibility when entering or leaving pond render range. */
@@ -56,21 +61,6 @@ export class VillageAnimationSystem {
       this.boat.position.y = 0.34 + Math.sin(this.elapsed * 1.8) * 0.05;
       this.boat.rotation.z = Math.sin(this.elapsed * 1.3) * 0.032;
     }
-    const nearGarden = !playerPose || isOverview || Math.hypot(playerPose.x + 54, playerPose.z + 40) <= 58;
-    const pMesh = this.petals[0], pData = pMesh?.isInstancedMesh ? pMesh.userData?.petalData : null;
-    if (this._gardenVisible !== nearGarden) { this._gardenVisible = nearGarden; for (const p of this.petals) p.visible = nearGarden; }
-    if (nearGarden && pData) {
-      for (let i = 0; i < pData.length; i += 1) {
-        const d = pData[i];
-        d.y -= deltaSeconds * d.speed; if (d.y < 0.1) d.y = 5.0;
-        d.x += Math.sin(this.elapsed * 2 + d.phase) * 0.008; d.rx += deltaSeconds * 1.4;
-        this._petalDummy.position.set(d.x, d.y, d.z); this._petalDummy.rotation.set(d.rx, 0, 0); this._petalDummy.updateMatrix();
-        pMesh.setMatrixAt(i, this._petalDummy.matrix);
-      }
-      pMesh.instanceMatrix.needsUpdate = true;
-    } else if (nearGarden) {
-      for (const petal of this.petals) { petal.position.y -= deltaSeconds * petal.userData.speed; petal.position.x += Math.sin(this.elapsed * 2 + petal.userData.phase) * 0.008; petal.rotation.x += deltaSeconds * 1.4; if (petal.position.y < 0.1) petal.position.y = 5.0; }
-    }
     for (let i = 0; i < this.swayTargets.length; i += 1) {
       if (playerPose && !isOverview) {
         const dx = playerPose.x - this._swayCoords[i][0], dz = playerPose.z - this._swayCoords[i][1];
@@ -79,12 +69,16 @@ export class VillageAnimationSystem {
       this.swayTargets[i].rotation.z = Math.sin(this.elapsed * 2.1 + i) * 0.06;
     }
     for (const item of this.twinkleMats) item.mat.emissiveIntensity = 0.85 + Math.sin(this.elapsed * 3.8 + item.phase) * 0.65;
+    GlbLanternSwayHook.update(this.elapsed);
     TetWaterShaderFactory.updateTime(this.scene, this.elapsed);
     TetSkyDomeFactory.updateTime(this.scene, this.elapsed, tetClockService.minutesOfDay);
     this.grass?.update(deltaSeconds, playerPose, isOverview, npcs);
     const fc = this.scene?.fog?.color;
     const isNight = Boolean(fc && fc.r < 0.25), isSunset = Boolean(fc && fc.r > 0.85 && fc.b < 0.62);
+    this.blossomPetals?.update(this.elapsed, playerPose, isOverview, isNight, isSunset, this.scene?.fog);
+    this.scene?.userData?.lanternEffects?.update(this.elapsed, playerPose, isNight, isSunset, this.scene?.fog?.density ?? 0.0024);
     this.fireflies?.update(deltaSeconds, playerPose, isNight ? 1.0 : isSunset ? 0.32 : 0.0, this.scene?.fog);
     this.dayWildlife?.update(deltaSeconds, isNight ? 0.0 : isSunset ? 0.78 : 1.0, this.scene?.fog, playerPose, isOverview);
+    this.glbCuller?.update(playerPose, isOverview);
   }
 }

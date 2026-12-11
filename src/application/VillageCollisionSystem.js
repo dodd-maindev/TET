@@ -24,7 +24,7 @@ export class VillageCollisionSystem {
     scene.updateMatrixWorld(true);
     const worldBox = new THREE.Box3(), worldSize = new THREE.Vector3(), worldCenter = new THREE.Vector3();
     scene.traverse((obj) => {
-      if (!obj.isMesh || !obj.geometry || waterMeshes.has(obj) || isDynamicBoat(obj)) return;
+      if (!obj.isMesh || !obj.geometry || obj.userData?.noCollide || waterMeshes.has(obj) || isDynamicBoat(obj)) return;
       obj.geometry.computeBoundingBox();
       const localBox = obj.geometry.boundingBox;
       if (!localBox) return;
@@ -36,10 +36,13 @@ export class VillageCollisionSystem {
       if (worldBox.max.y <= 0.72 && worldSize.y <= 0.62 && (worldSize.x >= 3.0 || worldSize.z >= 3.0)) return;
       if (worldBox.max.y <= 0.35 || worldBox.min.y >= 1.55) return;
       if (worldSize.y < 0.32 || worldSize.x > 30 || worldSize.z > 30) return;
+      const isCircle = Boolean(obj.userData?.isCircleCollider);
       worldBox.getCenter(worldCenter);
-      const col = { localBox: localBox.clone(), matrixWorld: obj.matrixWorld.clone(), invMatrixWorld: obj.matrixWorld.clone().invert(), cx: worldCenter.x, cz: worldCenter.z, boundRadius: Math.hypot(worldSize.x, worldSize.z) * 0.5, _qStamp: 0 };
-      this.colliders.push(col);
-      this.grid.insert(col);
+      const col = isCircle
+        ? { isCircle: true, circleRadius: (obj.userData.circleRadius || worldSize.x * 0.5) * Math.max(Math.hypot(obj.matrixWorld.elements[0], obj.matrixWorld.elements[2]), Math.hypot(obj.matrixWorld.elements[8], obj.matrixWorld.elements[10])), cx: worldCenter.x, cz: worldCenter.z, boundRadius: 0, _qStamp: 0 }
+        : { localBox: localBox.clone(), matrixWorld: obj.matrixWorld.clone(), invMatrixWorld: obj.matrixWorld.clone().invert(), cx: worldCenter.x, cz: worldCenter.z, boundRadius: Math.hypot(worldSize.x, worldSize.z) * 0.5, _qStamp: 0 };
+      if (col.isCircle) col.boundRadius = col.circleRadius;
+      this.colliders.push(col); this.grid.insert(col);
     });
   }
 
@@ -64,22 +67,28 @@ export class VillageCollisionSystem {
       for (let i = 0; i < candidates.length; i += 1) {
         const col = candidates[i], dx = position.x - col.cx, dz = position.z - col.cz, maxDist = col.boundRadius + playerRadius;
         if (dx * dx + dz * dz > maxDist * maxDist) continue;
+        if (col.isCircle) {
+          const minD = col.circleRadius + playerRadius, dSq = dx * dx + dz * dz;
+          if (dSq < minD * minD) {
+            const d = Math.sqrt(dSq);
+            if (d > 1e-4) { position.x = col.cx + (dx / d) * minD; position.z = col.cz + (dz / d) * minD; } else position.z = col.cz + minD;
+          }
+          continue;
+        }
         this._localPt.set(position.x, 0.85, position.z).applyMatrix4(col.invMatrixWorld);
         this._closestLocal.copy(this._localPt).clamp(col.localBox.min, col.localBox.max);
         this._closestWorld.copy(this._closestLocal).applyMatrix4(col.matrixWorld);
         const pushX = position.x - this._closestWorld.x, pushZ = position.z - this._closestWorld.z, distSq = pushX * pushX + pushZ * pushZ;
         if (distSq < playerRadius * playerRadius) {
           const dist = Math.sqrt(distSq);
-          if (dist > 1e-4) {
-            const overlap = playerRadius - dist;
-            position.x += (pushX / dist) * overlap; position.z += (pushZ / dist) * overlap;
-          } else {
-            const fallbackLen = Math.hypot(dx, dz) || 1;
-            position.x += (dx / fallbackLen) * playerRadius; position.z += (dz / fallbackLen) * playerRadius;
-          }
+          if (dist > 1e-4) { const overlap = playerRadius - dist; position.x += (pushX / dist) * overlap; position.z += (pushZ / dist) * overlap; }
+          else { const fl = Math.hypot(dx, dz); if (fl > 1e-4) { position.x += (dx / fl) * playerRadius; position.z += (dz / fl) * playerRadius; } else position.z += playerRadius; }
         }
       }
       WaterCollisionHelper.resolveWaterZones(position, playerRadius, this.waterZones);
     }
+    position.x = Math.max(-85, Math.min(85, position.x));
+    position.z = Math.max(-72.5, Math.min(81, position.z));
+    if (position.z < -61.5) position.x = Math.max(-15.5, Math.min(7.5, position.x));
   }
 }

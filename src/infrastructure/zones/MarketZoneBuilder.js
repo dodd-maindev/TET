@@ -40,7 +40,9 @@ export class MarketZoneBuilder {
       stall.position.set(x, 0.08, z); stall.rotation.y = rotY;
       market.add(stall);
       const lantern = archFactory.createRedLantern(lanternLights, swayTargets, idx === 0 || idx === 6);
-      lantern.position.set(x, 2.95, z); market.add(lantern);
+      lantern.scale.setScalar(0.66); lantern.position.set(0, 2.14, 0.30);
+      lantern.userData.lanternGlow = { scale: 0.72, poolY: 0.96, poolRadius: 1.85 };
+      stall.add(lantern);
       return stall;
     });
 

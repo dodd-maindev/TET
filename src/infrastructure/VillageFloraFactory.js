@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrganicTreeHelper } from "./OrganicTreeHelper.js";
 import { TreeBarkAndRootFactory } from "./TreeBarkAndRootFactory.js";
 import { TreeCanopyFactory } from "./TreeCanopyFactory.js";
+import { GlbPropRegistryService } from "./GlbPropRegistryService.js";
 
 /**
  * Generates lush Ghibli-inspired branching village trees, ancient Banyan trees, and bamboo clusters.
@@ -9,6 +10,8 @@ import { TreeCanopyFactory } from "./TreeCanopyFactory.js";
 export class VillageFloraFactory {
   /** Creates a broad Vietnamese shade tree with furrowed bark, splayed roots, and layered leaf sprays. */
   static createVillageTree(scale = 1) {
+    const glb = GlbPropRegistryService.createClone("village_tree", scale);
+    if (glb) return glb;
     const tree = new THREE.Group();
     const barkMat = TreeBarkAndRootFactory.createBarkMaterial("village");
     const leafMat = TreeCanopyFactory.createFoliageMaterial("village");
@@ -35,6 +38,8 @@ export class VillageFloraFactory {
 
   /** Creates a monumental ancient Banyan tree (Cay da dai thu) with broad dome clouds and aerial roots. */
   static createBanyanTree(scale = 1) {
+    const glb = GlbPropRegistryService.createClone("banyan_tree", scale);
+    if (glb) return glb;
     const tree = new THREE.Group();
     const barkMat = TreeBarkAndRootFactory.createBarkMaterial("banyan");
     const leafMat = TreeCanopyFactory.createFoliageMaterial("banyan");

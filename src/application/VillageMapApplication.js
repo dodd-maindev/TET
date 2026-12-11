@@ -30,6 +30,8 @@ import { VillageAmbientAudioController } from "../infrastructure/audio/VillageAm
 import { FireworkStreakParticleSystem } from "../infrastructure/fireworks/FireworkStreakParticleSystem.js";
 import { FireworkShowDirector } from "./fireworks/FireworkShowDirector.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { GlbPropRegistryService } from "../infrastructure/GlbPropRegistryService.js";
+import { TetLanternLightEffectSystem } from "../infrastructure/TetLanternLightEffectSystem.js";
 
 /** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
@@ -51,6 +53,7 @@ export class VillageMapApplication {
   }
   /** Builds all terrain & 10 village zones across yielded animation frames so the loading spinner stays 60 FPS. */
   async start(onProgress = null) {
+    await GlbPropRegistryService.preloadAll();
     const scene = this.environment.scene, archFactory = new TraditionalArchitectureFactory();
     const yieldFrame = () => new Promise((r) => requestAnimationFrame(r));
     let petals = [], carpList = [], boat = null, twinkleMats = [];
@@ -64,14 +67,15 @@ export class VillageMapApplication {
       () => {
         this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
         this.fireworkParticles = new FireworkStreakParticleSystem(scene, this.environment.isTouchMobile);
+        scene.userData.lanternEffects = new TetLanternLightEffectSystem(scene, this.lanternLights);
         const doors = scene.userData.homeDoors;
-        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome, scene.userData.dayWildlife?.mesh, scene.userData.fireflies?.group, scene.userData.roadGroup, this.fireworkParticles.mesh].filter(Boolean);
+        const dynamicSkip = [...(scene.userData.waterMeshes || []), ...(scene.userData.pondSkipObjects || []), scene.userData.skyDome, scene.userData.dayWildlife?.mesh, scene.userData.fireflies?.group, scene.userData.roadGroup, scene.userData.lanternEffects.group, this.fireworkParticles.mesh].filter(Boolean);
         const shadowBox = new THREE.Box3(), shadowSz = new THREE.Vector3();
         scene.traverse((o) => {
-          if (!o.isMesh || o.material?.transparent || dynamicSkip.includes(o)) return;
+          if (!o.isMesh || o.material?.transparent || o.userData?.noCastShadow || dynamicSkip.includes(o)) return;
           if (o.geometry?.type !== "PlaneGeometry" && o.geometry?.type !== "ShapeGeometry" && shadowBox.setFromObject(o).getSize(shadowSz).y > 1.35) o.castShadow = true;
         });
-        ScenePerformanceOptimizer.optimizeStaticVillage(scene, [...this.swayTargets, ...carpList, ...petals, boat, doors?.leftPivot, doors?.rightPivot, ...dynamicSkip], twinkleMats, 48);
+        ScenePerformanceOptimizer.optimizeStaticVillage(scene, [...this.swayTargets, ...carpList, ...petals, boat, doors?.leftPivot, doors?.rightPivot, ...dynamicSkip], twinkleMats, 80);
       },
     ];
     for (let i = 0; i < stages.length; i += 1) {
@@ -166,7 +170,7 @@ export class VillageMapApplication {
     }
     const cam = this.environment.camera, rig = this.playerController?.cameraRig;
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
-    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.environment.isTouchMobile ? 118 : 155);
+    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.environment.isTouchMobile ? 118 : 135);
     if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
     this.animationSystem.update(dt, playerPose, isOverview, this.npcManager?.npcs); this.npcManager?.update(dt, playerPose, isOverview);
     if (!this.fireworkDirector?.isActive) this.playerController?.syncCamera(dt);

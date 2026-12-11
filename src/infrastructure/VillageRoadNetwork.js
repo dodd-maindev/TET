@@ -3,7 +3,7 @@ import { CurvedPathBuilder } from "./CurvedPathBuilder.js";
 import { FamilyHomeDefinition } from "../domain/FamilyHomeDefinition.js";
 
 const MAIN_AVENUES = [
-  { pts: [[-4.0, -84.0], [-4.0, -60.0], [-2.0, -46.0], [-0.8, -26.0], [-0.3, -11.5], [-0.3, -7.8]], fade: { fadeEnd: true } },
+  { pts: [[-4.0, -148.0], [-4.0, -60.0], [-2.0, -46.0], [-0.8, -26.0], [-0.3, -11.5], [-0.3, -7.8]], fade: { fadeStart: true, fadeEnd: true } },
   { pts: [[-2.0, -46.0], [-14.0, -47.2], [-27.0, -46.2], [-34.5, -44.2]], fade: { fadeEnd: true } },
   { pts: [[-2.0, -46.0], [18.0, -48.5], [36.0, -56.0], [46.86, -58.09], [47.80, -55.50], [48.65, -53.20]], fade: { fadeEnd: true } },
   { pts: [[-0.3, -11.5], [12.5, -13.0], [16.5, -24.5], [30.0, -25.2], [43.5, -23.5], [49.5, -13.0], [51.25, -6.9]], fade: { fadeEnd: true } },

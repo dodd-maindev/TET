@@ -17,7 +17,7 @@ export class DynamicBodyCollisionResolver {
         const nx = dist > 1e-4 ? dx / dist : Math.sin((playerPos.x + pos.z) * 1.7 + 0.5) || 0;
         const nz = dist > 1e-4 ? dz / dist : Math.cos((playerPos.x + pos.z) * 1.7 + 0.5) || 1;
         const nLen = Math.hypot(nx, nz) || 1, ux = nx / nLen, uz = nz / nLen;
-        const isDynamicWalker = !npc.isSeated && (npc.state === "walking_task" || npc.state === "greeting" || npc.id === "d23-mom-market" || npc.id === "d23-bo-companion" || npc.id?.startsWith("shop-"));
+        const isDynamicWalker = !npc.isSeated && (npc.state === "walking_task" || npc.state === "greeting" || npc.id === "neighbor-22" || npc.id === "d23-mom-market" || npc.id === "d23-bo-companion" || npc.id?.startsWith("shop-"));
         if (playerStationary && isDynamicWalker) { pos.x = playerPos.x - ux * minDist; pos.z = playerPos.z - uz * minDist; continue; }
         playerPos.x = pos.x + ux * minDist; playerPos.z = pos.z + uz * minDist;
         if (playerVel) {

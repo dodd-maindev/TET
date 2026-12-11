@@ -1,0 +1,49 @@
+import { i18n } from "../infrastructure/i18n/LocalizationService.js";
+import { FullscreenService } from "../infrastructure/FullscreenService.js";
+import { HudThemeService } from "./HudThemeService.js";
+import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
+
+/** Renders bilingual Audio, Language, HUD Theme, Fullscreen, FPS Monitor, and FPS Cap settings. */
+export class TetSettingsDrawerRenderer {
+  /** Populates Settings drawer DOM and attaches live control event listeners. */
+  static render(drawer, { villageMusic, fpsMonitor, onClose, onRerender }) {
+    if (!drawer) return;
+    const vol = Math.round((villageMusic?.targetVolume ?? villageMusic?.audio?.volume ?? 0.5) * 100);
+    const sfxVol = Math.round(tetSfx.getMasterVolume() * 100);
+    const curCap = fpsMonitor?.getFpsCap?.() ?? 0;
+    const curTheme = HudThemeService.getTheme();
+    const caps = [[30, "30"], [60, "60"], [90, "90"], [120, "120"], [0, i18n.pick("Không giới hạn", "Unlimited")]];
+    const themes = [["transparent", i18n.pick("Trong suốt", "Transparent")], ["classic", i18n.pick("Cổ điển", "Classic")]];
+
+    drawer.innerHTML = `
+      <div class="tet-drawer-title"><span>⚙️ ${i18n.t("hud.settingsTitle")}</span><button class="tet-drawer-close" id="drawer-x">✕</button></div>
+      <div class="tet-vol-row"><span>🌐 ${i18n.t("hud.lang")}</span>
+        <div class="lang-switch-bar" style="margin:0;">
+          <button type="button" class="lang-pill ${!i18n.isEn() ? "active" : ""}" id="set-lang-vi">Tiếng Việt</button>
+          <button type="button" class="lang-pill ${i18n.isEn() ? "active" : ""}" id="set-lang-en">English</button>
+        </div>
+      </div>
+      <div class="tet-vol-row"><span>🎵 ${i18n.t("hud.bgm")}</span><input id="bgm-vol-slider" type="range" min="0" max="100" value="${vol}" /><span id="bgm-vol-val">${vol}%</span></div>
+      <div class="tet-vol-row"><span>🔊 ${i18n.t("hud.sfx")}</span><input id="sfx-vol-slider" type="range" min="0" max="100" value="${sfxVol}" /><span id="sfx-vol-val">${sfxVol}%</span></div>
+      <div class="tet-vol-row"><span>🖼️ ${i18n.pick("Khung HUD", "HUD Style")}</span>
+        <div class="lang-switch-bar" style="margin:0;">${themes.map(([k, lbl]) => `<button type="button" class="lang-pill ${curTheme === k ? "active" : ""}" data-hud-theme="${k}">${lbl}</button>`).join("")}</div>
+      </div>
+      <div class="tet-vol-row"><span>⛶ ${i18n.pick("Toàn màn hình", "Fullscreen")}</span><button type="button" class="lang-pill active" id="set-fullscreen-btn">${FullscreenService.isFullscreen() ? i18n.pick("Thoát", "Exit") : i18n.pick("Mở toàn màn hình", "Enter Fullscreen")}</button></div>
+      <div class="tet-vol-row"><span>📊 FPS</span><button type="button" class="lang-pill ${fpsMonitor?.isEnabled() ? "active" : ""}" id="set-fps-btn">${fpsMonitor?.isEnabled() ? i18n.pick("Đang bật", "On") : i18n.pick("Đang tắt", "Off")}</button></div>
+      <div class="tet-vol-row tet-fps-cap-row"><span>⚡ ${i18n.pick("Giới hạn FPS", "FPS Limit")}</span>
+        <div class="fps-cap-bar">${caps.map(([v, lbl]) => `<button type="button" class="lang-pill ${curCap === v ? "active" : ""}" data-fps-cap="${v}">${lbl}</button>`).join("")}</div>
+      </div>
+      <div style="font-size:11.5px;color:#7c2d12;">${i18n.t("hud.tip")}</div>`;
+
+    document.getElementById("drawer-x")?.addEventListener("click", () => { tetSfx.play("ui_click"); onClose?.(); });
+    document.getElementById("set-lang-vi")?.addEventListener("click", () => { tetSfx.play("ui_choice"); i18n.setLang("vi"); onRerender?.(); });
+    document.getElementById("set-lang-en")?.addEventListener("click", () => { tetSfx.play("ui_choice"); i18n.setLang("en"); onRerender?.(); });
+    document.getElementById("set-fullscreen-btn")?.addEventListener("click", async () => { tetSfx.play("ui_click"); await FullscreenService.toggleFullscreen(); onRerender?.(); });
+    document.getElementById("set-fps-btn")?.addEventListener("click", () => { tetSfx.play("ui_click"); fpsMonitor?.setEnabled(!fpsMonitor.isEnabled()); onRerender?.(); });
+    drawer.querySelectorAll("[data-hud-theme]").forEach((b) => b.addEventListener("click", () => { tetSfx.play("ui_choice"); HudThemeService.setTheme(b.dataset.hudTheme); onRerender?.(); }));
+    drawer.querySelectorAll("[data-fps-cap]").forEach((b) => b.addEventListener("click", () => { tetSfx.play("ui_choice"); fpsMonitor?.setFpsCap(Number(b.dataset.fpsCap)); onRerender?.(); }));
+    document.getElementById("bgm-vol-slider")?.addEventListener("input", (e) => { const v = Number(e.target.value), el = document.getElementById("bgm-vol-val"); if (el) el.textContent = `${v}%`; if (villageMusic?.setVolume) villageMusic.setVolume(v / 100); else if (villageMusic?.audio) villageMusic.audio.volume = v / 100; });
+    document.getElementById("sfx-vol-slider")?.addEventListener("input", (e) => { const v = Number(e.target.value), el = document.getElementById("sfx-vol-val"); if (el) el.textContent = `${v}%`; tetSfx.setMasterVolume(v / 100); });
+    document.getElementById("sfx-vol-slider")?.addEventListener("change", () => tetSfx.play("ui_choice"));
+  }
+}

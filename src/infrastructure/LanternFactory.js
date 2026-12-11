@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { NpcMeshMerger } from "./npc/NpcMeshMerger.js";
+import { GlbPropRegistryService } from "./GlbPropRegistryService.js";
+
+const CORD_CACHE = new Map();
 
 /**
  * Builds glowing red Vietnamese Tet lanterns as single merged meshes and registers sway/light targets.
@@ -22,8 +25,26 @@ export class LanternFactory {
     const lanternMat = new THREE.MeshLambertMaterial({
       color: 0xffffff, vertexColors: true, emissive: 0x991b1b, emissiveIntensity: 0.45,
     });
-    this._shared = { lanternGeo, lanternMat };
+    const cordGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 6);
+    const knotGeo = new THREE.SphereGeometry(0.022, 8, 6);
+    const cordMat = new THREE.MeshLambertMaterial({ color: 0x7f1d1d });
+    const knotMat = new THREE.MeshLambertMaterial({ color: 0xd4a024 });
+    this._shared = { lanternGeo, lanternMat, cordGeo, knotGeo, cordMat, knotMat };
     return this._shared;
+  }
+
+  /** Attaches a merged crimson hanging cord & brass tie-knots as 1 batchable vertex-colored mesh. */
+  static attachHangingCord(group, ringTopY = 0.355, cordLen = 0.42, withTopClip = false) {
+    const key = `${ringTopY.toFixed(2)}:${cordLen.toFixed(2)}:${withTopClip ? 1 : 0}`;
+    if (!CORD_CACHE.has(key)) {
+      const { cordGeo, knotGeo } = this.getSharedAssets();
+      const parts = [{ geo: knotGeo, colorHex: 0xd4a024, pos: [0, ringTopY, 0] }];
+      if (cordLen > 0.02) parts.push({ geo: cordGeo, colorHex: 0x7f1d1d, scale: [1, cordLen, 1], pos: [0, ringTopY + cordLen * 0.5, 0] });
+      if (withTopClip) parts.push({ geo: knotGeo, colorHex: 0xd4a024, pos: [0, ringTopY + Math.max(0, cordLen), 0] });
+      CORD_CACHE.set(key, NpcMeshMerger.mergeParts(parts));
+    }
+    const mesh = new THREE.Mesh(CORD_CACHE.get(key), NpcMeshMerger.getVertexLambert());
+    mesh.userData.noCollide = true; group.add(mesh);
   }
 
   /**
@@ -35,19 +56,18 @@ export class LanternFactory {
    */
   static createRedLantern(lanternLights = [], swayTargets = [], withPointLight = false) {
     const lantern = new THREE.Group();
-    const { lanternGeo, lanternMat } = this.getSharedAssets();
-    lantern.add(new THREE.Mesh(lanternGeo, lanternMat));
-
-    const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
-    const maxLights = isMobile ? 2 : 4, lightDist = isMobile ? 13 : 9;
-    if (withPointLight && lanternLights.length < maxLights) {
-      const light = new THREE.PointLight(0xff7b29, 0, lightDist);
-      light.position.y = -0.1;
-      lantern.add(light);
-      lanternLights.push(light);
+    const glb = GlbPropRegistryService.createClone("tet_lantern");
+    if (glb) {
+      lantern.add(glb);
+      this.attachHangingCord(lantern, 0.355, 0.40, false);
+      lantern.userData.isGlbLantern = true;
+    } else {
+      const { lanternGeo, lanternMat } = this.getSharedAssets();
+      lantern.add(new THREE.Mesh(lanternGeo, lanternMat));
+      swayTargets.push(lantern);
     }
-
-    swayTargets.push(lantern);
+    void lanternLights; void withPointLight;
+    lantern.userData.lanternGlow = { scale: 1.0, poolY: 0.075 };
     return lantern;
   }
 }

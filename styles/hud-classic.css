@@ -1,0 +1,61 @@
+/* Classic Vietnamese Tet Parchment & Crimson-Gold Lacquer HUD Theme */
+body.hud-theme-classic .quest-panel {
+  width: 322px; padding: 18px 22px 20px; border-radius: 10px;
+  background: url("/images/ui/quest-card-bg.jpg") center / 100% 100% no-repeat;
+  border: 1px solid rgba(180, 90, 40, 0.55);
+  box-shadow: 0 14px 34px rgba(32, 12, 8, 0.45);
+  color: #4a2312; text-shadow: none;
+}
+body.hud-theme-classic .quest-panel.collapsed { padding: 14px 22px; gap: 0; }
+body.hud-theme-classic .quest-panel.collapsed .quest-header { padding-bottom: 0; border-bottom: none; }
+body.hud-theme-classic .quest-toggle-btn {
+  width: 34px; height: 34px; border: 2px solid #fef6e4; font-size: 20px;
+  background: linear-gradient(135deg, #d95d2b, #b91c1c);
+  color: #fffbeb; text-shadow: none; box-shadow: 0 4px 12px rgba(120, 28, 18, 0.48);
+}
+body.hud-theme-classic .quest-header { border-bottom: 1px dashed rgba(180, 114, 58, 0.38); }
+body.hud-theme-classic .quest-cal-art { width: 34px; height: 34px; filter: drop-shadow(0 2px 5px rgba(100, 20, 10, 0.35)); }
+body.hud-theme-classic .quest-day { color: #5c2512; }
+body.hud-theme-classic .quest-time { color: #9a4a24; }
+body.hud-theme-classic .quest-fps-badge { background: rgba(42, 18, 10, 0.86); border-color: rgba(217, 152, 86, 0.55); text-shadow: none; }
+body.hud-theme-classic .quest-distance { background: rgba(185, 28, 28, 0.12); border-color: rgba(185, 28, 28, 0.35); color: #991b1b; }
+body.hud-theme-classic .quest-title { color: #7c2d12; }
+body.hud-theme-classic .quest-subitem.done { color: #78716c; opacity: 0.78; }
+body.hud-theme-classic .quest-subitem.done .q-mark { color: #15803d; }
+body.hud-theme-classic .quest-subitem.active { color: #431407; }
+body.hud-theme-classic .quest-subitem.active .q-mark { color: #d95d2b; }
+body.hud-theme-classic .quest-subitem.pending { color: #8c6a53; opacity: 0.75; }
+body.hud-theme-classic .quest-objective {
+  padding: 7px 9px; border-radius: 10px;
+  background: rgba(217, 119, 6, 0.09); border-left: 3px solid #d95d2b; color: #5c2d16;
+}
+
+body.hud-theme-classic .minimap-panel {
+  width: 234px; padding: 6px; border-radius: 12px;
+  background: linear-gradient(160deg, rgba(78, 14, 14, 0.94), rgba(40, 8, 8, 0.95));
+  border: 1.5px solid rgba(245, 194, 72, 0.72);
+  box-shadow: 0 12px 28px rgba(18, 4, 4, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+}
+body.hud-theme-classic .minimap-header p { color: #fef08a; max-width: 118px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+body.hud-theme-classic .pill-button:hover { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65)); }
+body.hud-theme-classic .minimap-body { width: 220px; height: 220px; padding: 14px; }
+body.hud-theme-classic #minimap-canvas { opacity: 1; border: none; border-radius: 3px; }
+body.hud-theme-classic .minimap-frame-art {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+body.hud-theme-classic .minimap-tooltip { background: rgba(45, 10, 10, 0.96); border-color: #fbbf24; color: #fef3c7; }
+
+body.hud-theme-classic .tet-clock-bar {
+  padding: 7px 11px; border-radius: 9px; border-top: none;
+  background: url("/images/ui/tet-clock-bar-bg.png") center / 100% 100% no-repeat;
+  color: #fef3c7; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); text-shadow: none;
+}
+body.hud-theme-classic .tcb-clock-icon { width: 22px; height: 22px; }
+body.hud-theme-classic .tcb-time { font-size: 13.5px; color: #fef08a; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+body.hud-theme-classic .tcb-points-pill { background: rgba(127, 29, 29, 0.72); border-color: rgba(253, 224, 71, 0.65); }
+body.hud-theme-classic .tcb-fw-icon { width: 20px; height: 20px; }
+body.hud-theme-classic .tcb-points { font-size: 13px; color: #fde047; }
+body.hud-theme-classic .tcb-checkpoint.ok { color: #fde68a; }
+body.hud-theme-classic .tcb-checkpoint.urgent { color: #fb923c; }
+body.hud-theme-classic .tcb-checkpoint.late { color: #a8a29e; }

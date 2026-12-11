@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { TreeBarkAndRootFactory } from "./TreeBarkAndRootFactory.js";
 import { TreeCanopyFactory } from "./TreeCanopyFactory.js";
+import { GlbPropRegistryService } from "./GlbPropRegistryService.js";
 
 /**
  * Generates gnarled Peach, Apricot, and Kumquat trees with painterly alpha-cutout canopy sprays.
@@ -8,6 +9,9 @@ import { TreeCanopyFactory } from "./TreeCanopyFactory.js";
 export class FoliagePropFactory {
   /** Creates a gnarled branching Peach (pink) or Apricot (yellow) blossom tree. */
   static createBlossomTree(blossomColor, scale = 1) {
+    const isPeach = blossomColor === 0xf472b6;
+    const glb = GlbPropRegistryService.createClone(isPeach ? "peach_tree" : "apricot_tree", scale);
+    if (glb) { glb.userData.blossomEmit = { isPeach, scale }; return glb; }
     const tree = new THREE.Group();
     const barkMat = TreeBarkAndRootFactory.createBarkMaterial("blossom");
     const blossomMat = TreeCanopyFactory.createFoliageMaterial(blossomColor === 0xf472b6 ? "peach" : "apricot");
@@ -25,11 +29,14 @@ export class FoliagePropFactory {
       }
     });
     tree.scale.setScalar(scale);
+    tree.userData.blossomEmit = { isPeach, scale };
     return tree;
   }
 
   /** Creates a lush branching Kumquat tree in a terracotta pot dotted with orange fruits. */
   static createKumquatTree() {
+    const glb = GlbPropRegistryService.createClone("kumquat_pot");
+    if (glb) return glb;
     const group = new THREE.Group();
     const pot = new THREE.Mesh(
       new THREE.CylinderGeometry(0.58, 0.42, 0.65, 12),

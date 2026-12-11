@@ -42,6 +42,10 @@ export class RiverDockZoneBuilder {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.5, 8), archFactory.woodMaterial);
       post.position.set(px, 0.55, pz); post.castShadow = true; dockZone.add(post);
     }
+    const hangPost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.35, 8), archFactory.woodMaterial);
+    hangPost.position.set(-1.62, 2.12, 5.8); dockZone.add(hangPost);
+    const hangArm = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.06, 0.06), archFactory.woodMaterial);
+    hangArm.position.set(-1.38, 2.76, 5.8); dockZone.add(hangArm);
     const lantern = archFactory.createRedLantern(lanternLights, swayTargets, true);
     lantern.position.set(-1.2, 2.0, 5.8); dockZone.add(lantern);
 

@@ -6,8 +6,15 @@ const FF_FN = `
 vec3 ffPos(vec3 anc, vec3 orb, float ph, float t, vec2 pPos) {
   float s = orb.z, r = orb.x, b = orb.y;
   vec3 p = anc + vec3(sin(t * s + ph) * r + cos(t * s * 0.57 + ph * 1.7) * r * 0.45, sin(t * s * 1.15 + ph * 0.9) * b, cos(t * s * 0.83 + ph * 1.3) * r + sin(t * s * 0.49 + ph * 2.1) * r * 0.45);
-  vec2 dv = p.xz - pPos; float d = length(dv);
-  if (d < 2.2) { float q = 1.0 - d / 2.2; p.y += 0.55 * q; p.xz += (d > 0.001 ? normalize(dv) : vec2(0.7, 0.7)) * 0.42 * q; }
+  vec2 raw = p.xz - pPos; float d = length(raw), outerR = 2.45;
+  if (d < outerR && p.y < 2.35) {
+    float hMask = 1.0 - smoothstep(1.85, 2.35, p.y), minR = 1.05;
+    vec2 bias = vec2(cos(ph * 5.13), sin(ph * 5.13)) * 0.08 * (1.0 - smoothstep(0.0, 0.35, d));
+    vec2 dir = normalize(raw + bias);
+    float pushedD = max(d, mix(minR, outerR, pow(d / outerR, 1.35)));
+    p.xz = pPos + dir * mix(d, pushedD, hMask);
+    p.y += 0.34 * (1.0 - d / outerR) * hMask;
+  }
   return p;
 }`;
 

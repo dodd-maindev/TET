@@ -1,10 +1,11 @@
 import * as THREE from "three";
+import { CountrysideHorizonBuilder } from "./CountrysideHorizonBuilder.js";
 
 const PADDY_TONES = ["#64963c", "#588735", "#74a146"];
 const PADDY_SPECS = [
   [-64, -141, 48, 42, 0], [-25, -141, 30, 42, 1], [25, -141, 38, 42, 2], [67, -141, 46, 42, 0],
   [-64, -98, 48, 44, 2], [-25, -98, 30, 44, 0], [25, -98, 38, 44, 1], [67, -98, 46, 44, 2],
-  [-2, -127, 16, 70, 1],
+  [-17, -120, 18, 86, 1], [9, -120, 18, 86, 0],
   [-125, -127, 74, 70, 1], [-125, -63, 74, 58, 0], [-125, -6, 74, 56, 2],
   [-125, 50, 74, 56, 1], [-125, 118, 74, 80, 0],
   [127, -127, 74, 70, 2], [127, -55, 74, 74, 0],
@@ -33,7 +34,7 @@ export class VillageCountrysideBackdropBuilder {
     return tex;
   }
 
-  /** Populates seamless outer rice paddy terraces clear of the village border wall, Gate avenue, and river. */
+  /** Populates seamless outer rice paddy terraces and the 360-degree misty horizon backdrop. */
   static build(scene) {
     const grp = new THREE.Group(); grp.userData.noCollide = true;
     const bundMat = new THREE.MeshLambertMaterial({ color: 0x7b6343 });
@@ -42,12 +43,14 @@ export class VillageCountrysideBackdropBuilder {
     for (const [cx, cz, w, d, t] of PADDY_SPECS) {
       const bund = new THREE.Mesh(new THREE.BoxGeometry(w, 0.09, d), bundMat);
       bund.position.set(cx, 0.045, cz); bund.receiveShadow = true; bund.userData.noCollide = true;
-      const mat = baseMats[t % baseMats.length].clone();
-      mat.map = mat.map.clone(); mat.map.repeat.set(Math.max(2, w / 9), Math.max(2, d / 9)); mat.map.needsUpdate = true;
-      const crop = new THREE.Mesh(new THREE.BoxGeometry(w - 1.6, 0.13, d - 1.6), mat);
+      const cropGeo = new THREE.BoxGeometry(w - 1.6, 0.13, d - 1.6);
+      const uv = cropGeo.attributes.uv, rx = Math.max(2, w / 9), rz = Math.max(2, d / 9);
+      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * rz);
+      const crop = new THREE.Mesh(cropGeo, baseMats[t % baseMats.length]);
       crop.position.set(cx, 0.065, cz); crop.receiveShadow = true; crop.userData.noCollide = true;
       grp.add(bund, crop);
     }
     scene.add(grp);
+    CountrysideHorizonBuilder.build(scene);
   }
 }

@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { NpcMeshMerger } from "./npc/NpcMeshMerger.js";
+import { GlbPropRegistryService } from "./GlbPropRegistryService.js";
+import { LanternFactory } from "./LanternFactory.js";
+import { TetFestivalPoleFactory } from "./TetFestivalPoleFactory.js";
 
 const texLoader = new THREE.TextureLoader();
 const SHARED = {};
@@ -36,8 +39,15 @@ function getShared() {
 
 /** Builds optimized Vietnamese Tet street props using shared Lambert materials and merged/instanced meshes. */
 export class TetStreetDecorFactory {
-  /** Creates a 2-draw-call silk lantern (painted glowing body + merged caps/tassel). */
-  static createSilkLantern(radius = 0.24) {
+  /** Creates a 2-draw-call silk lantern (or hanging GLB lantern with braided cord tied to its top ring). */
+  static createSilkLantern(radius = 0.24, cordLen = 0.26) {
+    const glb = GlbPropRegistryService.createClone("tet_lantern", radius / 0.30);
+    if (glb) {
+      const wrap = new THREE.Group(); wrap.add(glb); wrap.userData.isGlbLantern = true;
+      wrap.userData.lanternGlow = { scale: radius / 0.30, poolY: 0.075 };
+      LanternFactory.attachHangingCord(wrap, 0.355 * (radius / 0.30), cordLen, true);
+      return wrap;
+    }
     const m = getShared(), rKey = radius.toFixed(2), g = new THREE.Group();
     if (!m.lanGeos.has(rKey)) {
       const capGeo = new THREE.CylinderGeometry(radius * 0.46, radius * 0.52, radius * 0.22, 8);
@@ -55,6 +65,7 @@ export class TetStreetDecorFactory {
     const { bodyGeo, trimGeo } = m.lanGeos.get(rKey);
     const body = new THREE.Mesh(bodyGeo, m.silk); body.scale.y = 1.24; g.add(body);
     g.add(new THREE.Mesh(trimGeo, NpcMeshMerger.getVertexLambert()));
+    g.userData.lanternGlow = { scale: radius / 0.30, poolY: 0.075 };
     return g;
   }
 
@@ -66,33 +77,32 @@ export class TetStreetDecorFactory {
     return g;
   }
 
-  /** Creates a bamboo lantern arch with 4 shared batchable twinkling LED materials across all arches. */
+  /** Creates a festive crimson-lacquer & stone festival lantern arch with batchable LED bulbs. */
   static createLanternArch(spanWidth, twinkleMats, swayTargets) {
     const m = getShared(), g = new THREE.Group(), half = spanWidth / 2;
-    for (const sx of [-half, half]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.8, 8), m.pole); pole.position.set(sx, 2.9, 0); g.add(pole); }
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-half, 5.2, 0), new THREE.Vector3(0, 4.45, 0), new THREE.Vector3(half, 5.2, 0));
+    for (const sx of [-half, half]) { const pillar = TetFestivalPoleFactory.createLanternArchPillar(sx < 0 ? 1 : -1); pillar.position.set(sx, 0, 0); g.add(pillar); }
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-half + 0.18, 5.2, 0), new THREE.Vector3(0, 4.45, 0), new THREE.Vector3(half - 0.18, 5.2, 0));
     g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.022, 6, false), m.wire));
     for (const entry of m.twinkleList) if (!twinkleMats.includes(entry)) twinkleMats.push(entry);
     for (let i = 1; i <= 11; i += 1) {
       const pt = curve.getPoint(i / 12);
-      if (i % 2 === 0) { const lan = this.createSilkLantern(i === 6 ? 0.30 : 0.19); lan.position.set(pt.x, pt.y - (i === 6 ? 0.42 : 0.28), 0); g.add(lan); swayTargets?.push(lan); }
-      else { const bulb = new THREE.Mesh(m.bulbGeo, m.twinkleList[i % 4].mat); bulb.position.set(pt.x, pt.y - 0.08, 0); g.add(bulb); }
+      if (i % 2 === 0) {
+        const r = i === 6 ? 0.30 : 0.19, drop = i === 6 ? 0.66 : 0.46, cordLen = drop - 0.355 * (r / 0.30);
+        const lan = this.createSilkLantern(r, cordLen); lan.position.set(pt.x, pt.y - drop, 0); g.add(lan); if (!lan.userData?.isGlbLantern) swayTargets?.push(lan);
+      } else { const bulb = new THREE.Mesh(m.bulbGeo, m.twinkleList[i % 4].mat); bulb.position.set(pt.x, pt.y - 0.08, 0); g.add(bulb); }
     }
     return g;
   }
 
-  /** Creates a tall traditional Vietnamese Cay Neu bamboo pole with red pennant, hoop & silk lantern. */
+  /** Creates a tall traditional Vietnamese Cay Neu bamboo pole with leaf crown, khanh chimes & Chu Nom banner. */
   static createCayNeu(swayTargets) {
-    const m = getShared(), g = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.10, 9.2, 8), m.bamboo); pole.position.y = 4.6; g.add(pole);
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.028, 6, 14), m.bamboo); hoop.rotation.x = Math.PI / 2; hoop.position.y = 8.4; g.add(hoop);
-    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 2.3), m.flag); flag.position.set(0.42, 7.2, 0); g.add(flag); swayTargets?.push(flag);
-    const topLan = this.createSilkLantern(0.24); topLan.position.set(0, 8.95, 0); g.add(topLan);
-    return g;
+    return TetFestivalPoleFactory.createTraditionalCayNeu(swayTargets, () => this.createSilkLantern(0.24, 0.26));
   }
 
   /** Creates a sculpted Vietnamese Marigold pot in 3 draw calls (merged vessel + 2 InstancedMeshes). */
   static createMarigoldPot() {
+    const glb = GlbPropRegistryService.createClone("marigold_pot");
+    if (glb) return glb;
     const m = getShared(), g = new THREE.Group(), dummy = new THREE.Object3D();
     g.add(new THREE.Mesh(m.marigoldVesselGeo, NpcMeshMerger.getVertexLambert()));
     const leaves = new THREE.InstancedMesh(m.leafGeo, m.leaf, 10);

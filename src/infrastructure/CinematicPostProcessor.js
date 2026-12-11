@@ -28,7 +28,7 @@ export class CinematicPostProcessor {
       this.composer = new EffectComposer(renderer, rt);
       this.composer.setPixelRatio(this.currentPixelRatio); this.composer.setSize(w, h);
       this.renderPass = new RenderPass(scene, camera);
-      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5))), 0.10, 0.30, 1.35);
+      this.bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, Math.floor(w * 0.25)), Math.max(1, Math.floor(h * 0.25))), 0.10, 0.30, 1.35);
       this.gradePass = new ShaderPass(GRADE_SHADER);
       this.gradePass.uniforms.uSharpen.value = 0.10;
       this.gradePass.uniforms.uTexel.value.set(1 / Math.max(1, w * this.currentPixelRatio), 1 / Math.max(1, h * this.currentPixelRatio));
@@ -47,7 +47,7 @@ export class CinematicPostProcessor {
     const p = BLOOM_PRESETS[mode] || BLOOM_PRESETS.day;
     if (this.bloomPass) {
       this.bloomPass.strength = p.strength; this.bloomPass.radius = p.radius;
-      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = p.strength > 0.11;
+      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = false;
     }
     if (this.gradePass) this.gradePass.uniforms.uVignette.value = p.vignette;
   }
@@ -56,16 +56,16 @@ export class CinematicPostProcessor {
     if (!width || !height) return;
     this.renderer.setPixelRatio(this.currentPixelRatio); this.renderer.setSize(width, height);
     this.composer?.setPixelRatio(this.currentPixelRatio); this.composer?.setSize(width, height);
-    this.bloomPass?.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
+    this.bloomPass?.resolution.set(Math.max(1, Math.floor(width * 0.25)), Math.max(1, Math.floor(height * 0.25)));
     this.gradePass?.uniforms?.uTexel?.value.set(1 / Math.max(1, width * this.currentPixelRatio), 1 / Math.max(1, height * this.currentPixelRatio));
   }
   /** Syncs the user's configured FPS limit so low caps (30/60) do not trigger false DPR drops. */
   setTargetFps(cap) { this.fpsCap = Number(cap) || 0; this.fpsAccum = 0; this.fpsFrames = 0; }
-  /** Monitors 30-frame FPS while keeping mobile crisp (>= 1.5x) and respecting user FPS caps. */
+  /** Monitors 60-frame FPS while keeping mobile crisp (>= 1.5x) and respecting user FPS caps. */
   trackPerformance(dt) {
     if (!dt || dt <= 0) return;
     this.adjustCooldown = Math.max(0, this.adjustCooldown - dt); this.fpsAccum += dt; this.fpsFrames += 1;
-    if (this.fpsFrames < 30) return;
+    if (this.fpsFrames < 60) return;
     const avgFps = this.fpsFrames / Math.max(0.001, this.fpsAccum);
     this.fpsAccum = 0; this.fpsFrames = 0;
     if (this.adjustCooldown > 0) return;
@@ -76,7 +76,7 @@ export class CinematicPostProcessor {
     if (avgFps < dropAt && nextRatio > this.minPixelRatio) nextRatio = Math.max(this.minPixelRatio, nextRatio - 0.15);
     else if (avgFps > raiseAt && nextRatio < this.maxPixelRatio) nextRatio = Math.min(this.maxPixelRatio, nextRatio + 0.10);
     if (Math.abs(nextRatio - this.currentPixelRatio) > 0.01) {
-      this.currentPixelRatio = nextRatio; this.adjustCooldown = 2.5;
+      this.currentPixelRatio = nextRatio; this.adjustCooldown = 4.0;
       const sz = new THREE.Vector2(); this.renderer.getSize(sz); this.resize(sz.x, sz.y);
     }
   }

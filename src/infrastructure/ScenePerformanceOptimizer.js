@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { StaticMeshBatcher } from "./StaticMeshBatcher.js";
+import { GlbInstancedBatcher } from "./GlbInstancedBatcher.js";
 
 /**
  * Optimizes built static village geometry for 120 FPS rendering by converting matte PBR shaders
@@ -14,6 +15,7 @@ export class ScenePerformanceOptimizer {
 
     this.convertMatteMaterials(scene, keepMats);
     const mergedCount = StaticMeshBatcher.batchStaticMeshes(scene, skipObjects, preserveMaterials, chunkSize);
+    GlbInstancedBatcher.batchStaticGlbs(scene, skipObjects, 26);
     const dynamicNodes = this.collectDynamicNodes(scene, skip);
     this.pruneEmptyGroups(scene, dynamicNodes);
     this.freezeStaticMatrices(scene, dynamicNodes);

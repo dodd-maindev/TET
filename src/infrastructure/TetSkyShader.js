@@ -77,5 +77,17 @@ void main() {
   float cl = smoothstep(0.46, 0.82, fbm2(clUv)) * smoothstep(0.03, 0.22, dir.y);
   vec3 clCol = mix(mix(vec3(0.96, 0.97, 0.99), vec3(1.0, 0.78, 0.62), smoothstep(0.28, 0.02, sDir.y)), vec3(0.16, 0.22, 0.36), uNightMix);
   sky = mix(sky, clCol, cl * mix(0.36, 0.18, uNightMix));
+
+  if (dir.y > -0.05 && dir.y < 0.15) {
+    vec2 hDir = dir.xz / max(length(dir.xz), 0.001);
+    float a = atan(hDir.y, hDir.x), sunW = smoothstep(0.28, 0.02, sDir.y) * (1.0 - 0.85 * uNightMix);
+    float farH = clamp(0.068 + 0.036 * sin(a * 3.0 + 0.4) + 0.022 * cos(a * 7.0 - 1.1) + 0.011 * sin(a * 13.0 + 0.7), 0.025, 0.138);
+    vec3 farCol = mix(mix(vec3(0.14, 0.23, 0.29), vec3(0.24, 0.13, 0.18), sunW), vec3(0.005, 0.009, 0.022), uNightMix);
+    farCol = mix(uHorizonColor, farCol, smoothstep(0.0, 0.09, max(dir.y, 0.0)) * 0.72 + 0.22);
+    sky = mix(sky, farCol, smoothstep(farH + 0.004, farH - 0.004, dir.y) * smoothstep(-0.05, -0.005, dir.y));
+    float nearH = clamp(0.028 + 0.014 * sin(a * 5.0 + 1.8) + 0.008 * cos(a * 11.0 - 0.3), 0.012, 0.052);
+    vec3 nearCol = mix(mix(vec3(0.052, 0.118, 0.044), vec3(0.075, 0.050, 0.032), sunW), vec3(0.002, 0.0038, 0.007), uNightMix);
+    sky = mix(sky, nearCol, smoothstep(nearH + 0.003, nearH - 0.003, dir.y) * smoothstep(-0.05, -0.005, dir.y));
+  }
   gl_FragColor = vec4(sky, 1.0);
 }`;

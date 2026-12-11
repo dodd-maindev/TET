@@ -79,7 +79,7 @@ export class CentralHomeZoneBuilder {
   /** Adds apricot/peach trees, kumquat & marigold pots, stone tea set, and Banh Chung boiling corner. */
   addCourtyardProps(group, scene) {
     const maiTree = FoliagePropFactory.createBlossomTree(0xfacc15, 1.0); maiTree.position.set(-5.2, 0.1, 2.2); group.add(maiTree);
-    const daoTree = FoliagePropFactory.createBlossomTree(0xf472b6, 1.05); daoTree.position.set(5.2, 0.1, 2.0); group.add(daoTree);
+    const daoTree = FoliagePropFactory.createBlossomTree(0xf472b6, 1.05); daoTree.position.set(5.85, 0.1, 0.25); group.add(daoTree);
     for (const x of [-4.2, 4.2]) {
       const kumquat = FoliagePropFactory.createKumquatTree(); kumquat.scale.setScalar(0.65); kumquat.position.set(x, 0.1, 5.85); group.add(kumquat);
       const pot = TetStreetDecorFactory.createMarigoldPot(); pot.position.set(x * 1.18, 0.1, 5.45); group.add(pot);

@@ -4,6 +4,7 @@ import { CameraTransitionController } from "./CameraTransitionController.js";
 import { CinematicPostProcessor } from "./CinematicPostProcessor.js";
 import { TetSkyDomeFactory } from "./TetSkyDomeFactory.js";
 import { TetWaterShaderFactory } from "./TetWaterShaderFactory.js";
+import { GlbPropRegistryService } from "./GlbPropRegistryService.js";
 
 /** Manages the Three.js scene, renderer, IBL, sky dome, crisp sun shadows, and Day/Sunset/Night lighting. */
 export class WorldEnvironmentController {
@@ -28,7 +29,7 @@ export class WorldEnvironmentController {
     const dpr = window.devicePixelRatio || 1;
     this.isTouchMobile = (navigator.maxTouchPoints > 0 || window.matchMedia?.("(pointer: coarse)")?.matches) && dpr >= 1.5;
     renderer.setSize(width, height); renderer.setPixelRatio(Math.min(dpr, this.isTouchMobile ? 1.85 : 1.5));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = this.isTouchMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
     this.containerElement.appendChild(renderer.domElement); return renderer;
@@ -43,15 +44,15 @@ export class WorldEnvironmentController {
   createLights() {
     this.hemiLight = new THREE.HemisphereLight(0xcbe2ff, 0x59422e, 0.56); this.scene.add(this.hemiLight);
     this.sunLight = new THREE.DirectionalLight(0xffe5b8, 2.15); this.sunLight.position.set(54, 64, 38);
-    const sSize = this.isTouchMobile ? 1024 : 2048, ext = this.isTouchMobile ? 58 : 62;
+    const sSize = this.isTouchMobile ? 1024 : 2048, ext = this.isTouchMobile ? 42 : 56;
     this.sunLight.castShadow = true; this.sunLight.shadow.mapSize.set(sSize, sSize);
     this.sunLight.shadow.bias = -0.0005; this.sunLight.shadow.normalBias = 0.04;
     Object.assign(this.sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 10, far: 210 });
     this.scene.add(this.sunLight, this.sunLight.target);
   }
-  /** Updates static shadows only on overview switch or >=20m player travel to avoid walking stutter. */
+  /** Shifts the 2048px static directional shadow frustum only every >=28m or overview toggle (0ms overhead otherwise). */
   updateShadowFocus(x = 0, z = 0, isOverview = false) {
-    const movedFar = Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= 20;
+    const movedFar = Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= 28;
     if (this.lastShadowOverview === isOverview && (isOverview || !movedFar)) return;
     if (isOverview) { this.sunLight.target.position.set(0, 0, 0); this.sunLight.position.set(54, 64, 38); }
     else {
@@ -61,7 +62,7 @@ export class WorldEnvironmentController {
     this.sunLight.target.updateMatrixWorld(); this.renderer.shadowMap.needsUpdate = true;
     if (this.lastShadowOverview === isOverview) return;
     this.lastShadowOverview = isOverview;
-    const ext = isOverview ? 105 : (this.isTouchMobile ? 58 : 62);
+    const ext = isOverview ? 105 : (this.isTouchMobile ? 42 : 56);
     Object.assign(this.sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext });
     this.sunLight.shadow.camera.updateProjectionMatrix();
   }
@@ -75,7 +76,7 @@ export class WorldEnvironmentController {
     this.sunLight.intensity = isNightMode ? 0.28 : 2.15; this.sunLight.color.setHex(isNightMode ? 0x8ea4d2 : 0xffe5b8);
     this.scene.environmentIntensity = isNightMode ? 0.07 : 0.14;
     for (const light of lanternLights) light.intensity = isNightMode ? 6.5 : 0;
-    TetSkyDomeFactory.applyAtmosphere(this.scene, mode); TetWaterShaderFactory.applyAtmosphere(this.scene, mode); this.renderer.shadowMap.needsUpdate = true;
+    TetSkyDomeFactory.applyAtmosphere(this.scene, mode); TetWaterShaderFactory.applyAtmosphere(this.scene, mode); GlbPropRegistryService.applyAtmosphere(mode); this.renderer.shadowMap.needsUpdate = true;
   }
   /** Transitions village lighting, sky dome, and water shader to golden Tet afternoon sunset. */
   setSunsetMode() {
@@ -83,7 +84,7 @@ export class WorldEnvironmentController {
     this.scene.fog.color.setHex(0xf2ba86); this.scene.fog.density = 0.0030;
     this.sunLight.color.setHex(0xffad5c); this.sunLight.intensity = 1.85;
     this.hemiLight.intensity = 0.48; this.scene.environmentIntensity = 0.12;
-    TetSkyDomeFactory.applyAtmosphere(this.scene, "sunset"); TetWaterShaderFactory.applyAtmosphere(this.scene, "sunset"); this.renderer.shadowMap.needsUpdate = true;
+    TetSkyDomeFactory.applyAtmosphere(this.scene, "sunset"); TetWaterShaderFactory.applyAtmosphere(this.scene, "sunset"); GlbPropRegistryService.applyAtmosphere("sunset"); this.renderer.shadowMap.needsUpdate = true;
   }
   /** Resizes the renderer and cinematic post-processing composer cleanly. */
   handleResize(width, height) { this.postProcessor?.resize(width, height); }

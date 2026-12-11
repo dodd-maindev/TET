@@ -3,7 +3,7 @@
  * 3D hinged wing rotation, flap-and-glide swallow physics, and alpha-cutout textures.
  */
 const FLIGHT_FN = `
-vec3 dwPos(vec3 anc, vec3 orb, float ph, float sp, float t, float minY) {
+vec3 dwPos(vec3 anc, vec3 orb, float ph, float sp, float t, float minY, vec2 pPos) {
   float r = orb.x, b = orb.y, s = orb.z;
   vec3 p;
   if (sp < 0.5) {
@@ -17,21 +17,32 @@ vec3 dwPos(vec3 anc, vec3 orb, float ph, float sp, float t, float minY) {
     p = anc + vec3(cos(t * s + ph) * r + sin(t * s * 0.5 + ph) * r * 0.25, sin(t * 0.55 * s + ph) * b, sin(t * s + ph) * r * 0.88);
   }
   p.y = max(minY, p.y);
+  if (sp < 2.5) {
+    vec2 raw = p.xz - pPos; float d = length(raw), outerR = 2.45;
+    if (d < outerR && p.y < 2.35) {
+      float hMask = 1.0 - smoothstep(1.85, 2.35, p.y), minR = 1.12;
+      vec2 bias = vec2(cos(ph * 5.13), sin(ph * 5.13)) * 0.08 * (1.0 - smoothstep(0.0, 0.35, d));
+      vec2 dir = normalize(raw + bias);
+      float pushedD = max(d, mix(minR, outerR, pow(d / outerR, 1.35)));
+      p.xz = pPos + dir * mix(d, pushedD, hMask);
+      p.y += 0.28 * (1.0 - d / outerR) * hMask;
+    }
+  }
   return p;
 }`;
 
 export const DAY_WILDLIFE_VS = `
 precision highp float;
 attribute vec3 aAnchor, aOrbit, aColor; attribute float aPhase, aPart;
-uniform float uTime, uSpecies, uMinY, uMaxDist; uniform vec2 uPlayerPos;
+uniform float uTime, uMinY, uMaxDist; uniform mediump float uSpecies; uniform vec2 uPlayerPos;
 varying vec3 vCol; varying vec2 vUv; varying float vPart, vFogDepth, vLocalY, vLocalZ;
 ${FLIGHT_FN}
 void main() {
   if (uMaxDist > 1.0 && distance(aAnchor.xz, uPlayerPos) > uMaxDist) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;
   }
-  vec3 p0 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime, uMinY);
-  vec3 p1 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime + 0.06, uMinY);
+  vec3 p0 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime, uMinY, uPlayerPos);
+  vec3 p1 = dwPos(aAnchor, aOrbit, aPhase, uSpecies, uTime + 0.06, uMinY, uPlayerPos);
   vec3 dMove = p1 - p0;
   vec3 fwd = length(dMove) > 0.0001 ? normalize(dMove) : vec3(0.0, 0.0, 1.0);
   vec3 rt = normalize(abs(fwd.y) > 0.98 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), fwd));
@@ -55,7 +66,7 @@ void main() {
 
 export const DAY_WILDLIFE_FS = `
 precision mediump float;
-uniform sampler2D uTex; uniform float uDayAlpha, uFogDensity, uSpecies; uniform vec3 uFogColor;
+uniform sampler2D uTex; uniform float uDayAlpha, uFogDensity; uniform mediump float uSpecies; uniform vec3 uFogColor;
 varying vec3 vCol; varying vec2 vUv; varying float vPart, vFogDepth, vLocalY, vLocalZ;
 void main() {
   float fogF = clamp(1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth), 0.0, 1.0);

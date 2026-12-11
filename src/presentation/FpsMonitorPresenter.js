@@ -11,7 +11,7 @@ export class FpsMonitorPresenter {
     const savedCap = typeof localStorage !== "undefined" ? Number(localStorage.getItem("tet_fps_cap") || 0) : 0;
     this.enabled = savedOn !== "0";
     this.fpsCap = VALID_CAPS.includes(savedCap) ? savedCap : 0;
-    this.frames = 0;
+    this.frames = 0; this._emaFps = 0;
     this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
     this._lastRenderMs = 0;
     this.badge = typeof document !== "undefined" ? document.getElementById("tet-fps-badge") : null;
@@ -28,7 +28,7 @@ export class FpsMonitorPresenter {
     this.enabled = Boolean(on);
     if (typeof localStorage !== "undefined") localStorage.setItem("tet_show_fps", this.enabled ? "1" : "0");
     this.badge?.classList.toggle("hidden", !this.enabled);
-    this.frames = 0;
+    this.frames = 0; this._emaFps = 0;
     this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
   }
 
@@ -37,7 +37,7 @@ export class FpsMonitorPresenter {
     const num = Number(cap);
     this.fpsCap = VALID_CAPS.includes(num) ? num : 0;
     if (typeof localStorage !== "undefined") localStorage.setItem("tet_fps_cap", String(this.fpsCap));
-    this._lastRenderMs = 0; this.frames = 0;
+    this._lastRenderMs = 0; this.frames = 0; this._emaFps = 0;
     this.lastStamp = typeof performance !== "undefined" ? performance.now() : Date.now();
     this.application?.environment?.postProcessor?.setTargetFps?.(this.fpsCap);
   }
@@ -55,11 +55,15 @@ export class FpsMonitorPresenter {
   /** Records one rendered frame and updates the color-coded FPS pill every 500ms. */
   recordFrame() {
     if (!this.enabled) return;
-    this.frames += 1;
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (this.application?.loadingScreen?.isVisible) { this.frames = 0; this.lastStamp = now; this._emaFps = 0; return; }
+    this.frames += 1;
     const dt = now - this.lastStamp;
     if (dt < 500) return;
-    const fps = Math.round((this.frames * 1000) / Math.max(1, dt));
+    if (dt > 1500) this._emaFps = 0;
+    const instant = (this.frames * 1000) / Math.max(1, dt);
+    this._emaFps = this._emaFps > 0 ? this._emaFps * 0.65 + instant * 0.35 : instant;
+    const fps = Math.round(this._emaFps);
     if (this.badge) {
       const greenMin = this.fpsCap ? Math.min(50, Math.round(this.fpsCap * 0.85)) : 50;
       const amberMin = this.fpsCap === 30 ? 22 : 30;

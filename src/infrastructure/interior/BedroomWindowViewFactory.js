@@ -25,8 +25,8 @@ export class BedroomWindowViewFactory {
     const brickWall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.25, 18), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 }));
     brickWall.position.set(-14.2, 0.62, -1.2); ext.add(brickWall);
 
-    const blossom = FoliagePropFactory.createBlossomTree(0xf472b6, 1.05);
-    blossom.position.set(-13.2, 0, 0.45); ext.add(blossom);
+    const blossom = FoliagePropFactory.createBlossomTree(0xf472b6, 0.95);
+    blossom.position.set(-13.9, 0, 0.45); ext.add(blossom);
 
     const gardenTree = VillageFloraFactory.createVillageTree(0.92);
     gardenTree.position.set(-16.6, 0, -2.9); ext.add(gardenTree);

@@ -10,9 +10,7 @@ export class FireworkStreakParticleSystem {
   constructor(scene, isMobile = false) {
     this.maxCount = isMobile ? 4800 : 12000;
     this.densityScale = isMobile ? 0.62 : 1.0;
-    this.cursor = 0;
-    this.time = 0;
-    this.dirty = false;
+    this.cursor = 0; this.time = 0; this.dirty = false; this._activeUntil = 0;
 
     const geo = new THREE.InstancedBufferGeometry();
     const base = new THREE.PlaneGeometry(1, 1, 1, 5);
@@ -38,7 +36,7 @@ export class FireworkStreakParticleSystem {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     });
     this.mesh = new THREE.Mesh(geo, this.material);
-    this.mesh.frustumCulled = false;
+    this.mesh.frustumCulled = false; this.mesh.visible = false;
     this.mesh.renderOrder = 16;
     this.mesh.userData.noBatch = true;
     scene.add(this.mesh);
@@ -53,6 +51,8 @@ export class FireworkStreakParticleSystem {
     const idx = this.cursor;
     this.cursor = (this.cursor + 1) % this.maxCount;
     this.dirty = true;
+    this._activeUntil = Math.max(this._activeUntil, this.time + delay + life + 0.5);
+    this.mesh.visible = true;
     const i3 = idx * 3, i4 = idx * 4, { aStartPos, aVel, aColorCore, aColorTail, aParams, aStyle } = this.attrs;
     aStartPos.array[i3] = pos.x; aStartPos.array[i3 + 1] = pos.y; aStartPos.array[i3 + 2] = pos.z;
     aVel.array[i3] = vel.x; aVel.array[i3 + 1] = vel.y; aVel.array[i3 + 2] = vel.z;
@@ -72,6 +72,7 @@ export class FireworkStreakParticleSystem {
   /** Advances simulation time, updates camera aspect, uploads dirty GPU attributes, and decays flash. */
   update(dt, camera = null) {
     this.time += dt;
+    this.mesh.visible = this.time < this._activeUntil;
     this.material.uniforms.uTime.value = this.time;
     if (camera?.aspect) this.material.uniforms.uAspect.value = camera.aspect;
     if (this.dirty) {

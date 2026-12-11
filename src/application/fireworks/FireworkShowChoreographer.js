@@ -45,7 +45,7 @@ export class FireworkShowChoreographer {
     const dirs = FireworkSecondaryBurstHelper.buildSubShellDirections(count);
     for (let i = 0; i < dirs.length; i++) {
       const subCol = colorPalette[i % colorPalette.length];
-      const vel = dirs[i].multiplyScalar(16.0 + Math.random() * 2.2);
+      const vel = dirs[i].multiplyScalar(16.8 + Math.random() * 1.6);
       const flightT = 0.94 + Math.random() * 0.22;
       FireworkSecondaryBurstHelper.emitDoubleBreakShard(this.particles, origin, vel, flightT, primaryHex, subCol, 1.0);
       const endPos = FireworkSecondaryBurstHelper.computeTrajectoryPoint(origin, vel, SHARD_DRAG, SHARD_GRAV, flightT);

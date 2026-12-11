@@ -28,7 +28,7 @@ export class VrmCharacterLoader {
     const calibrated = new Set();
     vrm.scene.traverse((obj) => {
       if (!obj.isMesh) return;
-      obj.castShadow = !isMobile; obj.receiveShadow = true; obj.frustumCulled = false;
+      obj.castShadow = false; obj.receiveShadow = true; obj.frustumCulled = false;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
         if (!mat || calibrated.has(mat)) continue;

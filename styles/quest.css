@@ -1,51 +1,56 @@
-/* Warm Vietnamese Tet parchment Quest Tracker HUD (Main Quest -> Sub-Quests) */
+/* Transparent Framed Quest Tracker HUD with crisp white text and vertical-only collapse */
 .quest-panel {
-  position: fixed; top: 12px; right: 16px; width: 322px; padding: 18px 22px 20px;
-  border-radius: 10px;
-  background: url("/images/ui/quest-card-bg.jpg") center / 100% 100% no-repeat;
-  border: 1px solid rgba(180, 90, 40, 0.55);
-  box-shadow: 0 14px 34px rgba(32, 12, 8, 0.45);
-  color: #4a2312; display: flex; flex-direction: column; gap: 8px; z-index: 22;
-  transition: width 0.25s ease, padding 0.25s ease;
+  position: fixed; top: 12px; right: 16px; width: 316px; padding: 14px 16px 15px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.32), 0 4px 16px rgba(0, 0, 0, 0.22);
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.78);
+  display: flex; flex-direction: column; gap: 8px; z-index: 22;
+  transition: padding 0.22s ease;
 }
 .quest-panel.hidden { display: none; }
-.quest-panel.collapsed { width: 232px; padding: 14px 18px; }
+.quest-panel.collapsed { padding: 12px 16px; gap: 0; }
+.quest-panel.collapsed .quest-header { padding-bottom: 0; border-bottom: none; }
 .quest-panel.collapsed .quest-body { display: none; }
 
 .quest-toggle-btn {
-  position: absolute; top: 14px; left: -17px; right: auto; width: 34px; height: 34px; border-radius: 50%;
-  border: 2px solid #fef6e4; background: linear-gradient(135deg, #d95d2b, #b91c1c);
-  color: #fffbeb; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer;
+  position: absolute; top: 14px; left: -17px; right: auto; width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: transparent;
+  color: #ffffff; font-size: 19px; font-weight: 800; line-height: 1; cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 12px rgba(120, 28, 18, 0.48); transition: transform 0.2s ease;
+  box-shadow: none; transition: transform 0.2s ease;
   z-index: 24;
 }
 .quest-panel.collapsed .quest-toggle-btn { transform: rotate(180deg); }
 
 .quest-header {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  padding-bottom: 7px; border-bottom: 1px dashed rgba(180, 114, 58, 0.38);
+  padding-bottom: 7px; border-bottom: 1px solid rgba(255, 255, 255, 0.30);
 }
 .quest-date-wrap { display: flex; align-items: center; gap: 8px; }
-.quest-cal-art { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(100, 20, 10, 0.35)); }
-.quest-day { font-size: 12.5px; font-weight: 800; color: #5c2512; line-height: 1.2; }
-.quest-time { font-size: 11px; font-weight: 700; color: #9a4a24; }
+.quest-cal-art { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55)); }
+.quest-day { font-size: 12.5px; font-weight: 800; color: #ffffff; line-height: 1.2; }
+.quest-time { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.84); }
 
 .quest-badges { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .quest-fps-badge {
   padding: 3px 7px; border-radius: 999px; font: 800 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgba(42, 18, 10, 0.86); border: 1px solid rgba(217, 152, 86, 0.55);
-  color: #4ade80; white-space: nowrap;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #4ade80; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 .quest-fps-badge.hidden { display: none; }
 .quest-distance {
   padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-  background: rgba(185, 28, 28, 0.12); border: 1px solid rgba(185, 28, 28, 0.35); color: #991b1b;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.45); color: #ffffff;
   white-space: nowrap;
 }
 
 .quest-body { display: flex; flex-direction: column; gap: 6px; }
-.quest-title { font-size: 13.5px; font-weight: 800; color: #7c2d12; letter-spacing: 0.01em; }
+.quest-title { font-size: 13.5px; font-weight: 800; color: #ffffff; letter-spacing: 0.01em; }
 
 .quest-sublist {
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;
@@ -53,16 +58,16 @@
 .quest-subitem {
   display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.35;
 }
-.quest-subitem.done { color: #78716c; text-decoration: line-through; opacity: 0.78; }
-.quest-subitem.done .q-mark { color: #15803d; font-weight: 800; text-decoration: none; }
-.quest-subitem.active { color: #431407; font-weight: 700; }
-.quest-subitem.active .q-mark { color: #d95d2b; }
-.quest-subitem.pending { color: #8c6a53; opacity: 0.75; }
+.quest-subitem.done { color: rgba(255, 255, 255, 0.58); text-decoration: line-through; }
+.quest-subitem.done .q-mark { color: #4ade80; font-weight: 800; text-decoration: none; }
+.quest-subitem.active { color: #ffffff; font-weight: 700; }
+.quest-subitem.active .q-mark { color: #fde047; }
+.quest-subitem.pending { color: rgba(255, 255, 255, 0.80); }
 
 .quest-objective {
-  margin-top: 2px; padding: 7px 9px; border-radius: 10px;
-  background: rgba(217, 119, 6, 0.09); border-left: 3px solid #d95d2b;
-  font-size: 11.5px; line-height: 1.42; color: #5c2d16;
+  margin-top: 2px; padding: 6px 9px; border-radius: 9px;
+  background: transparent; border-left: 2px solid rgba(255, 255, 255, 0.80);
+  font-size: 11.5px; line-height: 1.42; color: #ffffff;
 }
 
 .quest-toast {
