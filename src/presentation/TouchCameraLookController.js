@@ -16,7 +16,7 @@ export class TouchCameraLookController {
 
     dom.addEventListener("touchstart", (e) => {
       const rig = this.application?.playerController?.cameraRig;
-      if (!rig || !rig.allowPointerLock || rig.mode === "free") return;
+      if (!rig || !rig.allowPointerLock || rig.isInputLocked || rig.mode === "free") return;
       if (e.target?.closest?.(hudSel)) return;
       const cam = getCamTouches(e);
       if (cam.length === 2) {
@@ -33,7 +33,7 @@ export class TouchCameraLookController {
 
     dom.addEventListener("touchmove", (e) => {
       const rig = this.application?.playerController?.cameraRig;
-      if (!rig || !rig.allowPointerLock || rig.mode === "free") return;
+      if (!rig || !rig.allowPointerLock || rig.isInputLocked || rig.mode === "free") return;
       const cam = getCamTouches(e);
       if (cam.length === 2 && this.pinchDist > 0) {
         const d = Math.hypot(cam[0].clientX - cam[1].clientX, cam[0].clientY - cam[1].clientY);

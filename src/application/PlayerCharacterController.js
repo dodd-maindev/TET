@@ -25,7 +25,7 @@ export class PlayerCharacterController {
         if (!this.cameraLockedByActivity && !this.isMovementLocked && (this.posture === "sit" || this.posture === "sit_approach")) this.standUp();
         if (!this.cameraLockedByActivity && this.cameraRig.mode === "free") this.cameraRig.setMode("third", this.vrm?.scene);
       },
-      onOverviewHold: (hold) => { if (hold) tetSfx.play("overview_whoosh"); this.cameraRig.setOverviewHold(hold); },
+      onOverviewHold: (hold) => { if (hold && (this.isMovementLocked || this.cameraRig.isInputLocked)) return; if (hold) tetSfx.play("overview_whoosh"); this.cameraRig.setOverviewHold(hold); },
       onToggleTalk: () => { this.isTalking = !this.isTalking; },
       onJump: () => this.handleJumpInput(),
     });
@@ -75,7 +75,7 @@ export class PlayerCharacterController {
       if (this.posture === "lie") this.vrm.update(dt); return;
     }
     const { isSprinting } = this.input.getAxes(), jumpState = this.animState?.getJumpMotionState() || { isJumping: false, airborneFactor: 0 };
-    if (jumpState.isJumping) {
+    if (jumpState.isJumping && !this.isMovementLocked) {
       if (this.jumpDir) this.turnToward(this.jumpDir, 16, dt);
       if (jumpState.airborneFactor > 0) this.velocity.copy(this.jumpDir || this._zeroVel).multiplyScalar(4.5); else this.velocity.set(0, 0, 0);
     } else if (this.isMovementLocked || this.animState?.isBowing()) {

@@ -147,10 +147,14 @@ export class VillageMapApplication {
       this.environment.renderScene(this.environment.scene, this.environment.camera, dt, false); return;
     }
     const isDialogueOpen = Boolean(this.npcManager?.dialogue?.isOpen);
+    const lockDialogue = Boolean((isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || this.interiorController?.isWelcomeLock);
     const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning || this.day23Coordinator?.isBusy() || this.fireworkDirector?.isActive);
     tetClockService.setPaused(clockPaused);
     tetClockService.update(dt);
-    if (this.playerController) this.playerController.isMovementLocked = (isDialogueOpen && !this.npcManager?.dialogue?.allowMovement) || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive);
+    if (this.playerController) {
+      this.playerController.isMovementLocked = lockDialogue || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive);
+      this.playerController.cameraRig?.setInputLocked(lockDialogue || Boolean(this.playerController.cameraLockedByActivity) || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive));
+    }
     this.playerController?.update(dt);
     this.fireworkDirector?.update(dt, this.environment.camera);
     this.fireworkParticles?.update(dt, this.environment.camera);

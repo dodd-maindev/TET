@@ -24,13 +24,13 @@ export class HouseInteriorController {
     this.portals = HousePortalRegistry.getAllPortals();
     this.interactions = new InteriorInteractionController(); this.routines = new FamilyRoutineController();
     this.activePortal = null; this.interiorScene = null; this.indoorNpcs = []; this.roomRefs = null;
-    this.nearbyPortal = null; this.isNearExitDoor = false; this.isTransitioning = false;
+    this.nearbyPortal = null; this.isNearExitDoor = false; this.isTransitioning = false; this.isWelcomeLock = false;
 
     this.promptBtn = document.getElementById("door-prompt-button");
     this.promptText = document.getElementById("door-prompt-text");
     this.promptBtn?.addEventListener("click", () => this.triggerActiveDoor());
     window.addEventListener("keydown", (e) => {
-      if (document.activeElement?.tagName === "INPUT" || this.isTransitioning) return;
+      if (document.activeElement?.tagName === "INPUT" || this.isTransitioning || this.npcManager?.dialogue?.isOpen || this.isWelcomeLock) return;
       const k = e.key.toLowerCase();
       if (k === "e") this.triggerActiveDoor();
       if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, villageMusic: this.villageMusic, roomRefs: this.roomRefs, portalId: this.activePortal?.id, onWakeDay23: this.onWakeDay23, onExitToYard: () => this.exitHouse() });
@@ -43,7 +43,7 @@ export class HouseInteriorController {
     npcManager?.dialogue?.onSpeakerChange((speaker) => {
       for (const n of this.indoorNpcs) n.setTalking(Boolean(speaker && n.name === speaker));
       if (this.playerController) this.playerController.isTalking = Boolean(speaker && (speaker === this.playerController.playerName || speaker === "con" || speaker === "Bạn"));
-      if (!speaker && !this.interactions.isBusyWith3dActivity() && !this.playerController?.cameraLockedByActivity) {
+      if (!speaker && !this.isWelcomeLock && !this.npcManager?.dialogue?.isOpen && !this.interactions.isBusyWith3dActivity() && !this.playerController?.cameraLockedByActivity) {
         if (this.playerController?.cameraRig) { this.playerController.cameraRig.allowPointerLock = true; this.playerController.cameraRig.requestLock(); }
       }
     });
@@ -71,7 +71,7 @@ export class HouseInteriorController {
       for (const npc of this.indoorNpcs) npc.update(dt, playerPose);
       clampRoomAndProps();
       this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs, this.activePortal?.id);
-      this.isNearExitDoor = !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
+      this.isNearExitDoor = !this.npcManager?.dialogue?.isOpen && !this.isWelcomeLock && !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
       const pTitle = i18n.isEn() ? TetEntityLocaleHelper.localizePortalTitle(this.activePortal.id, this.activePortal.title) : this.activePortal.title;
       this.setDoorPrompt(this.isNearExitDoor ? `${i18n.t("hud.exitHouse")} (${pTitle})` : null);
       if (this.environment) this.environment.renderScene(this.interiorScene, this.camera, dt, true);
@@ -97,7 +97,7 @@ export class HouseInteriorController {
     if (label) this.promptText.textContent = label;
   }
   /** Enters the nearby house or exits the current interior when E or the button is triggered. */
-  triggerActiveDoor() { if (!this.isTransitioning && this.playerController?.vrm) { if (this.isInside() && this.isNearExitDoor) this.exitHouse(); else if (!this.isInside() && this.nearbyPortal) this.enterHouse(this.nearbyPortal); } }
+  triggerActiveDoor() { if (!this.isTransitioning && !this.npcManager?.dialogue?.isOpen && !this.isWelcomeLock && this.playerController?.vrm) { if (this.isInside() && this.isNearExitDoor) this.exitHouse(); else if (!this.isInside() && this.nearbyPortal) this.enterHouse(this.nearbyPortal); } }
 
   /** Plays a smooth 1.1s door-opening + walk-across-threshold animation before transitioning inside. */
   async playDoorEntryAnimation(portal) {
@@ -187,7 +187,8 @@ export class HouseInteriorController {
       this.hasPlayedHomeWelcome = true;
       tetClockService.completeCheckpoint("d22-home-ontime", 1, "Kịp bữa cơm tối", "Home in time for dinner");
       tetClockService.advanceTo(19 * 60 + 30);
-      HomeFamilySpawner.playFirstWelcome(this.indoorNpcs, this.playerController.playerName, this.npcManager.dialogue, () => this.routines.enable(this.indoorNpcs));
+      this.isWelcomeLock = true;
+      HomeFamilySpawner.playFirstWelcome(this.indoorNpcs, this.playerController.playerName, this.npcManager.dialogue, () => { this.isWelcomeLock = false; this.routines.enable(this.indoorNpcs); });
     }
     this.isTransitioning = false;
   }

@@ -87,7 +87,7 @@ export class HouseInteriorSceneBuilder {
     const blossom = FoliagePropFactory.createBlossomTree(portal?.treeColor || 0xf472b6, 0.50);
     blossom.position.set(-3.00, 0, -4.60); scene.add(blossom);
     const livingKumquat = FoliagePropFactory.createKumquatTree();
-    livingKumquat.scale.setScalar(0.44); livingKumquat.position.set(0.62, 0, 0.58);
+    livingKumquat.scale.setScalar(0.44); livingKumquat.position.set(0.0, 0, 0.56);
     scene.add(livingKumquat);
     const exitDoor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.5, 0.14), wood); exitDoor.position.set(0, 1.25, 6.18); scene.add(exitDoor);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.65, 0.1), gold); frame.position.set(0, 1.32, 6.22); scene.add(frame);

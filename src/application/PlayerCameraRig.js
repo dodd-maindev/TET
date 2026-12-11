@@ -21,6 +21,7 @@ export class PlayerCameraRig {
     this.occluderMeshes = [];
     this.raycaster = new THREE.Raycaster();
     this.allowPointerLock = true;
+    this.isInputLocked = false;
     this.pendingAutoLock = false;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
@@ -32,7 +33,7 @@ export class PlayerCameraRig {
     const dom = environment.renderer.domElement;
     dom.addEventListener("contextmenu", (e) => e.preventDefault());
     dom.addEventListener("mousedown", (e) => {
-      if (this.mode === "free" || !this.allowPointerLock) return;
+      if (this.mode === "free" || !this.allowPointerLock || this.isInputLocked) return;
       if (e.button === 2) {
         this.pendingAutoLock = false;
         if (document.pointerLockElement === dom) document.exitPointerLock?.();
@@ -43,27 +44,36 @@ export class PlayerCameraRig {
       }
     });
     window.addEventListener("keydown", (e) => {
-      if (!this.pendingAutoLock || this.mode === "free" || !this.allowPointerLock || document.pointerLockElement === dom) return;
+      if (!this.pendingAutoLock || this.mode === "free" || !this.allowPointerLock || this.isInputLocked || document.pointerLockElement === dom) return;
       if (["w", "a", "s", "d"].includes(e.key.toLowerCase())) {
         this.pendingAutoLock = false;
         dom.requestPointerLock?.()?.catch?.(() => {});
       }
     });
     window.addEventListener("mousemove", (e) => {
-      if (this.mode === "free" || document.pointerLockElement !== dom) return;
+      if (this.mode === "free" || this.isInputLocked || document.pointerLockElement !== dom) return;
       this.yaw -= e.movementX * 0.0024;
       this.pitch = Math.max(-1.05, Math.min(0.65, this.pitch - e.movementY * 0.0022));
     });
     window.addEventListener("wheel", (e) => {
-      if (this.mode !== "third" || this.isHoldingOverview) return;
+      if (this.mode !== "third" || this.isHoldingOverview || this.isInputLocked) return;
       this.targetDistance = Math.max(2.2, Math.min(12.5, this.targetDistance + e.deltaY * 0.0045));
     }, { passive: true });
+  }
+
+  /** Locks or unlocks camera orbit, zoom, overview hold, and pointer lock during dialogues. */
+  setInputLocked(locked) {
+    this.isInputLocked = Boolean(locked);
+    if (!this.isInputLocked) return;
+    this.pendingAutoLock = false;
+    this.isHoldingOverview = false;
+    if (document.pointerLockElement) document.exitPointerLock?.();
   }
 
   /** Re-engages center-reticle pointer lock immediately (or on next canvas/WASD input if outside a gesture). */
   requestLock() {
     const dom = this.environment.renderer.domElement;
-    if (this.mode === "free" || !this.allowPointerLock || document.pointerLockElement === dom) return;
+    if (this.mode === "free" || !this.allowPointerLock || this.isInputLocked || document.pointerLockElement === dom) return;
     this.pendingAutoLock = true;
     try {
       const res = dom.requestPointerLock?.();
@@ -82,6 +92,7 @@ export class PlayerCameraRig {
 
   /** Toggles smooth bird's-eye full-village overview while the user holds the V key. */
   setOverviewHold(isHolding) {
+    if (this.isInputLocked) { this.isHoldingOverview = false; return; }
     if (isHolding && this.mode === "free") this.setMode("third");
     this.isHoldingOverview = isHolding;
   }

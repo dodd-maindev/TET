@@ -4,6 +4,8 @@ node_modules/
 # Production build output
 dist/
 dist-ssr/
+src-tauri/target/
+release/
 
 # Local environment & secrets
 .env
