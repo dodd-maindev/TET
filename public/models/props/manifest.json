@@ -16,6 +16,7 @@
     },
     "village_tree": {
       "file": "small_village_tree.glb",
+      "mobileFile": "mobile/small_village_tree.glb",
       "height": 6.2,
       "scale": [1.04, 1.0, 1.04],
       "trunkRadius": 1.35,
@@ -34,6 +35,7 @@
     },
     "kumquat_pot": {
       "file": "kumquat_tree.glb",
+      "mobileFile": "mobile/kumquat_tree.glb",
       "height": 2.35,
       "scale": [1.0, 1.0, 1.04],
       "trunkRadius": 0.72,
@@ -45,6 +47,7 @@
     },
     "marigold_pot": {
       "file": "marigold_pot.glb",
+      "mobileFile": "mobile/marigold_pot.glb",
       "height": 1.02,
       "scale": [1.08, 1.0, 1.08],
       "trunkRadius": 0.50,
@@ -56,6 +59,7 @@
     },
     "tet_lantern": {
       "file": "tet_lantern.glb",
+      "mobileFile": "mobile/tet_lantern.glb",
       "height": 1.25,
       "yOffset": -0.88,
       "castShadow": false,
@@ -68,6 +72,7 @@
     },
     "bamboo_cluster": {
       "file": "bamboo_cluster.glb",
+      "mobileFile": "mobile/bamboo_cluster.glb",
       "height": 6.8,
       "yOffset": -0.08,
       "scale": [1.12, 1.0, 1.12],
@@ -78,6 +83,7 @@
     },
     "river_lotus": {
       "file": "river_lotus.glb",
+      "mobileFile": "mobile/river_lotus.glb",
       "height": 1.48,
       "yOffset": -0.14,
       "scale": [1.0, 1.0, 1.0],
@@ -90,6 +96,7 @@
     },
     "coconut_tree": {
       "file": "coconut_tree.glb",
+      "mobileFile": "mobile/coconut_tree.glb",
       "height": 8.8,
       "yOffset": -0.08,
       "scale": [1.0, 1.0, 1.0],

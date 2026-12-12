@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { HALO_VS, HALO_FS, POOL_VS, POOL_FS } from "./TetLanternLightShaders.js";
+import { GlbTextureMemoryOptimizer } from "./GlbTextureMemoryOptimizer.js";
 
 /** Renders atmospheric lantern halos, warm downward ground light pools, and proximity-pooled real PointLights. */
 export class TetLanternLightEffectSystem {
@@ -22,14 +23,16 @@ export class TetLanternLightEffectSystem {
 
   /** Builds 1-draw-call silk halos and 1-draw-call ground light pools covering all village lanterns. */
   buildInstancedLayers() {
-    const q = new THREE.PlaneGeometry(1, 1);
-    const hPos = [], hRad = [], hPh = [], pPos = [], pMeta = [];
+    const q = new THREE.PlaneGeometry(1, 1), isMob = GlbTextureMemoryOptimizer.isTouchMobile();
+    const hPos = [], hRad = [], hPh = [], pPos = [], pMeta = [], keptPools = [];
     for (const l of this.lanterns) {
       const sc = l.scale || 1, drop = l.y - (l.poolY ?? 0.075);
       hPos.push(l.x, l.y - 0.14 * sc, l.z); hRad.push(1.55 * sc); hPh.push(l.phase);
       if (drop >= 0.6 && drop <= 6.8) {
+        if (isMob && keptPools.some(([kx, kz]) => Math.hypot(l.x - kx, l.z - kz) < 2.6)) continue;
+        keptPools.push([l.x, l.z]);
         pPos.push(l.x, l.poolY ?? 0.075, l.z);
-        pMeta.push((l.poolRadius || (1.65 + drop * 0.46)) * 2.0, 0.34 / (1 + drop * 0.22), l.phase);
+        pMeta.push((l.poolRadius || (1.65 + drop * 0.46)) * (isMob ? 1.65 : 2.0), 0.34 / (1 + drop * 0.22), l.phase);
       }
     }
     const hGeo = new THREE.InstancedBufferGeometry();

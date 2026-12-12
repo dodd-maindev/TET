@@ -16,23 +16,24 @@ float waterDepth(vec2 p, float sd) { return uSurfaceY - 0.045 + bedDrop(sd); }
 float calmMask(vec2 p) { return mix(0.3, 1.0, smoothstep(0.3, 0.75, noise2(p * 0.09 + uTime * 0.012))); }
 float waveHeight(vec2 p, float calm) {
   vec2 f = uFlowDir, c = vec2(-f.y, f.x);
-  float h = noise2(p * 0.9 - f * uTime * 0.32) * 0.55 + noise2(p * 2.1 - c * uTime * 0.24 + 7.1) * 0.3;
-  return (h + noise2(p * 5.3 - f * uTime * 0.55 + 3.7) * 0.15) * calm;
+  return (noise2(p * 0.9 - f * uTime * 0.32) * 0.62 + noise2(p * 2.4 - c * uTime * 0.28 + 7.1) * 0.38) * calm * 0.075 + noise2(p * 11.0 - f * uTime * 0.9) * 0.005;
 }
-float rippleHeight(vec2 p) {
-  float h = 0.0;
+vec2 rippleSlope(vec2 p) {
+  vec2 slope = vec2(0.0);
   for (int i = 0; i < 8; i++) {
     vec4 r = uRipples[i]; float age = uTime - r.z;
     if (age < 0.0 || age > 3.4 || r.w <= 0.0) continue;
-    float d = length(p - r.xy), x = d - age * 0.55;
-    h += sin(x * 24.0) * exp(-x * x * 22.0) * (1.0 - age / 3.4) * r.w / (1.0 + d * 1.6);
+    vec2 diff = p - r.xy; float d = length(diff), w = d - age * 0.55;
+    float env = exp(-w * w * 22.0) * (1.0 - age / 3.4) * r.w / (1.0 + d * 1.6);
+    float dhdr = (24.0 * cos(w * 24.0) - 44.0 * w * sin(w * 24.0)) * env;
+    slope += (diff / max(d, 0.001)) * dhdr * 0.016;
   }
-  return h;
+  return slope;
 }
-float surfH(vec2 p, float calm) { return waveHeight(p, calm) * 0.075 + noise2(p * 11.0 - uFlowDir * uTime * 0.9) * 0.006 + rippleHeight(p) * 0.016; }
 vec3 waterNormal(vec2 p, float calm) {
-  float e = 0.05, h0 = surfH(p, calm);
-  return normalize(vec3(h0 - surfH(p + vec2(e, 0.0), calm), e, h0 - surfH(p + vec2(0.0, e), calm)));
+  float e = 0.05, h0 = waveHeight(p, calm);
+  vec2 rg = rippleSlope(p);
+  return normalize(vec3(h0 - waveHeight(p + vec2(e, 0.0), calm) - rg.x * e, e, h0 - waveHeight(p + vec2(0.0, e), calm) - rg.y * e));
 }
 vec3 applyFog(vec3 c) { float d = length(cameraPosition - vWorldPos); return mix(c, uFogColor, clamp(1.0 - exp(-uFogDensity * uFogDensity * d * d), 0.0, 1.0)); }
 `;
@@ -62,13 +63,13 @@ void main() {
   if (vInside < 0.5) discard;
   vec2 p = vWorldPos.xz;
   float depth = max(0.0, uSurfaceY - vWorldPos.y), dn = clamp(depth / max(uMaxDepth, 0.01), 0.0, 1.0);
-  vec2 q = p + waterNormal(p, calmMask(p)).xz * depth * 0.6;
+  vec2 q = p + vec2(sin(p.x * 1.8 + uTime * 1.1) + cos(p.y * 1.7 - uTime * 0.9), cos(p.x * 1.6 - uTime * 0.8) + sin(p.y * 2.1 + uTime)) * (0.022 * depth);
   float mottle = noise2(q * 0.7) * 0.5 + noise2(q * 2.6) * 0.3 + noise2(q * 9.0) * 0.2;
   float pebble = smoothstep(0.62, 0.78, noise2(q * 5.5)) * (1.0 - dn * 0.7);
   vec3 bed = mix(uBedShallow, uBedMoss, smoothstep(0.1, 0.7, dn + (mottle - 0.5) * 0.4));
   bed = mix(bed, uBedDeep, smoothstep(0.5, 1.0, dn)) * (0.72 + mottle * 0.56);
   bed = mix(bed, bed * 0.55 + vec3(0.03), pebble * 0.7);
-  float c = causticWeb(q * 1.25, uTime) * 0.7 + causticWeb(q * 1.9 + 3.1, uTime * 0.8) * 0.3;
+  float c = causticWeb(q * 1.3, uTime);
   float lightPatch = smoothstep(0.3, 0.75, noise2(p * 0.11 + uTime * 0.02));
   bed += uCausticColor * c * 0.32 * lightPatch * exp(-depth * 1.2) * (1.0 - 0.75 * uNightMix);
   gl_FragColor = vec4(applyFog(bed), 1.0);

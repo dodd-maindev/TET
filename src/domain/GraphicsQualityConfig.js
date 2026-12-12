@@ -7,9 +7,9 @@ export const GRAPHICS_MODES = ["auto", "low", "medium", "high"];
 export function getPresetConfig(tier, isMob = false) {
   if (tier === "low") {
     return {
-      tier: "low", maxDpr: 1.0, minDpr: 0.85, shadows: false, shadowAutoUpdate: false,
-      shadowType: "pcf", shadowSize: 1024, shadowExt: 42, cameraFar: 96, glbCullScale: 0.65,
-      grassDensity: 0.45, grassFade: [20, 32], anisotropy: 1, envMul: 0.85, postFx: false,
+      tier: "low", maxDpr: isMob ? 1.25 : 1.0, minDpr: isMob ? 1.0 : 0.85, shadows: false, shadowAutoUpdate: false,
+      shadowType: "pcf", shadowSize: 1024, shadowExt: 34, cameraFar: isMob ? 74 : 96, glbCullScale: isMob ? 0.52 : 0.65,
+      grassDensity: isMob ? 0.30 : 0.45, grassFade: isMob ? [14, 21] : [20, 32], anisotropy: 1, envMul: 0.85, postFx: false,
     };
   }
   if (tier === "high") {
@@ -20,10 +20,10 @@ export function getPresetConfig(tier, isMob = false) {
     };
   }
   return {
-    tier: "medium", maxDpr: isMob ? 1.85 : 1.5, minDpr: isMob ? 1.5 : 1.0, shadows: true,
+    tier: "medium", maxDpr: isMob ? 1.65 : 1.5, minDpr: isMob ? 1.5 : 1.0, shadows: true,
     shadowAutoUpdate: false, shadowType: "pcf", shadowSize: isMob ? 1024 : 2048,
-    shadowExt: isMob ? 42 : 56, cameraFar: isMob ? 118 : 135, glbCullScale: 1.0,
-    grassDensity: 1.0, grassFade: [34, 50], anisotropy: 2, envMul: 1.0, postFx: false,
+    shadowExt: isMob ? 34 : 56, cameraFar: isMob ? 94 : 135, glbCullScale: isMob ? 0.78 : 1.0,
+    grassDensity: isMob ? 0.55 : 1.0, grassFade: isMob ? [18, 28] : [34, 50], anisotropy: isMob ? 1 : 2, envMul: 1.0, postFx: false,
   };
 }
 

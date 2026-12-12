@@ -1,0 +1,366 @@
+TẾT ĐOÀN VIÊN 3D — KỊCH BẢN HOÀN CHỈNH
+Từ cinematic mở đầu đến Mùng 3 Tết · Bản 1.0
+0. Tóm tắt một trang
+Logline. Người con trẻ về quê ăn Tết, mang theo một điều chưa dám nói. Trên mâm cơm có một bộ bát đũa không ai dùng, và cả nhà né một cái tên. Chín ngày, sáu ngôi nhà, mười mấy lời kể mâu thuẫn: người chơi ghép lại vì sao Chú Tư vắng mặt mười năm, rồi quyết định đêm Giao thừa kết thúc thế nào.
+Theme. “Những điều chưa nói.” Tông hài hiền, ấm, hoài niệm. Bí ẩn không có kẻ ác; ai cũng có lý do để im lặng.
+Sự thật phía sau (SPOILER, người chơi phải tự ghép):
+• Mười năm trước, Bác Cả (trưởng nam, sĩ diện) mượn tiền quỹ họ làm ăn và thua sạch. Kiểm sổ đêm Giao thừa thì thiếu tiền.
+• Chú Tư nhận mình “tiêu hoang” để cứu Bác Cả khỏi mất mặt và giữ họ khỏi chia rẽ.
+• Ông tin thật. Trong cơn giận và đau, Ông nói: “Đi đi. Khi nào biết lỗi thì về.”
+• Chú Tư không thể về: về thì phải nhận lỗi mình không gây ra, hoặc nói thật rồi hại Bác Cả. Chú chọn im.
+• Ông vẫn lặng lẽ bán dần đồ quý trong nhà để trả quỹ, vì “dù sao cũng là con tao, không để tiếng xấu theo nó”. Ông giận nhưng chưa bao giờ thôi che chở.
+• Bà luôn tin con vô tội, bày thêm bát đũa mỗi bữa, và đan mỗi năm một chiếc áo len.
+• Bố (em kế của Chú Tư) tin anh mình nhưng không dám cãi Ông, và mang mặc cảm từ đó.
+• Mỗi năm, đúng chiều 22 Tháng Chạp, Chú Tư về tận đầu làng, ngồi ở gốc đa đến hết Giao thừa rồi đi, không dám bước vào. Cả làng đồn đó là “Ma gốc đa”.
+• Năm nay là hạn chót: khoản nợ cuối chỉ còn chiếc đồng hồ quả lắc, lái buôn đồ cổ hẹn lấy vào Mùng 4.
+Điều nhân vật chính giấu. Ba tháng trước bạn đã nghỉ việc ở thành phố (công ty cắt giảm), vẫn gửi tiền về hằng tháng bằng tiền tiết kiệm, và chưa dám nói. Đây là tấm gương của Chú Tư: một người con rời nhà, im lặng vì không muốn cha mẹ lo. Mẹ thật ra đã biết từ lâu (xem ngày 22 và Mùng 1).
+1. Quy ước và hệ thống
+Xưng hô. Nhân vật chính (NV, tên do người chơi đặt, ký hiệu {TÊN}) xưng “con” với Bố Mẹ, “cháu” với Ông Bà, Bác, Cô, Chú; “tớ–cậu” với Bạn Thân. Thoại không phân biệt giới tính của NV.
+Ký hiệu. [CẢNH] cutscene · [THOẠI] hội thoại · [CHỌN] lựa chọn · [CHƠI] mini-game · [MẢNH] manh mối (C) · [KỶ VẬT] (K) · [HÀI] điểm hài · [XÚC ĐỘNG] khoảnh khắc đáng nhớ.
+Biến
+Ý nghĩa
+Dùng để
+MẢNH (C01–C14)
+Manh mối thu được, ghi trong Sổ ghi chép, người chơi có thể đánh dấu chỗ “mâu thuẫn”
+Mở Kết 2 và Kết 3
+TIN (0–3)
+Mức tin cậy với từng NPC chính (Ông, Bà, Bố, Mẹ, Bác Cả, Bác Hai, Cô Ba, Bạn Thân); tăng khi giúp đúng lúc hoặc chọn câu thoại tinh tế
+Mở thoại sâu
+NÓI / GIẤU
+Số lần NV nói thật so với giấu điều mình giấu
+Điều kiện Kết 3
+ĐIỆU (M1–M3)
+Ba mảnh điệu huýt của Chú Tư (mỗi mảnh 3 nốt, tổng 9 nốt)
+Gọi Chú Tư ở Giao thừa
+KỶ VẬT (K01–K06)
+Trưng bày trong phòng ngủ, dùng làm bằng chứng và làm ảnh cuối game
+Cảm xúc, bằng chứng
+Danh sách manh mối (KEY = then chốt):
+Mã
+Manh mối
+Ngày
+C01
+Bộ bát đũa thứ sáu; cả nhà lảng đi
+22
+C02
+Ảnh bị cắt góc, còn lại một bàn tay đặt trên vai NV lúc nhỏ
+22
+C03
+Ông nhắn Ông Táo: “tao vẫn chưa nuốt trôi được”
+23
+C04
+“Ma gốc đa”: bát chè còn ấm, tiền lẻ dưới bát
+22, 24
+C05
+Bác Cả toát mồ hôi khi nghe chữ “quỹ”; lái buôn đồ cổ đến xem đồng hồ
+24
+C06
+Bác Hai lỡ lời: “Ông bảo đi chứ có ai bắt đâu”
+25
+C07
+Đơn hoa cúc ẩn danh gửi Bà mỗi năm
+23, 26
+C08
+Thư chú viết mà chưa gửi (Cô Ba giữ)
+26
+C09
+Sổ công đức ở Chùa: khoản ẩn danh mỗi 22 Tháng Chạp
+27
+C10 (KEY)
+Sổ quỹ họ ở Đình: dòng “mượn” bằng nét chữ của Bác Cả
+27
+C11
+Bạn Thân: chú nhắn tin ẩn danh, hỏi thăm cả nhà
+28
+C12 (KEY)
+Album ảnh qua các năm: đồ trong nhà biến mất dần
+29
+C13 (KEY)
+Bác lái đò: “Con không lấy đâu bác. Nhưng con không nói được.”
+29
+C14
+Nhà Chú Tư vẫn sạch; tờ lịch khoanh đỏ ngày 22 mỗi năm
+29
+Điều kiện mở kết (con số có thể chỉnh khi test):
+Kết
+Điều kiện
+1. Ghế chờ
+Dưới 8 manh mối, hoặc không thuyết phục được Ông ở ngày 30
+2. Dù thế nào cũng là con tao
+Từ 8 manh mối trở lên, có C12, thuyết phục được Ông gọi, nhưng Bác Cả chưa nhận
+3. Lời xin lỗi
+Từ 11 manh mối gồm cả C10 và C13, TIN Bác Cả ≥ 2, NV đã nói thật với Bố Mẹ ở ngày 29–30 (NÓI ≥ 2)
+2. Dàn nhân vật
+Nhân vật
+Giọng và tính cách
+Lời kể về Chú Tư
+Điều chưa nói
+Ông Nội
+Ít lời, tự trọng, hay giả vờ không quan tâm
+“Nó biết lỗi thì tự về.”
+Nhớ con đến phát bệnh; xấu hổ vì tin con ăn cắp quỹ họ
+Bà Nội
+Hiền, hay lẩm cẩm, kể chuyện hài vô tình
+“Nó là bác sĩ ở Hà Nội, bận cứu người.”
+Đan áo len mỗi năm; biết con vô tội
+Bố (út)
+Trầm, khéo tay, huýt sáo dở dang
+Im lặng
+Tin anh Tư, không dám cãi Ông
+Mẹ
+Tháo vát, cằn nhằn, căng thẳng là nấu thêm món
+Đổi chủ đề
+Biết NV đã nghỉ việc
+Bác Cả
+To tiếng, khoe con khoe xe để né
+“Thằng đó hư.”
+Mượn quỹ; sống trong tội lỗi
+Bác Hai (bác gái)
+Ồn ào, mê dựng chuyện
+“Chú giàu lắm, sắp về xây biệt thự.”
+Lỡ biết sự thật một nửa
+Cô Ba
+Lãng mạn, mê phim tình cảm
+“Chú theo mối tình sang trời Tây.”
+Giữ lá thư của chú
+Chú Tư
+Hiền, cứng đầu, huýt sáo giỏi, dạy NV huýt hồi nhỏ
+(người trong cuộc)
+Ngồi ở gốc đa mỗi Tết, không dám vào
+Bạn Thân
+Thẳng, hài, lười
+“Chú Tư hả? Tớ nhắn tin với chú suốt.”
+Giữ bí mật cho chú
+Bác Hàng Xóm
+Thuyết âm mưu, nhiều chuyện
+“Chú là điệp viên.” “Có ma gốc đa.”
+Được Bà nhờ ngầm quét nhà chú
+Ông Đồ
+Cổ kính, hay đố chữ, giữ sổ họ
+Chỉ nói khi được hỏi
+Nhận ra nét chữ trong sổ
+Bác lái đò
+Trầm, đã chở chú đi đêm đó
+“Chú ra biển làm thuyền trưởng.”
+Câu chú nói trên đò
+Chị Hoa, Thầy thủ từ, Bà Sáu bán chè
+Tiểu thương, thầy chùa, bà bán chè đầu làng
+Mỗi người giữ một chi tiết nhỏ
+Xem từng ngày
+Ngỗng Tướng Quân
+Hung dữ, canh nhà chú, chỉ nghe một điệu huýt
+n/a
+Đã đợi mười năm
+3. CINEMATIC MỞ ĐẦU: “Chuyến xe về”
+Thời lượng khoảng 2 phút 30 giây, cộng 42 giây flyover làng. Không thoại, chỉ tin nhắn, tiếng môi trường và nhạc.
+Cảnh 1. Xe buýt nội thành, 16:40. {TÊN} đứng giữa dòng người, một tay bám thanh, vali dưới chân. Kính xe phản chiếu thành phố vội vã: biển quảng cáo “Tết sum vầy”, hàng người mua bánh. Nhạc piano trầm, tiếng ồn mờ dần. Điện thoại rung, tin nhắn của Mẹ: “Con đi chuyến mấy giờ? Mẹ để phần cơm. Nhớ mặc áo ấm.” NV gõ “Mẹ ơi, con có chuyện…” rồi xoá, gõ “Dạ con đi chuyến 5 giờ” rồi gửi. Cận cảnh góc vali hé mở: một chiếc cốc sứ in logo công ty và một chậu xương rồng nhỏ. Một thông báo email trượt xuống rồi tắt, chỉ đọc kịp vài chữ: “Cảm ơn bạn đã đồng hành cùng…”. [HÀI] Bác bên cạnh ôm chậu quất, cành quất quệt vào mặt NV hai lần, NV chỉ biết nhắm mắt chịu.
+Cảnh 2. Bến xe khách, 17:30. Hoàng hôn, loa gọi: “Xe đi Đan Phượng chuẩn bị xuất bến.” Dòng người xách bánh chưng, gà, cành đào. Một cậu bé ôm cây đào cao hơn người. NV mua vé, lên xe, ngồi cạnh cửa sổ. Bác tài huýt sáo một đoạn ngắn: ba nốt đi lên, nốt thứ tư lơ lửng như chưa hết câu. NV ngẩng lên, ánh mắt như chạm vào ký ức nào đó rồi lại quên. [Gieo mầm Điệu huýt]
+Cảnh 3. Đường về. Xe chạy qua đồng quê, nhạc ngũ cung (đàn tranh, sáo trúc). Kính mờ hơi nước, ai đó đã vẽ chữ “Tết” lên kính. NV tựa đầu vào kính, thiếp đi. Hồi tưởng mờ 3 giây: một bàn tay lớn đặt lên vai một đứa trẻ, chong chóng quay trên triền đê, tiếng huýt sáo vọng xa. Không thấy mặt người.
+Cảnh 4. Flyover làng Tết (42 giây, giữ nguyên bản hiện có). Máy bay lướt qua Cổng Làng, cây đa cổ thụ, Chợ Tết, Đình, Ao Thủy Đình, mái ngói nhà mình. Đèn lồng bật dần. Cắt về mặt đất: 19:20, xe dừng ở Cổng Làng. Bác tài nói qua cửa: “Đi đâu cũng không bằng về nhà. Giữ gìn nhé.” NV đứng lại nhìn xe lùi đi, nhìn cây đa, rồi quay vào làng. Hiện tiêu đề TẾT ĐOÀN VIÊN, chuyển sang gameplay.
+4. CHƯƠNG 1: ĐƯỜNG VỀ NHÀ (Tối 22 Tháng Chạp, 19:20–22:30)
+Mục tiêu chương. Giới thiệu gia đình, dạy điều khiển, đặt ba câu hỏi: bát đũa thứ sáu dành cho ai, vì sao cả nhà né một người, và điều gì ở gốc đa. Nhiệm vụ cha: Đường Về Nhà. Nhiệm vụ con: Trở về nhà ăn cơm tối · Rửa tay trước bữa cơm · Ngồi ăn cơm cùng cả nhà · Uống trà và tặng quà Ông Bà · Thắp hương bàn thờ gia tiên · Lên phòng nghỉ ngơi. Mốc mềm 19:30: đến muộn chỉ bị cằn nhằn (hài), không thất bại.
+4.1 Cổng Làng và gốc đa (19:20)
+Bác Hàng Xóm đi dạo gặp NV.
+BÁC HÀNG XÓM: Ô, {TÊN} về đấy à! Lớn thế này rồi cơ à. Mà về nhanh nhanh lên, đầu làng dạo này có ma.
+[CHỌN] “Ma ạ?” / “Dạ cháu về nhà trước ạ.”
+BÁC HÀNG XÓM: Ma gốc đa! Cứ gần Tết là có cái bóng ngồi ăn chè đến sáng, ăn xong để tiền lẻ dưới bát rồi biến. Ma gì mà lịch sự thế không biết. Bác rình mười năm rồi chưa bắt được.
+Tương tác [E] ở phiến đá gốc đa: bát chè còn ấm, dưới bát có ba đồng lẻ xếp ngay ngắn. Bà Sáu bán chè đang dọn hàng, nói đủ để người chơi nghi: “Khách lạ ấy mà, ăn ba bát, không nói một câu.” [MẢNH C04a]
+4.2 Trước cổng nhà
+Mẹ đứng ngóng ngoài sân, cây mai vàng đã nở.
+MẸ: Gầy! Gầy hẳn! Sao mặc có thế này? Vào nhà, vào nhà!
+Mẹ ôm NV cứng đờ rồi vỗ lưng liên hồi. Bà chạy ra, chậm hơn Mẹ nửa nhịp, sờ vào má NV.
+BÀ: Gầy quá. Để bà lấy cái áo len… à, chưa, cái đó… để bà lấy cái khác.
+Bố bê chậu quất ra, gật đầu một cái: “Về rồi đấy.” Ông ngồi ở gian giữa, không đứng dậy, nhấp trà.
+ÔNG: Muộn mười phút.
+[CHỌN] “Xe tắc ạ.” / “Cháu đi hơi chậm ạ.” (cả hai đều cho cùng kết quả)
+ÔNG: Ừ.
+Ông quay đi, nhưng cận cảnh tay Ông đặt chén trà xuống rất khẽ, run nhẹ. Đồng hồ quả lắc điểm bảy giờ rưỡi. [Đặt vật chủ: đồng hồ quả lắc]
+4.3 Rửa tay trước bữa cơm [CHƠI]
+Mẹ nhắc: Tết rửa tay sạch mới ngồi vào mâm. Mini-game rửa tay ở bồn. [HÀI] Bà đứng canh bên cạnh: “Rửa kẽ ngón tay vào, bà nhìn thấy đấy.”
+4.4 Bữa cơm đoàn tụ [CHƠI] [CHỌN]
+Mâm cơm có bảy món. [HÀI] Bố đếm: “Nay nhà có giỗ à?” Mẹ lườm: “Ăn đi cho nóng.” (Mẹ nấu thêm món mỗi khi lo lắng, người chơi sẽ nhận ra quy luật này dần dần.)
+Trên mâm có sáu bộ bát đũa, trong khi trên bàn chỉ có năm người. [MẢNH C01]
+[CHỌN] Hỏi “Sao có thêm một bộ ạ?”
+BÀ: À… bà bày nhầm.
+Ông đặt đũa xuống đột ngột. Mẹ bưng ngay một tô canh mới ra. Bố: “Canh nay ngon nhỉ.” Không ai nhắc lại. Nếu NV không hỏi, Bà lặng lẽ gắp một miếng thịt vào bát trống rồi giả vờ như không có gì.
+Mini-game gắp mời từng người. Gắp cho ai trước tăng TIN người đó. [HÀI] Ông từ chối “ta tự gắp”, rồi lén ăn miếng NV vừa gắp.
+Ông hỏi: “Công việc sao rồi?”
+[CHỌN]
+• “Dạ ổn ạ.” (GIẤU +1)
+• “Cũng bận lắm ạ.” (GIẤU +1, Mẹ gắp thêm đầy bát: “Bận thì ăn nhiều vào.”)
+• “Cháu… có chuyện muốn nói.” (đánh dấu “đã định nói”)
+Nếu chọn lựa chọn thứ ba: Mẹ cắt ngay: “Ăn cơm đã, nói chuyện sau, canh nguội mất!” Bố húp canh to một cách đáng ngờ. Không ai cho NV nói. [HÀI] Không thể thú nhận ở ngày 22, điều này là chủ ý.
+4.5 Uống trà và tặng quà [CHƠI]
+NV mang quà: hộp trà sen cho Ông, khăn len cho Bà.
+ÔNG: Mua làm gì cho tốn.
+Nhưng Ông đặt hộp trà vào tủ kính, chỗ nhìn thấy nhất. Bà choàng khăn len lên cổ ngay, khoe với cả ba người. Rót trà là mini-game. Ông uống hết một hơi.
+ÔNG: Trà này ai pha?
+NV: Dạ cháu.
+ÔNG: Hơi đắng.
+Ông tự rót thêm chén thứ hai. [XÚC ĐỘNG nhẹ] Bà nhét vào tay NV một phong bì: “Lì xì sớm. Bà biết cháu đi làm xa tốn kém.” NV từ chối, Bà nhét lại, Mẹ quay mặt đi.
+4.6 Thắp hương gia tiên [CHƠI]
+NV thắp hương, Ông đứng bên khấn khẽ (NV đứng gần mới nghe rõ):
+ÔNG: …xin tổ tiên phù hộ cả nhà bình an, đủ…
+Ông dừng ở chữ “đủ”. Bà ngước nhìn Ông. Ông đổi giọng: “…khỏe mạnh.” Đồng hồ tích tắc rất to. [MẢNH C01b]
+4.7 Phòng ngủ
+Phòng ngủ có bàn học, cây quất nhỏ, đèn ngủ. Trên bàn là khung ảnh kỷ niệm: ảnh Tết cũ cả nhà đứng trước sân, nhưng góc phải bị cắt gọn bằng kéo. Vẫn còn một bàn tay đặt lên vai đứa trẻ là NV lúc nhỏ. [MẢNH C02] [KỶ VẬT K01] Nhìn kỹ, NV thoáng nhớ tiếng huýt sáo rồi quên.
+Thùng đồ công ty vẫn nằm ở góc vali (người chơi có thể xem: cốc sứ, tập “Biên bản bàn giao”). Không bắt buộc. Xem sẽ ghi vào Sổ chữ “Điều chưa nói”.
+Ngoài cửa sổ, xa xa có tiếng ngỗng kêu. Mẹ gõ cửa: “Mẹ để nước ấm ngoài cửa.” Bóng chân Mẹ đứng yên rất lâu trước cửa rồi mới đi. NV nằm xuống.
+Kết ngày. Màn hình tối, tiếng đồng hồ tích tắc. Hiện chữ: Còn 8 ngày đến Giao thừa.
+5. CHƯƠNG 2: ÔNG CÔNG ÔNG TÁO (23 Tháng Chạp, 06:30–22:00)
+Mục tiêu chương. Gieo thêm ba mảnh đầu của bí ẩn ngay trong các nghi lễ quen thuộc, và cho người chơi chạy trọn vòng gameplay nền. Nhiệm vụ cha: Ông Công Ông Táo. Nhiệm vụ con (giữ đúng prototype): Ăn sáng xôi gấc · Cùng Mẹ đi Chợ Tết · Về lau bếp · Bày mâm cúng Táo Quân · Hóa vàng ngoài sân · Thả cá chép ở Bến Sông trước 12h · Cùng Bố dựng Cây Nêu · Tối về phòng.
+5.1 Sáng: xôi gấc (06:30)
+Bà đã dậy từ bốn giờ. Mâm xôi gấc đỏ óng. Bà: “Ăn đi cho đỏ da đỏ thịt.”
+ÔNG: Hôm nay Táo quân lên chầu Trời. Cháu giữ mồm giữ miệng, kẻo ông Táo mách.
+BÀ: Ông cứ dọa trẻ con.
+ÔNG: Ta dọa chính ta đấy.
+[HÀI] Ông nói câu cuối rất nhỏ, rồi cắm cúi đọc báo ngược trang.
+Mẹ đưa tờ ba trăm nghìn: “Cá chép ba con, mũ áo hia ba bộ, một bó cúc. Thừa thì mua trầu cho bà.” NV nhìn tờ tiền, độc thoại: “Ba trăm nghìn. Gần bằng một tuần ăn của mình ở thành phố.” (một câu nhẹ gợi hoàn cảnh)
+5.2 Đi chợ cùng Mẹ [CHƠI] [Đồng hành]
+Mẹ xách làn đi cạnh NV, nói liên tục về thời tiết, về hoa đào nhà bà Tám nở sớm. Có hai lần NV có thể mở lời (“Mẹ, con…”), cả hai lần Mẹ đều chỉ tay: “Ôi nhìn kìa!” [HÀI] Lần thứ hai Mẹ chỉ vào một con gà, tuyên bố nó “béo đáng ngờ”.
+Chợ Tết. Cảnh ồn ào, ngập đèn lồng. Các điểm dừng:
+• Chị Hoa (hoa cúc). “Mẹ {TÊN} lấy bó nhỏ thôi nhé, bó lớn Bà đã đặt…” Mẹ ho thật to, nhét tiền vào tay Chị: “Lấy bó này! Bó này!” [M ẢNH C07a]
+• Bán cá chép. “Chọn con mắt sáng vảy đều. Con này hơi lười nhưng hiền.” [CHƠI] chọn đúng ba con (không chọn con nổi bụng).
+• Bán vàng mã. “Hai mũ ông, một mũ bà. Đừng nhầm, Táo bà mà đội mũ ông là Táo ông đòi ly dị.” [HÀI]
+• Cụ Thêm (trầu cau). Cụ nghễnh ngãng, nhìn NV hồi lâu: “Cái cậu hay mua trầu cho bà, hồi xưa… thằng Tư… hay huýt sáo ấy…” Mẹ cắt ngang: “Cụ gói cho cháu hai cân!” Lần đầu NV nghe cái tên. Độc thoại: “Chú Tư… lâu lắm không ai nhắc. Mẹ vẫn bảo chú đi làm xa, bận.”
+• Ông Đồ. Đố chữ nhập môn: chữ PHÚC. Thắng thì nhận câu đối nhỏ làm kỷ vật (giữ đúng hệ thống hiện có). Ông Đồ mở nhiệm vụ lớn ở ngày 27.
+Ngân sách: cá 90k, mũ áo 120k, cúc 50k, còn 40k (trầu cau cho Bà 25k hoặc pháo bông cầm tay 15k, mua được cả hai). Mua trầu: TIN Bà +1.
+5.3 Về lau bếp [CHƠI]
+Mini-game lau vết dầu. Bà dạy kỹ thuật lau, kể sự tích Táo quân. [HÀI] “Năm nào bà cũng cúng thêm cái bánh cho Táo bà. Đàn bà với nhau, nó thương bà.” Bà thì thầm: “Bà dặn Táo ông mách tốt, Táo bà thì mách khéo.”
+5.4 Mâm cúng Táo Quân [CHƠI]
+Bày xôi, gà, rượu, vàng mã, chậu cá chép. Ông khấn thành tiếng. Khi nghĩ không ai nghe, Ông đứng sát chậu cá, thì thầm (NV đứng cạnh bưng khay nên nghe được):
+ÔNG: Ông Táo ơi… nếu ông lên trời thì nhắn giùm tôi một câu với thằng Tư. Bảo nó… tao vẫn chưa nuốt trôi được.
+Ông im. ÔNG: …Thôi. Đừng nhắn. Nhắn làm gì.
+Camera lùi: Bà đứng sau cửa bếp, lau tay vào tạp dề rất lâu rồi quay đi. [M ẢNH C03] [XÚC ĐỘNG]
+5.5 Hóa vàng ngoài sân [CHƠI]
+Sau khi hóa mũ áo, Bà đốt thêm một chiếc áo ấm gấp nhỏ.
+BÀ: Bà gửi nhờ ông Táo mang giùm cái áo cho một đứa ở xa.
+MẸ: Mẹ…
+BÀ: Ông Táo đi nhanh. Kịp trước Tết.
+[HÀI + XÚC ĐỘNG] Bà gửi áo qua “bưu điện nhà Trời” như chuyện hiển nhiên. Nhìn ngọn lửa, Bà ngân nga ba nốt khẽ, nốt cuối kéo dài. Nếu NV bấm [E] hỏi “Bà hát bài gì ạ?”, Bà: “Bài ai hay huýt ấy mà… bà quên tên.” [ĐIỆU M2: nốt 4–6] (Bỏ lỡ không chặn tiến trình, xem ghi chú ở mục 12.)
+5.6 Thả cá chép ở Bến Sông (trước 12:00) [CHƠI]
+NV bưng chậu đồng ra bến. Bác lái đò đứng chờ. [HÀI] Một con cá nhảy ngược lại lên cầu, một con nhảy trúng thuyền, Bác lái đò vừa gỡ cá vừa nói “cá này có ý kiến”. Bác nhìn NV rất lâu: “Cháu ngồi giống ai ấy nhỉ… thôi, già rồi.” (gieo mầm)
+[CHỌN] Điều ước khi thả cá (ghi lại, dùng ở Mùng 1):
+• Cả nhà bình an.
+• Con đủ can đảm.
+• Nhà mình đủ người. (TIN Bà +1)
+5.7 Chiều: Rừng Tre cùng Bố, dựng Cây Nêu [CHƠI] [Đồng hành]
+Bố ít lời. Hai người vào Vườn Tre, [CHƠI] nghe tiếng gõ để chọn cây tre chắc nhất. Khi vác tre, Bố huýt sáo vô thức: ba nốt đi lên, rồi dừng đột ngột như bị ai bấm tắt.
+NV: Bố huýt bài gì thế ạ?
+BỐ: …Bài cũ. Quên rồi. [ĐIỆU M1: nốt 1–3]
+[HÀI] Khi dựng tre, Bố huýt lại sai nhịp, cây tre nghiêng đổ đập mái lán. Bố lẩm bẩm: “Anh Tư mà ở đây thì tre đứng thẳng từ lâu rồi.” Bố khựng lại, ho. “Không có gì. Cầm cho chắc.” [M ẢNH C-nhỏ: Bố gọi “anh Tư”]
+Chụp ảnh gia đình. Sân nhà, Cây Nêu dựng xong. Bác Phó Nháy lia máy: “Cả nhà đứng lệch sang trái nhé, chừa bên phải một chỗ cho đẹp bố cục.” Cả nhà đứng im. Bác: “Hay là… tôi tưởng nhà còn thêm người…” Mẹ: “Chụp đi bác.” Ảnh ra: bên phải có một khoảng trống. [K Ỷ VẬT K02: Khung ảnh chụp chung có chỗ trống]
+Ông kể sự tích Cây Nêu dưới ánh hoàng hôn. Kể ngắn gọn về cuộc giành đất giữa người và ma quỷ, cây nêu và vôi bột để đánh dấu ranh giới. Câu cuối của Ông:
+ÔNG: Cây nêu để ma quỷ không vào được. Nhưng cũng có người ở ngoài mãi không vào được.
+Bà nhìn Ông. NV: Là ai ạ? ÔNG: Ma quỷ. BÀ: Ông nói gở. Ông bỏ vào nhà. [X ÚC ĐỘNG]
+5.8 Tối
+Pháo bông cầm tay (nếu mua): [HÀI] Bác Hàng Xóm chạy sang xin châm nhờ “để kiểm tra chất lượng”. NV về phòng. Lần đầu mở Sổ ghi chép, tab “Chú Tư” hiện ra với bốn ô trống và dòng chữ nhỏ: Có những điều mọi người chưa nói. Hãy nghe cho kỹ. Tab Sổ Tin Đồn (mở ở ngày 24).
+Kết ngày. Ánh trăng, tiếng ngỗng xa. Hiện chữ: Còn 7 ngày.
+6. CHƯƠNG 3: TIN ĐỒN LÀNG (24–25 Tháng Chạp)
+Mục tiêu chương. Làm quen hai nhà họ hàng, nghe những phiên bản mâu thuẫn về Chú Tư, đặt ra đồng hồ đếm ngược (đồng hồ quả lắc sẽ rời nhà vào Mùng 4). Tông: hài là chính, nhói nhẹ ở cuối mỗi ngày.
+6.1 Ngày 24: Nhà Bác Cả
+Nhiệm vụ cha: Gói bánh chưng nhà Bác Cả. Nhiệm vụ con: Sang nhà Bác Cả · Rửa lá dong · Gói bánh · Nghe Bác Cả khoe (không bắt buộc) · Về nhà trước tối.
+Trên đường. Đi qua cổng nhà Chú Tư (sân vắng, cổng sắt, cỏ cắt gọn). Ngỗng Tướng Quân phóng ra, [CHƠI] chạy trốn ngỗng 15 giây (mini-game rượt đuổi, hài). Ngỗng cắn mất một chiếc dép của NV. Bác Hàng Xóm đứng ngoài cổng, cầm chổi.
+BÁC HÀNG XÓM: Ngỗng của bác nuôi hộ. Nó khó tính, chỉ nghe một thứ.
+NV: Dạ thứ gì ạ?
+BÁC HÀNG XÓM: Tiếng huýt sáo. Mà thôi, bác tiện tay quét sân thôi, không có ý gì đâu nhé. [M ẢNH C14a] (Bác chối “tiện tay” quá nhanh để là sự thật.)
+Mở Sổ Tin Đồn. Từ giờ, mọi lời đồn nghe được tự ghi vào sổ, kèm số sao “độ chắc chắn” do người kể tự khoe. Thu đủ 10 tin đồn mở danh hiệu “Nhà báo của làng”.
+Tại nhà Bác Cả. Sân gạch, xe máy mới, tivi to. Bác Cả to tiếng, khoe suốt: con trai đỗ đại học, con gái làm ngân hàng, vừa sắm xe. [HÀI] Bác gói bánh vuông đến mức “có thể dùng làm thước đo”. Bác dạy: “Gói bánh như làm người: vuông vức, chặt tay.” Bánh NV méo, Bác: “Cái này để cúng. Nhà nghèo.”
+[CHƠI] Gói bánh chưng: xếp lá, gạo, đậu, thịt, buộc lạt (có thang điểm vuông vức).
+[CHỌN] Bác Cả hỏi: “Dạo này cháu làm ở đâu ấy nhỉ, lương bổng thế nào?”
+• “Dạ cũng ổn ạ.” (GIẤU +1)
+• “Cháu đang tính đổi hướng ạ.” (nói giảm)
+• “Dạ cháu… đang nghỉ ạ.” (NÓI +1; Bác Cả sửng sốt, rồi vỗ vai: “Nghỉ ở nhà ăn Tết cho sướng!”, TIN Bác Cả +1 vì không phán xét)
+Khi NV nhắc đến Chú Tư: [CHỌN] “Bác ơi, dạo này chú Tư thế nào ạ?” Bác Cả cắt lạt hụt, đứt tay nhẹ, mồ hôi vã ra. “Nó… đi làm ăn xa, bận. Này cháu xem cái xe mới bác chưa?” (lảng sang xe). [M ẢNH C05a]
+Cameo Ông Đồ đi thu quỹ họ. “Bác Cả, năm nay họ đóng quỹ tu sửa Đình năm trăm nghìn mỗi hộ nhé.” Chữ “quỹ” khiến Bác Cả toát mồ hôi thấy rõ. “Dạ, dạ, để mai.” Ông Đồ nhìn Bác Cả rất lâu, không nói gì, rồi đi. Bác Cả đặt dao xuống, tay run, lau mồ hôi trán. [M ẢNH C05b]
+Chiều, về nhà Ông Bà. Một ông lái buôn đồ cổ đang ngồi ở hiên nói chuyện với Ông. NV nghe qua cửa sổ:
+LÁI BUÔN: Cái đồng hồ quả lắc ấy, mùng 4 tôi qua lấy, giá đã thỏa thuận.
+ÔNG: Ừ.
+BÀ (sau lưng Ông, nhỏ giọng): Ông bán thật à? Nó vẫn chưa về đâu.
+ÔNG: Chuyện nào ra chuyện đó.
+Ngoài cổng, Bác Cả ngồi trong xe, tay siết vô lăng, trán gục xuống. Camera cận khuôn mặt Bác. [M ẢNH C05c] [ĐỒNG HỒ ĐẾM NGƯỢC: Mùng 4] Hiện UI nhẹ: một biểu tượng đồng hồ nhỏ ở góc sổ.
+Kết ngày. Tối, NV nhìn đồng hồ quả lắc ở gian giữa lâu hơn mọi lần. Tích tắc. Bà lau đồng hồ như lau một đứa trẻ.
+6.2 Ngày 25: Nhà Bác Hai
+Nhiệm vụ cha: Phụ Bác Hai chuẩn bị “Lễ đón Chú Tư”. Nhiệm vụ con: Sang nhà Bác Hai · Tập duyệt đón chú · Bày mâm ngũ quả thi với Bác Hàng Xóm · Nhận món đồ cũ.
+Tại nhà Bác Hai. Sân dựng băng rôn đã bạc màu: “CHÀO MỪNG CHÚ TƯ VỀ NƯỚC”. [HÀI] Băng rôn này treo từ năm năm trước, mỗi năm tái chế một lần. Cả nhà Bác tập duyệt: đứng hai hàng vỗ tay, hô “Chú Tư về! Chú Tư giàu!” Chồng Bác Hai (người đàn ông hiền, hay thở dài) đứng cuối hàng, mệt mỏi.
+BÁC HAI: Bác tin chắc! Chú mở chuỗi quán cà phê, đi xe bốn bánh, mua đất Hòa Lạc rồi. Năm nay thể nào cũng về, bác nấu sẵn cỗ mười người, dư thì hâm lại!
+Tin đồn vào Sổ Tin Đồn (kèm số sao tự khoe: 5/5).
+[CHƠI] Thi bày mâm ngũ quả với Bác Hàng Xóm (người tự nhận “chuyên gia phong thủy”). Bác Hàng Xóm cầm bưởi, cầm chuối, tuyên bố trịnh trọng: “Chuối úp hay ngửa quyết định vận cả năm. Bác đọc báo rồi.” [HÀI] Cuộc cãi nhau chuối úp hay chuối ngửa diễn ra giữa hai người với NV làm trọng tài. Chấm điểm theo bố cục, màu sắc, và cân đối ngũ hành.
+Lỡ lời. Khi đang vỗ ngực kể công, Bác Hai buột miệng:
+BÁC HAI: Chứ có ai đuổi nó đâu! Ông BẢO nó đi, chứ ai đuổi… à, chuyện cây cảnh! Bác nói chuyện cây cảnh thôi!
+Chồng Bác Hai ho. Bác Hai bịt miệng, mặt đỏ lựng. [M ẢNH C06]
+[CHỌN] Hỏi sâu: “Ông bảo chú đi nghĩa là sao ạ?”
+• Hỏi thẳng: Bác Hai hoảng, chối, TIN –1 nhưng nhận thêm câu: “Bác chỉ nghe loáng thoáng, cháu hỏi bố cháu đi.”
+• Hỏi vòng (nhờ Bác kể chuyện hồi nhỏ của chú): TIN +1, Bác mở lòng.
+• Không hỏi: giữ nguyên, nhưng Bác tự chuyển sang đồ cũ.
+Nhận món đồ cũ. Bác Hai lục tủ, lấy ra một chiếc chong chóng giấy cũ bạc màu: “Hồi đó chú nó làm cho cháu, cháu làm rơi ngoài đồng, bác nhặt cất. Giờ trả.” NV cầm lên, gió thổi qua, cánh quay, và một mảnh hồi tưởng chớp ngắn: tiếng huýt sáo, tiếng cười người lớn. [K Ỷ VẬT K03: Chong chóng của Chú Tư] [Hồi tưởng]
+Tối, hiên nhà. Bố ra ngồi ngoài hiên nhìn về phía xa. NV ngồi cạnh. Cả hai im lặng.
+BỐ: Chong chóng… ai cho con?
+NV: Bác Hai ạ.
+BỐ: …Anh Tư làm cho con đấy. Hồi con sáu tuổi.
+Bố nhìn xa. BỐ: Đừng hỏi bố nữa. Bố chưa biết nói. TIN Bố +1. [X ÚC ĐỘNG]
+Kết ngày. Trên bàn ăn vẫn sáu bộ bát đũa. Hôm nay NV tự tay xếp. Ông nhìn NV lâu, không nói gì, rồi gắp một miếng cho NV: lần đầu Ông gắp thức ăn cho ai trong game. Còn 5 ngày.
+7. CHƯƠNG 4: NHỮNG MẢNH GHÉP (26–27 Tháng Chạp)
+Mục tiêu chương. Từ tin đồn chuyển sang bằng chứng. Ngày 26 mở cảm xúc (thư của Chú Tư), ngày 27 mở sự thật (sổ quỹ). Mỗi ngày có một câu đố hoặc mini-game đóng vai “chìa khóa” cho một manh mối.
+7.1 Ngày 26: Nhà Cô Ba và Chợ Tết
+Nhiệm vụ cha: Giúp Cô Ba chuẩn bị “chuyện lớn”. Nhiệm vụ con: Sang nhà Cô Ba · Giúp Cô viết lời chúc cho loa làng · Ra Chợ Tết mua đồ cho Cô · Nghe Cô kể.
+Cô Ba. Cô sống một mình, mê phim tình cảm, phòng đầy đĩa phim Hàn. Cô đang soạn lời chúc Tết đọc trên loa làng (một vinh dự hằng năm). Bản thảo của Cô: “Xuân về, lòng ta như hoa đào rụng trên nỗi nhớ chưa gọi tên.” [HÀI]
+[CHƠI] Giúp Cô chọn từ cho câu chúc: kéo-thả các cụm từ vào chỗ trống sao cho vần và hợp ý (có cụm “sến vừa phải” cho điểm cao, cụm “sến quá mức” làm Cô khóc vì xúc động và mất mười phút). Kết quả loa làng đọc đoạn của NV và Cô: cả làng nghe, Bác Hàng Xóm gõ chảo hưởng ứng. [HÀI]
+Cô Ba kể phiên bản của mình. “Chú Tư đi theo một mối tình sang tận trời Tây. Mỗi lần nhớ làng lại khóc. Cô đọc trong sách rồi, ai cũng thế cả.” (Tin đồn: 4/5 sao.)
+Lá thư. Nếu TIN Cô Ba ≥ 2, Cô lục ngăn kéo dưới chồng đĩa phim. Một xấp thư, mỗi năm một lá, bao thư cũ dần. “Chú không dám gửi cho Ông. Cô đưa lá đầu, Ông xé không đọc. Từ đó chú gửi cho cô, nhờ giữ.” NV đọc lá gần nhất:
+Bố, Con không xin bố tha. Con chỉ muốn hỏi bố còn đau khớp mỗi khi trở trời không, mẹ còn hay quên tắt bếp không, và cái đồng hồ nhà mình còn chạy đúng không. Con khỏe. Con vẫn huýt sáo mỗi sáng, ngoài này chắc chẳng ai nghe. Chè ở quê mình ngọt hơn chè ở đâu hết. Con của bố.
+Cô Ba: “Cô hỏi chú sao không nói với bố. Chú bảo: nói ra thì có người khổ.” [MẢNH C08] [KỶ VẬT K04: Lá thư của Chú Tư] [XÚC ĐỘNG]
+Nếu TIN chưa đủ, Cô chỉ cho thấy phong bì và nói “để Cô nghĩ đã”, có thể mở lại ở đêm 28.
+Chợ Tết. Hai điểm cần ghé:
+• Chị Hoa. “Bà nhà em đặt hoa cúc vàng cho Bà từ tám, mười năm nay, người đặt qua điện thoại, tiền chuyển trước, ghi tên người gửi thì để trống. Chị cứ nghĩ là con cháu xa.” Chị giao bó hoa cho Bà vào đúng ngày 22, Bà cười cả ngày. [MẢNH C07]
+• Bà Sáu bán chè. “Ma gốc đa ấy hả? Trả tiền sòng phẳng, hơn khối người sống. Có năm bà đẩy thêm bát chè nữa, nó không ăn, đẩy lại, bảo ‘Cô giữ ạ, năm sau cháu ăn’.” Bà Sáu cười mãi. [MẢNH C04b]
+Kết ngày. Trên loa làng vẫn còn vang lời chúc sến. Ông ngồi ở hiên, nghe xong, lẩm bẩm: “Con Ba lại sến.” Nhưng khóe miệng Ông cong lên. Còn 4 ngày.
+7.2 Ngày 27: Chùa, Đình, Ông Đồ
+Nhiệm vụ cha: Một ngày thanh tịnh. Nhiệm vụ con: Lên Chùa dâng hương · Gặp thầy thủ từ · Ra Đình Làng · Giải chữ của Ông Đồ · Đọc sổ quỹ.
+Chùa · Miếu Làng (buổi sáng). Yên tĩnh dưới tán đa cổ thụ. [CHỌN] Điều khấn: bình an / can đảm / đủ đầy (đối chiếu với điều ước ở Bến Sông ngày 23). Ông thủ từ tuổi cao, ăn chay, mê kẹo vừng: [HÀI] “Đức Phật độ lượng, nhìn thấy thầy ăn kẹo cũng chỉ mỉm cười.”
+Thầy mở sổ công đức cho NV xem: “Mười năm liền, đúng chiều 22 Tháng Chạp, có một khoản ‘cầu bình an cho cụ ông, cụ bà và người nhà’, không ghi tên. Người ấy luôn đến lúc chạng vạng, không vào chánh điện, gửi qua tay chú tiểu. Có năm chú tiểu tò mò chạy theo, thấy bóng người đi về phía đầu làng.” [MẢNH C09]
+Thầy nhìn NV thật lâu: “Cháu huýt sáo?” NV: “Dạ không ạ.” Thầy: “Cây đa này nghe một điệu huýt mười năm trước, giờ nghe lại thấy quen.” (NV ngơ ngác)
+Đình Làng và Ông Đồ (chiều). Ông Đồ cổ kính, ngồi ở hiên Đình, trước mặt là chiếc hòm gỗ có khóa chữ. Ông giữ sổ quỹ họ từ ba mươi năm. “Muốn đọc sổ, phải qua ải chữ. Ta không giữ miệng người, chỉ giữ sổ. Ai hỏi ta mới nói.”
+[CHƠI] Hai ải chữ (kéo-thả các bộ):
+1.  “Dao ở trên, tim ở dưới. Người ta nín thở mà chịu.” Đáp án: NHẪN (刃 trên 心). Ông Đồ giải thích: nhẫn là dao treo trên trái tim mà vẫn chịu đựng.
+2.  “Người già ở trên, người trẻ chống ở dưới.” Đáp án: HIẾU (耂 trên 子). Ông Đồ: “Hiếu là người con gánh người cha.”
+Ông Đồ nhìn NV: “Hai chữ này ta từng đố một người, mười năm trước. Nó giải đúng cả hai, rồi nó phải chọn một. Ta không nói nó chọn chữ nào.”
+Ông mở hòm. Trong sổ quỹ họ, trang mười năm trước có một dòng “mượn” với nét chữ đuôi hất lên rất đặc trưng, ngay bên cạnh có một dòng ghi chú bằng nét chữ khác: “Tư nhận.” Ông Đồ: “Dòng trên là nét chữ thằng Cả, ta dạy nó, đuôi chữ hất lên khó nhầm. Dòng dưới là nét chữ thằng Tư. Nó viết dòng ấy vào đêm Giao thừa, tay run, ta nhìn thấy.” Dưới các năm tiếp theo, bên lề có nét chữ ngay ngắn của Ông Nội: các khoản hoàn trả nhỏ giọt mười năm liền. Ô “còn thiếu” ghi một con số bằng đúng giá một chiếc đồng hồ cổ. [MẢNH C10 KEY] [KỶ VẬT K05: Bản chép trang sổ quỹ]
+Ông Đồ hỏi: “Cháu định làm gì với nó?” [CHỌN]
+• “Đưa cho Ông ạ.” (Ông tự ái, nghĩ NV điều tra mình, TIN Ông –1)
+• “Đưa cho Bác Cả ạ.” (Nếu đưa sớm, Bác Cả hoảng, TIN Bác Cả –1 và khó mở ở ngày 30)
+• “Cháu xin giữ, chờ đúng lúc.” (Ông Đồ gật: “Biết chờ cũng là một chữ nhẫn.” TIN Ông Đồ +1)
+Cuối ngày. Bác Hàng Xóm chặn NV ở cổng Đình: “Tối qua ma ngồi chè đủ ba bát, còn dư tiền trả thêm một bát cho… ai ấy nhỉ.” Lần này NV nhận ra “một bát cho ai ấy” rất giống một lời nhắn. Còn 3 ngày.
+8. CHƯƠNG 5: ĐÊM KHÔNG ĐIỆN (28 Tháng Chạp)
+Mục tiêu chương. Khoảnh khắc ấm nhất giữa truyện: người chơi nói điều mình giấu, hoàn tất “Điệu huýt”, và cả làng ngồi lại bên nhau.
+8.1 Sáng: Nhà Bạn Thân [THOẠI] [CHƠI]
+Nhà Bạn Thân là tiệm sửa xe kiêm tạp hóa, ngổn ngang dụng cụ và mì tôm. [CHƠI] Giúp bạn vá lốp xe (mini-game ngắn).
+BẠN: Về rồi à? Xuống sắc ghê. Cậu nghỉ việc đúng không?
+NV: …Sao cậu biết?
+BẠN: Cậu đăng “Open to work” lúc hai giờ sáng, tớ thấy hết. Cả làng chưa thấy là vì cả làng chưa biết “Open to work” là gì.
+[HÀI] [CHỌN] Phản ứng:
+• Nói thật và kể hết (NÓI +1, TIN Bạn +1)
+• “Cậu đừng nói với ai.” (TIN Bạn +1, nhưng giữ GIẤU)
+• Chối (Bạn cười, không tin)
+BẠN: Cậu định nói với bác chưa?
+NV: Tớ không biết bắt đầu từ đâu.
+BẠN: Bắt đầu bằng câu “con có chuyện muốn nói”, rồi đừng để mẹ cậu cắt ngang nữa. Cậu mà nhường lần nữa thì mẹ cậu nấu thêm bảy món nữa đấy.
+Chú Tư. NV hỏi thẳng về chú. Bạn Thân gãi đầu: “Chú dặn tớ không được nói. Nhưng chú không dặn tớ không được… gật đầu.” NV hỏi “Chú còn sống đúng không?”, Bạn gật. Bạn đưa điện thoại: một tài khoản ẩn danh, ảnh đại diện trống, vài tin gần nhất: “Nhà thế nào? Bà còn đan áo không? Ông còn ho không?” Không bao giờ xin điều gì, chỉ hỏi thăm. “Chú nhắn tớ từ hồi tớ mười lăm.” [MẢNH C11]
+Mảnh điệu huýt thứ ba. Hai người nhớ lại: hồi nhỏ Chú Tư dạy cả hai huýt một điệu tên “Chim Về Tổ”. NV nhớ đoạn đầu, Bạn Thân nhớ đoạn cuối. [CHƠI] Hai người thử huýt: tiếng huýt của Bạn nghe như ấm nước sôi, [HÀI] tiếng huýt của NV nghe như hơi xì ra từ lốp xe vừa vá. Mini-game nhịp 3 nốt: nhấn đúng nhịp để hoàn thành [ĐIỆU M3: nốt 7–9]. Bạn: “Đoạn giữa bà cậu biết, đoạn đầu bố cậu biết. Cậu có đủ rồi mà.” (Nếu NV bỏ lỡ M1 hoặc M2 ở ngày 23, Bạn Thân gợi ý hỏi lại Bố/Bà; điệu sẽ được bù ở cảnh đêm.)
+8.2 Buổi chiều: chuẩn bị, rồi mất điện (19:00)
+Chiều là thời gian tự do: giúp Mẹ nấu, giúp Bố gia cố Cây Nêu, mua thêm quà. 19:00, tiếng “tách”. Cả làng tối thui. TV tắt, quạt tắt, loa làng tắt giữa chừng câu chúc của Cô Ba.
+ÔNG: Cầu dao nhà ta không hỏng. Cả xã mất rồi.
+BÁC HÀNG XÓM (ngoài sân, la lớn): Tôi đã bảo! Điềm báo!
+Mẹ lôi đèn dầu ra, Bố đốt. Từ xa, tiếng trống đình vang: cả làng kéo về Đình Làng. Sân Đình lung linh đèn lồng và đèn dầu, đom đóm bay thấp. Mọi người ngồi chiếu, không ai mang điện thoại ra vì hết pin.
+8.3 Đêm ở Đình [CẢNH LỚN]
+Trẻ con đòi kể chuyện ma. [HÀI] Bác Hàng Xóm kể “Ma gốc đa” bằng giọng trầm kinh dị, trẻ con khóc, Bà Sáu cãi: “Ma lịch sự mà!” Bác Hai kể bản “Chú Tư giàu” cùng điệu bộ, mọi người cười. Bác Cả ngồi cuối cùng, im lặng.
+Có người đề nghị Ông kể chuyện. Ông chối mãi rồi cũng kể:
+ÔNG: Hồi nhỏ thằng Tư trèo cây đa chùa bắt tổ chim sáo. Rơi xuống ao, tay còn nắm chặt con chim non. Nó nhất định nuôi. Nuôi đến lúc chim bay, nó ngồi khóc cả buổi vì chim không quay lại. Hôm sau, con chim sáo tự bay về. Nó ôm con chim, cười ngoác miệng… Cái thằng… nghịch lắm…
+Ông cười, rồi nghẹn, ngừng. Cả Đình im.
+Bà bắt đầu ngân nga điệu “Chim Về Tổ”. Bố huýt tiếp. Dần dần vài người ngân theo, rồi cả Đình ngân nga. Bạn Thân huýt đoạn cuối lạc điệu, ai cũng cười. Ông không hát, nhưng ngón tay gõ nhịp lên đầu gối. Ở cuối chiếu, vai Bác Cả run rẩy, đầu cúi sát. [ĐIỆU hoàn chỉnh: M1+M2+M3 (bù cho mảnh bỏ lỡ)] [XÚC ĐỘNG LỚN]
+Cảnh này là bản nhạc đầy đủ đầu tiên của “Chim Về Tổ” (đàn tranh, sáo trúc, tiếng người hát), sẽ tái hiện ở Giao thừa.
+Điện trở lại, đèn bật. Mọi người lặng lẽ giải tán. Bác Cả ngồi lại một mình ở bậc Đình.
+[CHỌN] Ngồi cạnh Bác Cả / Về nhà.
+• Nếu ngồi: Bác Cả nhìn đèn lồng, nói một câu lạc đề: “Bác già rồi cháu ạ.” Không nói thêm. TIN Bác Cả +1. Bác để quên chiếc khăn tay, NV nhặt được (đầu mối cho ngày 30).
+• Nếu về: không mất gì, nhưng khó mở Kết 3.
+Kết ngày. Bầu trời nhiều sao. Từ xa, có tiếng ngỗng kêu nghe như đáp lại một điệu nào đó. Còn 2 ngày.

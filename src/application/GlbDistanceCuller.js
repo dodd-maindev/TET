@@ -10,7 +10,8 @@ export class GlbDistanceCuller {
     this._frame = 0;
     this._lastOverview = null;
     const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
-    this.baseScale = isMobile ? 0.72 : 1.0;
+    this.baseScale = isMobile ? 0.58 : 1.0;
+    this.cullInterval = isMobile ? 4 : 6;
     this.qualityScale = 1.0;
     const wp = new THREE.Vector3();
     scene.updateMatrixWorld(true);
@@ -21,7 +22,7 @@ export class GlbDistanceCuller {
       obj.traverse((child) => { if (child.isLight) hasLight = true; });
       if (hasLight) return;
       obj.getWorldPosition(wp);
-      const r = dist * this.baseScale;
+      const r = Math.max(22, dist * this.baseScale);
       this.entries.push({ obj, x: wp.x, z: wp.z, baseDist: dist, distSq: r * r });
     });
   }
@@ -31,7 +32,7 @@ export class GlbDistanceCuller {
     this.qualityScale = scale;
     const eff = this.baseScale * scale;
     for (let i = 0; i < this.entries.length; i += 1) {
-      const r = this.entries[i].baseDist * eff;
+      const r = Math.max(22, this.entries[i].baseDist * eff);
       this.entries[i].distSq = r * r;
     }
     this._lastOverview = null;
@@ -41,7 +42,7 @@ export class GlbDistanceCuller {
   /** Updates visibility of distant GLB props every 6th frame or immediately on overview camera toggle. */
   update(playerPose, isOverview = false) {
     if (this.entries.length === 0) return;
-    this._frame = (this._frame + 1) % 6;
+    this._frame = (this._frame + 1) % this.cullInterval;
     if (this._frame !== 1 && this._lastOverview === isOverview) return;
     this._lastOverview = isOverview;
     for (let i = 0; i < this.entries.length; i += 1) {

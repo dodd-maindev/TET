@@ -2,30 +2,31 @@ import * as THREE from "three";
 import { VillageLawnExclusionMask } from "./VillageLawnExclusionMask.js";
 import { MeadowBoundaryMask } from "./MeadowBoundaryMask.js";
 
-const QUADRANTS = [[-75, 0, -62, 4], [0, 75, -62, 4], [-75, 0, 4, 70], [0, 75, 4, 70]];
+const XS = [-75, -38, 0, 38, 75], ZS = [-62, -29, 4, 37, 70];
 const FLOWER_PAL = [0xfef08a, 0xfde047, 0xf8fafc, 0xfbcfe8];
-const MAX_QUAD_TURF = 6200;
+const MAX_TILE_TURF = 2000;
 
 /**
- * Populates 4 spatial quadrant InstancedMeshes of interactive 3D turf and wildflowers
+ * Populates 4x4 spatial tile InstancedMeshes of interactive 3D turf and wildflowers
  * across all open village lawns outside paved lanes, courtyards, meadows, and riverbanks.
  */
 export class VillageOpenLawnGrassBuilder {
-  /** Generates 4 quadrant turf InstancedMeshes and appends open-lawn wildflowers. */
-  static buildQuadrantTurf({ turfGeo, turfMat, flowerMesh, flowerStartIdx, maxFlowers, step }) {
+  /** Generates compact tile turf InstancedMeshes and appends open-lawn wildflowers. */
+  static buildQuadrantTurf({ turfGeo, turfMat, flowerMesh, flowerStartIdx, maxFlowers, step, receiveShadow = true }) {
     const dummy = new THREE.Object3D(), col = new THREE.Color(), p = new THREE.Vector3();
     const fBox = flowerMesh.boundingBox ? flowerMesh.boundingBox.clone() : new THREE.Box3();
     const meshes = [], counts = [], boxes = [];
     let fIdx = flowerStartIdx, seed = 4099;
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 
-    for (const [minX, maxX, minZ, maxZ] of QUADRANTS) {
-      const m = new THREE.InstancedMesh(turfGeo, turfMat, MAX_QUAD_TURF);
-      m.receiveShadow = true; m.frustumCulled = true; m.userData.noCollide = true;
+    for (let ix = 0; ix < 4; ix += 1) for (let iz = 0; iz < 4; iz += 1) {
+      const minX = XS[ix], maxX = XS[ix + 1], minZ = ZS[iz], maxZ = ZS[iz + 1];
+      const m = new THREE.InstancedMesh(turfGeo, turfMat, MAX_TILE_TURF);
+      m.receiveShadow = receiveShadow; m.frustumCulled = true; m.userData.noCollide = true;
       const box = new THREE.Box3();
       let idx = 0;
-      for (let gx = minX; gx <= maxX && idx < MAX_QUAD_TURF; gx += step) {
-        for (let gz = minZ; gz <= maxZ && idx < MAX_QUAD_TURF; gz += step) {
+      for (let gx = minX; gx <= maxX && idx < MAX_TILE_TURF; gx += step) {
+        for (let gz = minZ; gz <= maxZ && idx < MAX_TILE_TURF; gz += step) {
           const x = gx + (rand() - 0.5) * step * 0.86, z = gz + (rand() - 0.5) * step * 0.86;
           if (!VillageLawnExclusionMask.isOpenVillageLawn(x, z, 0.35)) continue;
           const roadVerge = !VillageLawnExclusionMask.isOpenVillageLawn(x, z, 1.35) && MeadowBoundaryMask.getZoneIndex(x, z, 1.55) < 0;
@@ -42,6 +43,7 @@ export class VillageOpenLawnGrassBuilder {
           }
         }
       }
+      if (idx === 0) { m.dispose(); continue; }
       box.expandByPoint(p.set(minX, 0, minZ)); box.expandByScalar(0.6);
       m.count = idx; m.boundingBox = box; m.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;

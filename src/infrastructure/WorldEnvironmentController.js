@@ -55,7 +55,7 @@ export class WorldEnvironmentController {
   updateShadowFocus(x = 0, z = 0, isOverview = false) {
     if (!this.sunLight?.castShadow) return;
     const snap = (v) => Math.round(v * 20) * 0.05;
-    const movedFar = this.shadowFollowEveryFrame ? !isOverview : Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= 28;
+    const movedFar = this.shadowFollowEveryFrame ? !isOverview : Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= (this.isTouchMobile ? 38 : 28);
     if (this.lastShadowOverview === isOverview && (isOverview || !movedFar)) return;
     if (isOverview) { this.sunLight.target.position.set(0, 0, 0); this.sunLight.position.set(54, 64, 38); }
     else { this._lastShadowX = snap(x); this._lastShadowZ = snap(z); this.sunLight.target.position.set(this._lastShadowX, 0, this._lastShadowZ); this.sunLight.position.set(this._lastShadowX + 54, 64, this._lastShadowZ + 38); }

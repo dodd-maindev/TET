@@ -13,6 +13,7 @@ export class InteractiveGrassSystem {
   /** Builds 4 per-meadow InstancedMeshes for turf plus shared wildflowers inside all 4 curved zones. */
   constructor(scene) {
     const isMob = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
+    this.isMob = isMob;
     const turfBuilt = InteractiveGrassMaterialFactory.createMaterial({ isFlower: false });
     const flwBuilt = InteractiveGrassMaterialFactory.createMaterial({ isFlower: true });
     this.turfUni = turfBuilt.uniforms; this.flowerUni = flwBuilt.uniforms;
@@ -20,13 +21,13 @@ export class InteractiveGrassSystem {
     this.trailIdx = 4; this._lastStampX = Infinity; this._lastStampZ = Infinity;
 
     const turfGeo = MeadowGeometryFactory.createTurfGeometry();
-    this.turfMeshes = Array.from({ length: 4 }, () => { const m = new THREE.InstancedMesh(turfGeo, turfBuilt.material, MAX_ZONE_TURF); m.receiveShadow = true; m.frustumCulled = true; m.userData.noCollide = true; return m; });
+    this.turfMeshes = Array.from({ length: 4 }, () => { const m = new THREE.InstancedMesh(turfGeo, turfBuilt.material, MAX_ZONE_TURF); m.receiveShadow = !isMob; m.frustumCulled = true; m.userData.noCollide = true; return m; });
     this.turfMesh = this.turfMeshes[0];
     this.flowerMesh = new THREE.InstancedMesh(MeadowGeometryFactory.createFlowerGeometry(), flwBuilt.material, MAX_FLOWERS);
     this.flowerMesh.receiveShadow = false; this.flowerMesh.frustumCulled = true; this.flowerMesh.userData.noCollide = true;
-    this.placedPoints = []; this.zoneCounts = [0, 0, 0, 0]; this.flowerCount = 0; this.zoneBoxes = []; this._p3 = new THREE.Vector3(); this.fadeRange = [34, 50];
-    this.scatterMeadows(isMob ? 0.96 : 0.82);
-    const open = VillageOpenLawnGrassBuilder.buildQuadrantTurf({ turfGeo, turfMat: turfBuilt.material, flowerMesh: this.flowerMesh, flowerStartIdx: this.flowerCount, maxFlowers: MAX_FLOWERS, step: isMob ? 0.98 : 0.84 });
+    this.placedPoints = []; this.zoneCounts = [0, 0, 0, 0]; this.flowerCount = 0; this.zoneBoxes = []; this._p3 = new THREE.Vector3(); this.fadeRange = isMob ? [18, 28] : [34, 50];
+    this.scatterMeadows(isMob ? 1.18 : 0.82);
+    const open = VillageOpenLawnGrassBuilder.buildQuadrantTurf({ turfGeo, turfMat: turfBuilt.material, flowerMesh: this.flowerMesh, flowerStartIdx: this.flowerCount, maxFlowers: MAX_FLOWERS, step: isMob ? 1.22 : 0.84, receiveShadow: !isMob });
     this.turfMeshes.push(...open.meshes); this.zoneCounts.push(...open.counts); this.zoneBoxes.push(...open.boxes); this.flowerCount = open.flowerCount; this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
     scene.add(...this.turfMeshes, this.flowerMesh);
   }
@@ -90,7 +91,7 @@ export class InteractiveGrassSystem {
       }
     }
     while (slot < 4) this.trails[slot++].w = 0;
-    if (Math.hypot(playerPose.x - this._lastStampX, playerPose.z - this._lastStampZ) >= 0.18) {
+    if (!this.isMob && Math.hypot(playerPose.x - this._lastStampX, playerPose.z - this._lastStampZ) >= 0.18) {
       this._lastStampX = playerPose.x; this._lastStampZ = playerPose.z;
       this.trails[this.trailIdx].set(playerPose.x, playerPose.z, 0.58, 1.0);
       this.trailIdx = 4 + ((this.trailIdx - 3) % 12);

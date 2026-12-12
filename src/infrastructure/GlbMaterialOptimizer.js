@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GlbLanternSwayHook } from "./GlbLanternSwayHook.js";
+import { GlbTextureMemoryOptimizer } from "./GlbTextureMemoryOptimizer.js";
 
 const COLOR_RICHNESS_CHUNK = `#include <map_fragment>
   float glbLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
@@ -53,7 +54,7 @@ export class GlbMaterialOptimizer {
   /** Converts PBR material (including trimesh default metalness=1) to lush botanical Half-Lambert MeshLambertMaterial. */
   static toFastMaterial(mat, { keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, doubleSided = false } = {}) {
     if (!mat || Array.isArray(mat) || (keepMetal && (mat.metalness ?? 0) > 0.15)) return mat;
-    if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 2; }
+    if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = GlbTextureMemoryOptimizer.isTouchMobile() ? 1 : 2; GlbTextureMemoryOptimizer.capMobileTexture(mat.map, liftDarkBark ? 1024 : 512); }
     const key = `${mat.uuid}:${sunlitBounce}:${liftDarkBark ? 1 : 0}:${nightGlow}:${doubleSided ? 1 : 0}`;
     if (this._lambertCache.has(key)) return this._lambertCache.get(key);
     const l = new THREE.MeshLambertMaterial({
@@ -75,7 +76,7 @@ export class GlbMaterialOptimizer {
     } else if (nightGlow > 0) GlbLanternSwayHook.apply(l);
     l.userData.baseBounce = mat.map ? sunlitBounce : 0; l.userData.nightGlow = nightGlow;
     if (l.userData.baseBounce > 0 || nightGlow > 0) this._syncAtmosphere(l, this._atmosphereMode);
-    this._lambertCache.set(key, l); mat.dispose(); return l;
+    this._lambertCache.set(key, l); GlbTextureMemoryOptimizer.disposeUnusedPbrMaps(mat); mat.dispose(); return l;
   }
   /** Scales sunlit bounce glow down at night/sunset while keeping glowing props like lanterns bright at night. */
   static applyAtmosphere(mode = "day") {

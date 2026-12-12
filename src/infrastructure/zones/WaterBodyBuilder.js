@@ -22,7 +22,7 @@ export class WaterBodyBuilder {
     const shoreField = WaterShoreFieldBuilder.bake(polygon, resolution, shoreMax);
     const ripples = TetWaterShaderFactory.createRippleBuffer(scene, tag);
     const shared = { shoreField, maxDepth, rampWidth, surfaceY, flowDir, ripples };
-    const bedMesh = this.createBedGrid(shoreField, TetWaterShaderFactory.createBedMaterial(shared));
+    const bedMesh = this.createBedGrid(shoreField, TetWaterShaderFactory.createBedMaterial(shared), maxDepth, surfaceY);
     const surfMesh = CurvedPathBuilder.createOrganicPatch(outline, surfaceY, TetWaterShaderFactory.createSurfaceMaterial({ ...shared, absorb }));
     const punch = CurvedPathBuilder.createOrganicPatch(outline, 0.035, new THREE.MeshBasicMaterial({ colorWrite: false }));
     surfMesh.renderOrder = 2; punch.renderOrder = UNDERWATER_RENDER_ORDER + 1; punch.userData.isWaterPunch = true;
@@ -42,14 +42,18 @@ export class WaterBodyBuilder {
     return body;
   }
 
-  /** Creates the flat world-space grid that the bed vertex shader sinks into the basin shape. */
-  static createBedGrid(field, material) {
+  /** Creates the world-space grid that the bed shader sinks into the basin, frustum-culled with exact Y bounds. */
+  static createBedGrid(field, material, maxDepth = 1.5, surfaceY = 0.22) {
     const sx = field.boxSize.x, sz = field.boxSize.y;
-    const geo = new THREE.PlaneGeometry(sx, sz, Math.min(180, Math.ceil(sx / 0.45)), Math.min(180, Math.ceil(sz / 0.45)));
+    const isMob = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
+    const res = isMob ? 1.1 : 0.55, cap = isMob ? 72 : 140;
+    const geo = new THREE.PlaneGeometry(sx, sz, Math.min(cap, Math.ceil(sx / res)), Math.min(cap, Math.ceil(sz / res)));
     geo.rotateX(-Math.PI / 2);
+    geo.boundingBox = new THREE.Box3(new THREE.Vector3(-sx / 2, -maxDepth - 0.3, -sz / 2), new THREE.Vector3(sx / 2, surfaceY + 0.25, sz / 2));
+    geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
     const mesh = new THREE.Mesh(geo, material);
     mesh.position.set(field.boxMin.x + sx / 2, 0, field.boxMin.y + sz / 2);
-    mesh.renderOrder = UNDERWATER_RENDER_ORDER; mesh.frustumCulled = false;
+    mesh.renderOrder = UNDERWATER_RENDER_ORDER; mesh.frustumCulled = true;
     return mesh;
   }
 

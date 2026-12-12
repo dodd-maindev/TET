@@ -4,16 +4,15 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GlbMaterialOptimizer } from "./GlbMaterialOptimizer.js";
+import { GlbTextureMemoryOptimizer } from "./GlbTextureMemoryOptimizer.js";
 import { ContactShadowFactory } from "./ContactShadowFactory.js";
 import { GlbCameraProfileBuilder } from "./GlbCameraProfileBuilder.js";
 
-const DRACO_PATH = "/libs/draco/";
-const BASIS_PATH = "/libs/basis/";
+const DRACO_PATH = "/libs/draco/", BASIS_PATH = "/libs/basis/";
 
 /** Preloads, normalizes, and KTX2/Meshopt-decodes GLB props from public/models/props/manifest.json. */
 export class GlbPropRegistryService {
-  static _templates = new Map();
-  static _loaded = false;
+  static _templates = new Map(); static _loaded = false;
 
   /** Fetches manifest.json and loads each declared GLB + optional LOD1 mesh once at boot. */
   static async preloadAll(renderer = null) {
@@ -32,7 +31,8 @@ export class GlbPropRegistryService {
       await Promise.all(entries.map(async ([key, cfg]) => {
         if (!cfg?.file) return;
         try {
-          const [gltf, lodGltf] = await Promise.all([loadFile(cfg.file), cfg.lodFile ? loadFile(cfg.lodFile).catch(() => null) : null]);
+          const targetFile = GlbTextureMemoryOptimizer.isTouchMobile() && cfg.mobileFile ? cfg.mobileFile : cfg.file;
+          const [gltf, lodGltf] = await Promise.all([loadFile(targetFile).catch(() => loadFile(cfg.file)), cfg.lodFile ? loadFile(cfg.lodFile).catch(() => null) : null]);
           this._templates.set(key, this.normalizeTemplate(gltf.scene.clone(true), cfg, lodGltf?.scene?.clone(true) || null));
         } catch (err) { console.warn(`[GlbPropRegistryService] Failed to load ${cfg.file}:`, err); }
       }));
@@ -64,7 +64,8 @@ export class GlbPropRegistryService {
         if (!lg.attributes.normal) GlbMaterialOptimizer.computeSmoothNormalsByPosition(lg);
         o.userData.lod1Geometry = lg; o.userData.lodDist = lodDist;
       }
-      o.castShadow = Boolean(castShadow); o.receiveShadow = shouldReceiveShadow; o.userData.noBatch = true;
+      const effCast = Boolean(castShadow) && GlbTextureMemoryOptimizer.shouldCastShadow(cfg);
+      o.castShadow = effCast; o.receiveShadow = shouldReceiveShadow; o.userData.noBatch = true;
       if (!o.castShadow) o.userData.noCastShadow = true;
       if (trunkRadius > 0 || noCollide) o.userData.noCollide = true;
       o.material = GlbMaterialOptimizer.toFastMaterial(o.material, { keepMetal, sunlitBounce, liftDarkBark, nightGlow, doubleSided });
@@ -72,18 +73,16 @@ export class GlbPropRegistryService {
     const wrapper = new THREE.Group(), pivot = new THREE.Group();
     pivot.add(root); pivot.rotation.y = rotY || 0; wrapper.add(pivot);
     if (cullDist > 0) wrapper.userData.glbCullDist = cullDist;
-    if (contactShadowRadius > 0) { const disc = ContactShadowFactory.createDisc(contactShadowRadius, 0.42, 0.014); disc.userData.noCollide = true; wrapper.add(disc); }
+    const effContact = contactShadowRadius > 0 ? contactShadowRadius : (!GlbTextureMemoryOptimizer.shouldCastShadow(cfg) && trunkRadius > 0 ? trunkRadius * 1.4 : 0);
+    if (effContact > 0) { const disc = ContactShadowFactory.createDisc(effContact, 0.42, 0.014); disc.userData.noCollide = true; wrapper.add(disc); }
     let slices = [];
     if (trunkRadius > 0) {
       slices = GlbCameraProfileBuilder.buildSlices(wrapper, root, trunkRadius, 6);
-      if (slices.length > 0) wrapper.userData.cameraSlices = slices;
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(trunkRadius, trunkRadius, 2.2, 8)), totalH = size.y * s * sy;
-      col.position.set(trunkOffset?.[0] || 0, 1.1, trunkOffset?.[1] || 0);
-      col.visible = false; col.userData.isCircleCollider = true; col.userData.circleRadius = trunkRadius;
-      col.userData.canopyRx = size.x * 0.5 * s * sx * 0.90; col.userData.canopyRz = size.z * 0.5 * s * sz * 0.90;
-      col.userData.canopyMinY = Math.max(0.95, yOffset + totalH * canopyStart); col.userData.canopyMaxY = yOffset + totalH * 0.98;
-      col.userData.hasCameraSlices = slices.length > 0;
-      wrapper.add(col);
+    if (slices.length > 0) wrapper.userData.cameraSlices = slices;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(trunkRadius, trunkRadius, 2.2, 8)), totalH = size.y * s * sy;
+    col.position.set(trunkOffset?.[0] || 0, 1.1, trunkOffset?.[1] || 0);
+    Object.assign(col.userData, { isCircleCollider: true, circleRadius: trunkRadius, canopyRx: size.x * 0.5 * s * sx * 0.90, canopyRz: size.z * 0.5 * s * sz * 0.90, canopyMinY: Math.max(0.95, yOffset + totalH * canopyStart), canopyMaxY: yOffset + totalH * 0.98, hasCameraSlices: slices.length > 0 });
+    col.visible = false; wrapper.add(col);
     }
     return wrapper;
   }
@@ -94,10 +93,7 @@ export class GlbPropRegistryService {
   static has(key) { return this._templates.has(key); }
   /** Returns an instance clone sharing GPU buffers/textures, or null if using procedural fallback. */
   static createClone(key, scale = 1) {
-    const tpl = this._templates.get(key);
-    if (!tpl) return null;
-    const clone = tpl.clone(true);
-    if (scale !== 1) clone.scale.multiplyScalar(scale);
-    return clone;
+    const tpl = this._templates.get(key); if (!tpl) return null;
+    const clone = tpl.clone(true); if (scale !== 1) clone.scale.multiplyScalar(scale); return clone;
   }
 }

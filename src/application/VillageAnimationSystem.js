@@ -24,6 +24,7 @@ export class VillageAnimationSystem {
     this.grass = scene?.userData?.interactiveGrass || null;
     this.fireflies = scene?.userData?.fireflies || null;
     this.dayWildlife = scene?.userData?.dayWildlife || null;
+    this._isMob = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)")?.matches)));
     const wildlife = scene?.userData?.pondWildlife; this.wildlife = wildlife;
     this._swayCoords = swayTargets.map((s) => {
       const wp = new THREE.Vector3(); s.updateWorldMatrix(true, false); s.getWorldPosition(wp); return [wp.x, wp.z];
@@ -51,14 +52,15 @@ export class VillageAnimationSystem {
   /** Advances ambient world animations with distance culling for pond, spring garden, lanterns, and grass. */
   update(deltaSeconds, playerPose = null, isOverview = false, npcs = null) {
     this.elapsed += deltaSeconds;
-    const nearPond = !playerPose || isOverview || Math.hypot(playerPose.x + 8, playerPose.z - 46) <= 62;
+    const pRad = this._isMob ? 46 : 62, rRad = this._isMob ? 52 : 68;
+    const nearPond = !playerPose || isOverview || Math.hypot(playerPose.x + 8, playerPose.z - 46) <= pRad;
     this.setPondVisible(nearPond);
     if (nearPond) {
       this.koiCtrl.update(deltaSeconds, playerPose);
       this.frogCtrl.update(deltaSeconds, this.elapsed);
       this.swimVfx?.update(deltaSeconds, this.elapsed);
     }
-    const nearRiver = !playerPose || isOverview || Math.hypot(playerPose.x - 46, playerPose.z - 55) <= 68;
+    const nearRiver = !playerPose || isOverview || Math.hypot(playerPose.x - 46, playerPose.z - 55) <= rRad;
     if (nearRiver) this.riverWildlife?.update(deltaSeconds, this.boat?.userData?.activeWake || null, playerPose);
     this.fishSplashVfx?.update(deltaSeconds);
     if (!isOverview) this.playerWater?.update(deltaSeconds, playerPose);
