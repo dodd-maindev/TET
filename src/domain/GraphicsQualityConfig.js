@@ -1,0 +1,70 @@
+const STORAGE_KEY = "tet_graphics_quality";
+
+/** Valid selectable graphics preset modes (auto resolves dynamically to low/medium/high). */
+export const GRAPHICS_MODES = ["auto", "low", "medium", "high"];
+
+/** Returns balanced rendering parameters for a resolved quality tier and device form factor. */
+export function getPresetConfig(tier, isMob = false) {
+  if (tier === "low") {
+    return {
+      tier: "low", maxDpr: 1.0, minDpr: 0.85, shadows: false, shadowAutoUpdate: false,
+      shadowType: "pcf", shadowSize: 1024, shadowExt: 42, cameraFar: 96, glbCullScale: 0.65,
+      grassDensity: 0.45, grassFade: [20, 32], anisotropy: 1, envMul: 0.85, postFx: false,
+    };
+  }
+  if (tier === "high") {
+    return {
+      tier: "high", maxDpr: 2.0, minDpr: 1.5, shadows: true, shadowAutoUpdate: true,
+      shadowType: "soft", shadowSize: 2048, shadowExt: 46, cameraFar: 185, glbCullScale: 1.30,
+      grassDensity: 1.0, grassFade: [48, 70], anisotropy: 8, envMul: 1.28, postFx: !isMob,
+    };
+  }
+  return {
+    tier: "medium", maxDpr: isMob ? 1.85 : 1.5, minDpr: isMob ? 1.5 : 1.0, shadows: true,
+    shadowAutoUpdate: false, shadowType: "pcf", shadowSize: isMob ? 1024 : 2048,
+    shadowExt: isMob ? 42 : 56, cameraFar: isMob ? 118 : 135, glbCullScale: 1.0,
+    grassDensity: 1.0, grassFade: [34, 50], anisotropy: 2, envMul: 1.0, postFx: false,
+  };
+}
+
+/**
+ * Persists graphics quality preferences and classifies GPU hardware for Auto mode.
+ */
+export class GraphicsQualityConfig {
+  /** Loads persisted preset mode from localStorage (defaults to "auto"). */
+  static loadSavedMode() {
+    try {
+      const saved = typeof localStorage !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
+      return GRAPHICS_MODES.includes(saved) ? saved : "auto";
+    } catch {
+      return "auto";
+    }
+  }
+
+  /** Persists the selected graphics quality mode safely to localStorage. */
+  static saveMode(mode) {
+    if (!GRAPHICS_MODES.includes(mode)) return;
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, mode);
+    } catch { /* silent when storage unavailable */ }
+  }
+
+  /** Inspects WebGL renderer string and hardware threads to pick low, medium, or high. */
+  static detectRecommendedTier(renderer, isTouchMobile = false) {
+    if (isTouchMobile) return "medium";
+    const threads = typeof navigator !== "undefined" ? (navigator.hardwareConcurrency || 8) : 8;
+    let gpu = "";
+    try {
+      const gl = renderer?.getContext?.();
+      const dbg = gl?.getExtension?.("WEBGL_debug_renderer_info");
+      gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+    } catch { /* silent fallback */ }
+    if (/swiftshader|llvmpipe|software|microsoft basic|intel\(r\) hd|intel uhd/i.test(gpu) || threads <= 4) {
+      return "low";
+    }
+    if (/\b(rtx|gtx\s*(10|16|20|30|40|50)|radeon rx|apple m[2-9]\s*(pro|max|ultra))\b/i.test(gpu)) {
+      return "high";
+    }
+    return "medium";
+  }
+}

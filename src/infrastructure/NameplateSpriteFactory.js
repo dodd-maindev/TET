@@ -11,7 +11,7 @@ export class NameplateSpriteFactory {
     const sprite = new THREE.Sprite(material);
     sprite.scale.set(1.18, 0.29, 1);
     sprite.position.set(0, 1.98, 0);
-    sprite.renderOrder = 10;
+    sprite.renderOrder = 19;
     return sprite;
   }
 

@@ -12,6 +12,7 @@ export class RiverBoatBoardingHelper {
     if (!man || man.onBoat || man.boatWalkPhase === "walking_to_boat") return;
     man.boatWalkPhase = "walking_to_boat"; man.boatWalkT = 0; man.manStart = man.group.position.clone();
     man.setSpecialHint(false); man.standFromTable(); if (man.limbs?.prop) man.limbs.prop.visible = false;
+    if (man.speechBubble) man.speechBubble.visible = false;
   }
   /** Advances Bac Lai Do's pier walk (steering around player) and keeps him poised astern. */
   static updateWaitingBoatman(dt, boat, man, playerPose = null) {
@@ -26,7 +27,7 @@ export class RiverBoatBoardingHelper {
         const v = smooth(Math.min(1, man.stepT / 0.85)); man.group.position.lerpVectors(man.stepStart, stern, v);
         man.group.position.y += Math.sin(v * Math.PI) * 0.14; man.turnToward(Math.sin(boat.rotation.y - 0.35), Math.cos(boat.rotation.y - 0.35), dt * 8);
         man.elapsed += dt; man.animateLimbs(v < 0.85);
-        if (man.stepT >= 0.85) { man.boatWalkPhase = "waiting_on_boat"; man.onBoat = true; man.stepStart = null; man.stepT = 0; if (man.nameplate) man.nameplate.visible = false; }
+        if (man.stepT >= 0.85) { man.boatWalkPhase = "waiting_on_boat"; man.onBoat = true; man.stepStart = null; man.stepT = 0; if (man.nameplate) man.nameplate.visible = false; if (man.speechBubble) man.speechBubble.visible = false; }
       }
     } else if (man.boatWalkPhase === "waiting_on_boat") {
       man.group.position.copy(boatPt(boat, 0.06, 0.14, -1.52)); man.group.rotation.y = boat.rotation.y - 0.35;
@@ -39,7 +40,7 @@ export class RiverBoatBoardingHelper {
     act.phase = "boarding"; act.boardT = 0; act.manAlreadyBoarded = Boolean(act.boatmanNpc?.boatWalkPhase === "waiting_on_boat" || act.boatmanNpc?.onBoat);
     act.playerStart = act.playerCtrl.vrm ? act.playerCtrl.vrm.scene.position.clone() : new THREE.Vector3(41.8, 0.56, 55.6);
     act.manStart = act.boatmanNpc ? act.boatmanNpc.group.position.clone() : new THREE.Vector3(41.9, 0.56, 51.2);
-    if (act.boatmanNpc) { act.boatmanNpc.onBoat = true; act.boatmanNpc.setSpecialHint(false); act.boatmanNpc.standFromTable(); if (act.boatmanNpc.limbs?.prop) act.boatmanNpc.limbs.prop.visible = false; if (act.boatmanNpc.nameplate) act.boatmanNpc.nameplate.visible = false; }
+    if (act.boatmanNpc) { act.boatmanNpc.onBoat = true; act.boatmanNpc.setSpecialHint(false); act.boatmanNpc.standFromTable(); if (act.boatmanNpc.limbs?.prop) act.boatmanNpc.limbs.prop.visible = false; if (act.boatmanNpc.nameplate) act.boatmanNpc.nameplate.visible = false; if (act.boatmanNpc.speechBubble) act.boatmanNpc.speechBubble.visible = false; }
     act.satTriggered = false;
   }
 

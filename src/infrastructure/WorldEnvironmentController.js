@@ -17,6 +17,7 @@ export class WorldEnvironmentController {
     this.renderer = this.createRenderer(w, h); this.controls = this.createControls();
     this.cameraTransition = new CameraTransitionController(this.camera, this.controls);
     this.atmosphereMode = "day"; this.activePostMode = null; this.lastShadowOverview = null;
+    this.shadowFollowEveryFrame = false; this.shadowExtent = this.isTouchMobile ? 42 : 56; this.envIntensityMul = 1.0;
     this._lastShadowX = Infinity; this._lastShadowZ = Infinity;
     this.createLights();
     this.postProcessor = new CinematicPostProcessor(this.renderer, this.scene, this.camera);
@@ -50,21 +51,19 @@ export class WorldEnvironmentController {
     Object.assign(this.sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 10, far: 210 });
     this.scene.add(this.sunLight, this.sunLight.target);
   }
-  /** Shifts the 2048px static directional shadow frustum only every >=28m or overview toggle (0ms overhead otherwise). */
+  /** Shifts the directional shadow frustum smoothly (28m step in Medium, per-frame texel-snapped in High). */
   updateShadowFocus(x = 0, z = 0, isOverview = false) {
-    const movedFar = Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= 28;
+    if (!this.sunLight?.castShadow) return;
+    const snap = (v) => Math.round(v * 20) * 0.05;
+    const movedFar = this.shadowFollowEveryFrame ? !isOverview : Math.hypot(x - this._lastShadowX, z - this._lastShadowZ) >= 28;
     if (this.lastShadowOverview === isOverview && (isOverview || !movedFar)) return;
     if (isOverview) { this.sunLight.target.position.set(0, 0, 0); this.sunLight.position.set(54, 64, 38); }
-    else {
-      this._lastShadowX = x; this._lastShadowZ = z;
-      this.sunLight.target.position.set(x, 0, z); this.sunLight.position.set(x + 54, 64, z + 38);
-    }
+    else { this._lastShadowX = snap(x); this._lastShadowZ = snap(z); this.sunLight.target.position.set(this._lastShadowX, 0, this._lastShadowZ); this.sunLight.position.set(this._lastShadowX + 54, 64, this._lastShadowZ + 38); }
     this.sunLight.target.updateMatrixWorld(); this.renderer.shadowMap.needsUpdate = true;
     if (this.lastShadowOverview === isOverview) return;
     this.lastShadowOverview = isOverview;
-    const ext = isOverview ? 105 : (this.isTouchMobile ? 42 : 56);
-    Object.assign(this.sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext });
-    this.sunLight.shadow.camera.updateProjectionMatrix();
+    const ext = isOverview ? 105 : (this.shadowExtent || (this.isTouchMobile ? 42 : 56));
+    Object.assign(this.sunLight.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); this.sunLight.shadow.camera.updateProjectionMatrix();
   }
   /** Smoothly flies the camera and orbit target to a new viewpoint. */
   flyTo(target, cameraPosition) { this.cameraTransition.flyTo(target, cameraPosition); }
@@ -74,7 +73,7 @@ export class WorldEnvironmentController {
     this.atmosphereMode = mode; this.scene.background.setHex(bgHex); this.scene.fog.color.setHex(bgHex);
     this.scene.fog.density = isNightMode ? 0.0042 : 0.0024; this.hemiLight.intensity = isNightMode ? 0.28 : 0.56;
     this.sunLight.intensity = isNightMode ? 0.28 : 2.15; this.sunLight.color.setHex(isNightMode ? 0x8ea4d2 : 0xffe5b8);
-    this.scene.environmentIntensity = isNightMode ? 0.07 : 0.14;
+    this.scene.environmentIntensity = (isNightMode ? 0.07 : 0.14) * (this.envIntensityMul || 1);
     for (const light of lanternLights) light.intensity = isNightMode ? 6.5 : 0;
     TetSkyDomeFactory.applyAtmosphere(this.scene, mode); TetWaterShaderFactory.applyAtmosphere(this.scene, mode); GlbPropRegistryService.applyAtmosphere(mode); this.renderer.shadowMap.needsUpdate = true;
   }
@@ -83,7 +82,7 @@ export class WorldEnvironmentController {
     this.atmosphereMode = "sunset"; this.scene.background.setHex(0xf2ba86);
     this.scene.fog.color.setHex(0xf2ba86); this.scene.fog.density = 0.0030;
     this.sunLight.color.setHex(0xffad5c); this.sunLight.intensity = 1.85;
-    this.hemiLight.intensity = 0.48; this.scene.environmentIntensity = 0.12;
+    this.hemiLight.intensity = 0.48; this.scene.environmentIntensity = 0.12 * (this.envIntensityMul || 1);
     TetSkyDomeFactory.applyAtmosphere(this.scene, "sunset"); TetWaterShaderFactory.applyAtmosphere(this.scene, "sunset"); GlbPropRegistryService.applyAtmosphere("sunset"); this.renderer.shadowMap.needsUpdate = true;
   }
   /** Resizes the renderer and cinematic post-processing composer cleanly. */

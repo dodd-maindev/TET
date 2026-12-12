@@ -32,6 +32,7 @@ import { FireworkShowDirector } from "./fireworks/FireworkShowDirector.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 import { GlbPropRegistryService } from "../infrastructure/GlbPropRegistryService.js";
 import { TetLanternLightEffectSystem } from "../infrastructure/TetLanternLightEffectSystem.js";
+import { GraphicsQualityController } from "./GraphicsQualityController.js";
 
 /** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
@@ -39,9 +40,10 @@ export class VillageMapApplication {
   constructor(containerElement) {
     this.containerElement = containerElement; this.environment = new WorldEnvironmentController(containerElement);
     this.lanternLights = []; this.swayTargets = []; this.clock = new THREE.Clock();
-    this.isNightMode = false; this.introController = null; this.interiorController = null;
+    this.isNightMode = false; this._lastClockPeriod = null; this.introController = null; this.interiorController = null;
     this.entryFlyover = new VillageEntryFlyover();
     this.ambientAudio = new VillageAmbientAudioController();
+    this.graphicsQuality = new GraphicsQualityController(this.environment);
   }
   /** Attaches IntroCutsceneController, HouseInteriorController, and LoadingScreenPresenter. */
   setIntroController(introController) { this.introController = introController; }
@@ -83,6 +85,7 @@ export class VillageMapApplication {
       await yieldFrame();
     }
     this.animationSystem = new VillageAnimationSystem({ scene, carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
+    this.graphicsQuality?.attachVillageSystems(scene, this.animationSystem);
     this.playerController = new PlayerCharacterController(scene, this.environment, this.collisionSystem);
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());
     this.npcManager = new VillageNpcManager(scene, new DialogueOverlayPresenter(), this.questManager, this.playerController);
@@ -112,8 +115,22 @@ export class VillageMapApplication {
   }
   /** Returns the camera to the bird's-eye overview from the Village Gate side. */
   focusOverview() { this.playerController?.releaseCameraFollow(); this.environment.flyTo([0, 1, 0], [-8, 92, -122]); }
+  /** Maps minutesOfDay to daylight, golden sunset (17:00-18:29), or night (>=18:30 / <06:00). */
+  getClockPeriod(minutesOfDay = tetClockService.minutesOfDay) {
+    const m = ((minutesOfDay % 1440) + 1440) % 1440;
+    return (m >= 18 * 60 + 30 || m < 6 * 60) ? "night" : m >= 17 * 60 ? "sunset" : "day";
+  }
+  /** Transitions sky, sun/lantern lighting, and toggle button automatically when crossing 17:00 or 18:30. */
+  syncAtmosphereToClock() {
+    const period = this.getClockPeriod(tetClockService.minutesOfDay);
+    if (period === this._lastClockPeriod) return;
+    this._lastClockPeriod = period;
+    if (period === "night") this.setAtmosphere(true);
+    else if (period === "sunset") { this.isNightMode = false; this.environment.setSunsetMode(); }
+    else this.setAtmosphere(false);
+  }
   /** Sets Spring Daylight (false) or Warm Evening/Night Lantern Mode (true) and toggles it. */
-  setAtmosphere(isNight) { this.isNightMode = isNight; this.environment.setNightMode(isNight, this.lanternLights); return this.isNightMode; }
+  setAtmosphere(isNight) { this.isNightMode = isNight; this._lastClockPeriod = this.getClockPeriod(); this.environment.setNightMode(isNight, this.lanternLights); document.getElementById("atmosphere-toggle-button")?.classList?.toggle("active", isNight); return this.isNightMode; }
   toggleAtmosphere() { return this.setAtmosphere(!this.isNightMode); }
   /** Adjusts camera aspect, crisp pixelRatio, and renderer dimensions on resize/rotation/fullscreen. */
   handleResize() {
@@ -151,6 +168,7 @@ export class VillageMapApplication {
     const clockPaused = Boolean(isDialogueOpen || this.interiorController?.interactions?.isBusyWith3dActivity() || this.interiorController?.isTransitioning || this.day23Coordinator?.isBusy() || this.fireworkDirector?.isActive);
     tetClockService.setPaused(clockPaused);
     tetClockService.update(dt);
+    this.syncAtmosphereToClock();
     if (this.playerController) {
       this.playerController.isMovementLocked = lockDialogue || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive);
       this.playerController.cameraRig?.setInputLocked(lockDialogue || Boolean(this.playerController.cameraLockedByActivity) || Boolean(this.day23Coordinator?.isBusy()) || Boolean(this.fireworkDirector?.isActive));
@@ -174,7 +192,7 @@ export class VillageMapApplication {
     }
     const cam = this.environment.camera, rig = this.playerController?.cameraRig;
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
-    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.environment.isTouchMobile ? 118 : 135);
+    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.graphicsQuality?.getCameraFar() || (this.environment.isTouchMobile ? 118 : 135));
     if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
     this.animationSystem.update(dt, playerPose, isOverview, this.npcManager?.npcs); this.npcManager?.update(dt, playerPose, isOverview);
     if (!this.fireworkDirector?.isActive) this.playerController?.syncCamera(dt);

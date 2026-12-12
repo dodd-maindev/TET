@@ -13,9 +13,10 @@ export class SpeechBubbleSpriteFactory {
       cachedBubbleTex = texLoader.load("/images/ui/speech-bubble.png");
       cachedBubbleTex.colorSpace = THREE.SRGBColorSpace;
     }
-    const mat = new THREE.SpriteMaterial({ map: cachedBubbleTex, transparent: true, depthWrite: false });
+    const mat = new THREE.SpriteMaterial({ map: cachedBubbleTex, transparent: true, depthWrite: false, fog: false });
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set(scale, scale, 1);
+    sprite.renderOrder = 20;
     sprite.userData.baseScale = scale;
     sprite.visible = false;
     return sprite;

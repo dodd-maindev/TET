@@ -56,7 +56,7 @@ export class Day23VillagePropsFactory {
     const bag = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), mat); bag.scale.set(1.2, 0.55, 0.9);
     if (isBag) { g.add(bag); for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.015, 6, 10), mat); ear.position.set(s * 0.11, 0.06, 0); g.add(ear); } }
     else { const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.28, 10), mat); bot.rotation.z = Math.PI / 2; const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 8), capMat); cap.rotation.z = Math.PI / 2; cap.position.x = 0.16; g.add(bot, cap); }
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.34, 16), goldMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.34, 16), goldMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; ring.renderOrder = 6; g.add(ring);
     const hit = new THREE.Mesh(new THREE.SphereGeometry(0.72, 8, 6), hitMat); g.add(hit);
     return g;
   }

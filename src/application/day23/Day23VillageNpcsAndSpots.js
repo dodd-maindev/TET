@@ -44,7 +44,7 @@ export class Day23VillageNpcsAndSpots {
   /** Syncs NPC visibility/tears/pinwheel state and returns the prioritized closest Day 23 spot. */
   static findSpotAndUpdateNpcs(dt, playerPose, npcs, props, playerCtrl = null, extraSpots = [], isOverview = false) {
     npcs.cuThem.setSpecialHint(!day23State.hasGrandmaFlower); npcs.ongDo.setSpecialHint(!day23State.calligraphyWord);
-    npcs.beBi.setSpecialHint(!day23State.pinwheelReturned); npcs.laiDo.setSpecialHint(day23State.carpReleased && !day23State.riverCleaned && !npcs.laiDo.onBoat);
+    npcs.beBi.setSpecialHint(!day23State.pinwheelReturned); npcs.laiDo.setSpecialHint(day23State.carpReleased && !day23State.riverCleaned && !npcs.laiDo.onBoat && npcs.laiDo.boatWalkPhase !== "walking_to_boat" && (!day23State.boatCleanupAccepted || day23State.litterCleaned >= 6));
     if (npcs.beBi.tearsGroup) npcs.beBi.tearsGroup.visible = !day23State.pinwheelReturned;
     if (!day23State.pinwheelReturned && npcs.beBi.state !== "running") { npcs.beBi.state = "busy"; npcs.beBi.currentChoreAnim = "cry"; }
     if (props?.droppedPinwheel) props.droppedPinwheel.visible = Boolean(day23State.pinwheelQuestStarted && !day23State.pinwheelPicked);

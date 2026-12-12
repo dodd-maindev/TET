@@ -21,8 +21,8 @@ export class RiverBoatCleanupActivity {
     if (this.isActive || !boat) return;
     Object.assign(this, { isActive: true, scene, boat, litter: litter || [], playerCtrl, boatmanNpc, hud: hudBanner, speed: 0, oarT: 0, scoop: null, nearCount: 0, _camInit: false, _lastHudKey: "" });
     this.poly = scene.userData?.riverWildlife?.riverPoly || null; boat.userData.isControlled = true; this.keys.clear();
-    if (!this.dockRing) { this.dockRing = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.65, 28), new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })); this.dockRing.rotation.x = -Math.PI / 2; this.dockRing.position.set(DOCK_X, 0.24, DOCK_Z); scene.add(this.dockRing); }
-    if (!this.splashRing) { this.splashRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.28, 22), new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })); this.splashRing.rotation.x = -Math.PI / 2; scene.add(this.splashRing); }
+    if (!this.dockRing) { this.dockRing = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.65, 28), new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })); this.dockRing.rotation.x = -Math.PI / 2; this.dockRing.position.set(DOCK_X, 0.24, DOCK_Z); this.dockRing.renderOrder = 6; scene.add(this.dockRing); }
+    if (!this.splashRing) { this.splashRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.28, 22), new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, transparent: true, opacity: 0.78, depthWrite: false })); this.splashRing.rotation.x = -Math.PI / 2; this.splashRing.renderOrder = 6; scene.add(this.splashRing); }
     if (!this.scoopNet) { this.scoopNet = RiverBoatHullBuilder.createBambooScoopNet(); scene.add(this.scoopNet); }
     this.dockRing.visible = false; this.scoopNet.visible = false; this.splashRing.visible = false;
     const rig = playerCtrl.cameraRig; if (document.pointerLockElement) document.exitPointerLock?.();

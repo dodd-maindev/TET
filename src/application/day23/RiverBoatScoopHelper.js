@@ -24,7 +24,7 @@ export class RiverBoatScoopHelper {
     if (boat.userData.oarPivot) boat.userData.oarPivot.rotation.set(0, sweep * 0.42, dip * 0.16);
     if (man) {
       man.standFromTable(); man.onBoat = true; man.boatWalkPhase = "on_boat"; man.setSpecialHint(false);
-      if (man.nameplate) man.nameplate.visible = false; if (man.limbs?.prop) man.limbs.prop.visible = false;
+      if (man.nameplate) man.nameplate.visible = false; if (man.speechBubble) man.speechBubble.visible = false; if (man.limbs?.prop) man.limbs.prop.visible = false;
       man.group.position.set(boat.position.x + 0.06 * cy - 1.52 * sy, boat.position.y + 0.14, boat.position.z - 0.06 * sy - 1.52 * cy);
       man.group.rotation.y = boat.rotation.y - 0.35;
       const lm = man.limbs;

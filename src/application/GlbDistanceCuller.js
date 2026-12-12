@@ -10,7 +10,8 @@ export class GlbDistanceCuller {
     this._frame = 0;
     this._lastOverview = null;
     const isMobile = typeof navigator !== "undefined" && (navigator.maxTouchPoints > 0 || (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches));
-    const scale = isMobile ? 0.72 : 1.0;
+    this.baseScale = isMobile ? 0.72 : 1.0;
+    this.qualityScale = 1.0;
     const wp = new THREE.Vector3();
     scene.updateMatrixWorld(true);
     scene.traverse((obj) => {
@@ -20,9 +21,21 @@ export class GlbDistanceCuller {
       obj.traverse((child) => { if (child.isLight) hasLight = true; });
       if (hasLight) return;
       obj.getWorldPosition(wp);
-      const r = dist * scale;
-      this.entries.push({ obj, x: wp.x, z: wp.z, distSq: r * r });
+      const r = dist * this.baseScale;
+      this.entries.push({ obj, x: wp.x, z: wp.z, baseDist: dist, distSq: r * r });
     });
+  }
+
+  /** Adjusts active GLB prop visibility range when switching graphics quality presets. */
+  setDistanceScale(scale = 1.0) {
+    this.qualityScale = scale;
+    const eff = this.baseScale * scale;
+    for (let i = 0; i < this.entries.length; i += 1) {
+      const r = this.entries[i].baseDist * eff;
+      this.entries[i].distSq = r * r;
+    }
+    this._lastOverview = null;
+    this._frame = 0;
   }
 
   /** Updates visibility of distant GLB props every 6th frame or immediately on overview camera toggle. */

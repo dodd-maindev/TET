@@ -18,6 +18,7 @@ export class CinematicPostProcessor {
     this.minPixelRatio = this.isTouchHiDpi ? Math.min(dpr, 1.5) : 1.0;
     this.currentPixelRatio = this.maxPixelRatio;
     this.fpsAccum = 0; this.fpsFrames = 0; this.adjustCooldown = 0; this.isHighRefresh = false; this.fpsCap = 0;
+    this.enablePostFx = false; this.allowAdaptiveDpr = true;
     this.envMap = this.createEnvironmentMap(renderer);
     this.composer = null; this.bloomPass = null; this.gradePass = null;
     if (!this.isTouchHiDpi) {
@@ -47,9 +48,18 @@ export class CinematicPostProcessor {
     const p = BLOOM_PRESETS[mode] || BLOOM_PRESETS.day;
     if (this.bloomPass) {
       this.bloomPass.strength = p.strength; this.bloomPass.radius = p.radius;
-      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = false;
+      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = Boolean(this.enablePostFx && !this.isTouchHiDpi);
     }
     if (this.gradePass) this.gradePass.uniforms.uVignette.value = p.vignette;
+  }
+  /** Applies DPR bounds, selective bloom/sharpen, and adaptive scaling for GraphicsQualityController. */
+  applyQuality({ maxDpr, minDpr, postFx = false, adaptiveDpr = true } = {}) {
+    const dpr = window.devicePixelRatio || 1;
+    this.maxPixelRatio = Math.min(dpr, maxDpr || (this.isTouchHiDpi ? 1.85 : 1.5));
+    this.minPixelRatio = Math.min(this.maxPixelRatio, minDpr || (this.isTouchHiDpi ? 1.5 : 1.0));
+    this.currentPixelRatio = this.maxPixelRatio; this.enablePostFx = Boolean(postFx); this.allowAdaptiveDpr = Boolean(adaptiveDpr);
+    if (this.gradePass) this.gradePass.uniforms.uSharpen.value = this.enablePostFx ? 0.14 : 0.10;
+    const sz = new THREE.Vector2(); this.renderer.getSize(sz); this.resize(sz.x, sz.y);
   }
   /** Resizes the renderer and optional desktop bloom composer cleanly on viewport change. */
   resize(width, height) {
@@ -63,7 +73,7 @@ export class CinematicPostProcessor {
   setTargetFps(cap) { this.fpsCap = Number(cap) || 0; this.fpsAccum = 0; this.fpsFrames = 0; }
   /** Monitors 60-frame FPS while keeping mobile crisp (>= 1.5x) and respecting user FPS caps. */
   trackPerformance(dt) {
-    if (!dt || dt <= 0) return;
+    if (!dt || dt <= 0 || !this.allowAdaptiveDpr) return;
     this.adjustCooldown = Math.max(0, this.adjustCooldown - dt); this.fpsAccum += dt; this.fpsFrames += 1;
     if (this.fpsFrames < 60) return;
     const avgFps = this.fpsFrames / Math.max(0.001, this.fpsAccum);

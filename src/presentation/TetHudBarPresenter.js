@@ -64,10 +64,11 @@ export class TetHudBarPresenter {
     });
   }
 
-  /** Renders Audio, Language, HUD Style, Fullscreen, and FPS Limit settings. */
+  /** Renders Audio, Language, Graphics Quality, HUD Style, Fullscreen, and FPS Limit settings. */
   renderSettings() {
     TetSettingsDrawerRenderer.render(this.drawer, {
       villageMusic: this.villageMusic, fpsMonitor: this.fpsMonitor,
+      graphicsQuality: this.application?.graphicsQuality,
       onClose: () => this.closeDrawer(), onRerender: () => this.renderSettings(),
     });
   }

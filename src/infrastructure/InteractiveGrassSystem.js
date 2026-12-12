@@ -23,12 +23,16 @@ export class InteractiveGrassSystem {
     this.turfMesh = this.turfMeshes[0];
     this.flowerMesh = new THREE.InstancedMesh(MeadowGeometryFactory.createFlowerGeometry(), flwBuilt.material, MAX_FLOWERS);
     this.flowerMesh.receiveShadow = false; this.flowerMesh.frustumCulled = true; this.flowerMesh.userData.noCollide = true;
-
-    this.placedPoints = []; this.zoneCounts = [0, 0, 0, 0]; this.flowerCount = 0; this.zoneBoxes = []; this._p3 = new THREE.Vector3();
-    this.scatterMeadows(isMob ? 0.76 : 0.66);
+    this.placedPoints = []; this.zoneCounts = [0, 0, 0, 0]; this.flowerCount = 0; this.zoneBoxes = []; this._p3 = new THREE.Vector3(); this.fadeRange = [34, 50];
+    this.scatterMeadows(isMob ? 0.76 : 0.66); this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
     scene.add(...this.turfMeshes, this.flowerMesh);
   }
-
+  /** Adjusts active turf/wildflower instance counts and fade distances for quality presets. */
+  setQuality(density = 1.0, fadeStart = 34, fadeEnd = 50) {
+    const d = Math.max(0.2, Math.min(1, density));
+    for (let z = 0; z < 4; z += 1) this.turfMeshes[z].count = Math.round((this.fullZoneCounts?.[z] || 0) * d);
+    this.flowerMesh.count = Math.round((this.fullFlowerCount || 0) * d); this.fadeRange = [fadeStart, fadeEnd];
+  }
   /** Populates stratified jittered grid tufts per zone with exact bounding spheres & wildflower clusters. */
   scatterMeadows(step) {
     const dummy = new THREE.Object3D(), col = new THREE.Color(), p = new THREE.Vector3(), fBox = new THREE.Box3();
@@ -47,31 +51,26 @@ export class InteractiveGrassSystem {
           dummy.scale.set(s, s * hMul, s); dummy.updateMatrix();
           tMesh.setMatrixAt(tIdx, dummy.matrix); zBox.expandByPoint(p.set(x, 0.3, z));
           col.setHex(TURF_COLORS[zId]).offsetHSL((rand() - 0.5) * 0.03, (rand() - 0.5) * 0.06, (rand() - 0.5) * 0.07);
-          tMesh.setColorAt(tIdx++, col);
-          this.zoneCounts[zId] += 1; this.placedPoints.push([x, z]);
+          tMesh.setColorAt(tIdx++, col); this.zoneCounts[zId] += 1; this.placedPoints.push([x, z]);
           if (fIdx < MAX_FLOWERS && !nearEdge && Math.sin(x * 0.21) * Math.cos(z * 0.19) > 0.02 && rand() < 0.14) {
-            dummy.scale.setScalar(0.85 + rand() * 0.35); dummy.updateMatrix();
-            this.flowerMesh.setMatrixAt(fIdx, dummy.matrix); fBox.expandByPoint(p.set(x, 0.5, z));
-            const pal = FLOWER_COLORS[zId]; col.setHex(pal[fIdx % pal.length]); this.flowerMesh.setColorAt(fIdx++, col);
+            dummy.scale.setScalar(0.85 + rand() * 0.35); dummy.updateMatrix(); this.flowerMesh.setMatrixAt(fIdx, dummy.matrix);
+            fBox.expandByPoint(p.set(x, 0.5, z)); const pal = FLOWER_COLORS[zId]; col.setHex(pal[fIdx % pal.length]); this.flowerMesh.setColorAt(fIdx++, col);
           }
         }
       }
       zBox.expandByPoint(p.set(minX, 0, minZ)); zBox.expandByScalar(0.6); this.zoneBoxes[zId] = zBox;
       tMesh.count = tIdx; tMesh.boundingBox = zBox; tMesh.boundingSphere = zBox.getBoundingSphere(new THREE.Sphere());
-      tMesh.instanceMatrix.needsUpdate = true;
-      if (tMesh.instanceColor) tMesh.instanceColor.needsUpdate = true;
+      tMesh.instanceMatrix.needsUpdate = true; if (tMesh.instanceColor) tMesh.instanceColor.needsUpdate = true;
     }
-    fBox.expandByScalar(0.6);
-    this.flowerMesh.count = fIdx; this.flowerCount = fIdx;
+    fBox.expandByScalar(0.6); this.flowerMesh.count = fIdx; this.flowerCount = fIdx;
     this.flowerMesh.boundingBox = fBox; this.flowerMesh.boundingSphere = fBox.getBoundingSphere(new THREE.Sphere());
-    this.flowerMesh.instanceMatrix.needsUpdate = true;
-    if (this.flowerMesh.instanceColor) this.flowerMesh.instanceColor.needsUpdate = true;
+    this.flowerMesh.instanceMatrix.needsUpdate = true; if (this.flowerMesh.instanceColor) this.flowerMesh.instanceColor.needsUpdate = true;
   }
 
   /** Advances wind, GPU distance culling, and tight boot-accurate player/NPC parting trails. */
   update(dt, playerPose = null, isOverview = false, npcs = null) {
     this.turfUni.uTime.value += dt; this.flowerUni.uTime.value = this.turfUni.uTime.value;
-    const fs = isOverview ? 115.0 : 34.0, fe = isOverview ? 155.0 : 50.0;
+    const fs = isOverview ? 115.0 : this.fadeRange[0], fe = isOverview ? 155.0 : this.fadeRange[1];
     this.turfUni.uFadeStart.value = fs; this.flowerUni.uFadeStart.value = fs;
     this.turfUni.uFadeEnd.value = fe; this.flowerUni.uFadeEnd.value = fe;
     for (let z = 0; z < 4; z += 1) this.turfMeshes[z].visible = isOverview || !playerPose || !this.zoneBoxes[z] || this.zoneBoxes[z].distanceToPoint(this._p3.set(playerPose.x, 0.2, playerPose.z)) <= fe + 2;

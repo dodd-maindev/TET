@@ -18,9 +18,9 @@ export class CelestialArcCalculator {
   static getEffectiveMinutes(minutesOfDay, mode = "day") {
     const m = typeof minutesOfDay === "number" && Number.isFinite(minutesOfDay) ? ((minutesOfDay % 1440) + 1440) % 1440 : null;
     if (m !== null) {
-      if (mode === "day" && m >= 370 && m <= 1070) return m;
-      if (mode === "sunset" && m >= 1000 && m <= 1100) return m;
-      if (mode === "night" && (m >= 1095 || m <= 345)) return m;
+      if (mode === "day" && m >= 360 && m < 1020) return m;
+      if (mode === "sunset" && m >= 1000 && m <= 1110) return m;
+      if (mode === "night" && (m >= 1110 || m < 360)) return m;
     }
     return mode === "night" ? 1230 : mode === "sunset" ? 1055 : 570;
   }
