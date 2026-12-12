@@ -24,7 +24,7 @@ export class CameraCollisionResolver {
     scene.traverse((obj) => {
       if (obj.userData?.cameraSlices?.length && obj.visible) this._indexSlices(obj);
       const isExplicit = Boolean(obj.userData?.isCircleCollider || obj.userData?.isCameraCollider || obj.userData?.isRoofCameraCollider);
-      if (!obj.isMesh || (!obj.visible && !isExplicit) || !obj.geometry || obj.isInstancedMesh) return;
+      if (!obj.isMesh || (!obj.visible && !isExplicit) || !obj.geometry || obj.isInstancedMesh || obj.isSkinnedMesh) return;
       if ((!isExplicit && obj.userData?.noCollide) || obj.material?.transparent || waterMeshes.has(obj) || isBoat(obj) || SKIP_GEOS.has(obj.geometry.type)) return;
       obj.geometry.computeBoundingBox(); const lb = obj.geometry.boundingBox; if (!lb) return;
       wBox.copy(lb).applyMatrix4(obj.matrixWorld); wBox.getSize(wSize); wBox.getCenter(wCenter);

@@ -158,6 +158,7 @@ export class HouseInteriorController {
       this.roomRefs = HouseInteriorSceneBuilder.build(this.interiorScene, portal);
       this.roomRefs?.windowView?.update(0, { mode: this.environment?.atmosphereMode || "day", minutesOfDay: tetClockService.minutesOfDay });
       this.interiorCollision = new VillageCollisionSystem(); this.interiorCollision.collectFromScene(this.interiorScene);
+      const indoorCamCol = new CameraCollisionResolver(); indoorCamCol.collectFromScene(this.interiorScene);
       if (portal.id === "character-home") {
         this.indoorNpcs = HomeFamilySpawner.spawn(this.interiorScene);
         if (day23State.isDay23) this.refreshForDay23();
@@ -171,8 +172,6 @@ export class HouseInteriorController {
       const rig = this.playerController.cameraRig; rig.yaw = 0; rig.pitch = -0.18;
       rig.targetDistance = 3.8; rig.currentDistance = 3.8; rig.effectiveDistance = 3.8;
       rig.roomBounds = { minX: -10.85, maxX: 10.85, minZ: -5.95, maxZ: 5.95, maxY: 3.65 };
-      const indoorCamCol = new CameraCollisionResolver();
-      indoorCamCol.collectFromScene(this.interiorScene);
       rig.indoorCameraCollider = indoorCamCol;
       rig.occluderMeshes = [];
       this.playerController.isIndoor = true; this.activePortal = portal;
