@@ -1,57 +1,93 @@
-const NOISE_GLSL = `
+/** Shared GLSL: noise, baked shoreline depth, directional wave heights, and live ripple rings. */
+import { WATER_DEPTH_GLSL } from "./water/WaterDepthProfile.js";
+
+export const WATER_COMMON_GLSL = `
+uniform float uTime, uShoreMax, uMaxDepth, uRampWidth, uSurfaceY, uFogDensity, uNightMix;
+uniform vec2 uBoxMin, uBoxSize, uFlowDir; uniform sampler2D uShoreTex; uniform vec4 uRipples[8];
+uniform vec3 uFogColor; varying vec3 vWorldPos;
 float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
-}`;
+}
+vec2 shoreSample(vec2 p) { vec4 s = texture2D(uShoreTex, (p - uBoxMin) / uBoxSize); return vec2(s.r * uShoreMax, s.g); }
+${WATER_DEPTH_GLSL}
+float waterDepth(vec2 p, float sd) { return uSurfaceY - 0.045 + bedDrop(sd); }
+float calmMask(vec2 p) { return mix(0.3, 1.0, smoothstep(0.3, 0.75, noise2(p * 0.09 + uTime * 0.012))); }
+float waveHeight(vec2 p, float calm) {
+  vec2 f = uFlowDir, c = vec2(-f.y, f.x);
+  float h = noise2(p * 0.9 - f * uTime * 0.32) * 0.55 + noise2(p * 2.1 - c * uTime * 0.24 + 7.1) * 0.3;
+  return (h + noise2(p * 5.3 - f * uTime * 0.55 + 3.7) * 0.15) * calm;
+}
+float rippleHeight(vec2 p) {
+  float h = 0.0;
+  for (int i = 0; i < 8; i++) {
+    vec4 r = uRipples[i]; float age = uTime - r.z;
+    if (age < 0.0 || age > 3.4 || r.w <= 0.0) continue;
+    float d = length(p - r.xy), x = d - age * 0.55;
+    h += sin(x * 24.0) * exp(-x * x * 22.0) * (1.0 - age / 3.4) * r.w / (1.0 + d * 1.6);
+  }
+  return h;
+}
+float surfH(vec2 p, float calm) { return waveHeight(p, calm) * 0.075 + noise2(p * 11.0 - uFlowDir * uTime * 0.9) * 0.006 + rippleHeight(p) * 0.016; }
+vec3 waterNormal(vec2 p, float calm) {
+  float e = 0.05, h0 = surfH(p, calm);
+  return normalize(vec3(h0 - surfH(p + vec2(e, 0.0), calm), e, h0 - surfH(p + vec2(0.0, e), calm)));
+}
+vec3 applyFog(vec3 c) { float d = length(cameraPosition - vWorldPos); return mix(c, uFogColor, clamp(1.0 - exp(-uFogDensity * uFogDensity * d * d), 0.0, 1.0)); }
+`;
 
-export const WATER_BED_VERT = `varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`;
+export const WATER_VERT = `varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`;
 
-export const WATER_SURF_VERT = `uniform float uTime; varying vec3 vWorldPos; void main() {
+/** Displaces a flat world-space grid into the real basin: wading shelf, sloping bank, deep floor. */
+export const WATER_BED_VERT = `${WATER_COMMON_GLSL}
+varying float vInside;
+void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  wp.y += sin(wp.x * 0.85 + uTime * 1.25) * cos(wp.z * 0.78 - uTime * 1.05) * 0.011;
+  vec2 s = shoreSample(wp.xz);
+  vInside = s.y;
+  wp.y = s.y > 0.5 ? 0.045 - bedDrop(s.x) : -0.06;
   vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
-export const WATER_BED_FRAG = `${NOISE_GLSL}
-uniform float uTime, uRadius, uFogDensity, uNightMix;
-uniform vec2 uCenter; uniform vec3 uSandColor, uMossColor, uDeepBedColor, uCausticColor, uFogColor; varying vec3 vWorldPos;
+/** Natural bed seen through clear water: silt, moss, pebbles, refraction wobble, moving caustics. */
+export const WATER_BED_FRAG = `${WATER_COMMON_GLSL}
+uniform vec3 uBedShallow, uBedMoss, uBedDeep, uCausticColor; varying float vInside;
 float causticWeb(vec2 p, float t) {
-  vec2 q = p * 0.92 + vec2(noise2(p * 0.55 + t * 0.16), noise2(p * 0.55 - t * 0.13)) * 1.6;
-  float a = abs(sin(q.x * 1.85 + t * 0.85) + cos(q.y * 1.95 - t * 0.72));
-  float b = abs(sin((q.x - q.y) * 1.45 - t * 0.65) + cos((q.x + q.y) * 1.35 + t * 0.55));
-  return pow(clamp(1.0 - min(a, b) * 0.68, 0.0, 1.0), 2.6);
+  vec2 q = p + vec2(noise2(p * 0.6 + t * 0.15), noise2(p * 0.6 - t * 0.12)) * 1.3;
+  float a = abs(sin(q.x * 2.0 + t * 0.8) + cos(q.y * 2.1 - t * 0.7)), b = abs(sin((q.x - q.y) * 1.5 - t * 0.6) + cos((q.x + q.y) * 1.4 + t * 0.5));
+  return smoothstep(0.55, 0.95, 1.0 - min(a, b) * 0.7);
 }
 void main() {
+  if (vInside < 0.5) discard;
   vec2 p = vWorldPos.xz;
-  float dist = clamp(length(p - uCenter) / max(uRadius, 0.1), 0.0, 1.0);
-  float mottle = noise2(p * 0.6) * 0.6 + noise2(p * 1.9) * 0.4;
-  float deepMask = 1.0 - smoothstep(0.08, 0.86, dist + (mottle - 0.5) * 0.08);
-  vec3 bank = mix(uSandColor * 0.78, uSandColor * 1.02, mottle);
-  vec3 bed = mix(mix(bank, uMossColor, smoothstep(0.14, 0.48, deepMask)), uDeepBedColor, smoothstep(0.42, 0.88, deepMask));
-  bed += uCausticColor * causticWeb(p, uTime) * mix(0.28, 0.07, deepMask) * (1.0 - 0.72 * uNightMix);
-  float fogD = length(cameraPosition - vWorldPos);
-  vec3 col = mix(bed, uFogColor, clamp(1.0 - exp(-uFogDensity * uFogDensity * fogD * fogD), 0.0, 1.0));
-  gl_FragColor = vec4(col, smoothstep(1.0, 0.89, dist));
+  float depth = max(0.0, uSurfaceY - vWorldPos.y), dn = clamp(depth / max(uMaxDepth, 0.01), 0.0, 1.0);
+  vec2 q = p + waterNormal(p, calmMask(p)).xz * depth * 0.6;
+  float mottle = noise2(q * 0.7) * 0.5 + noise2(q * 2.6) * 0.3 + noise2(q * 9.0) * 0.2;
+  float pebble = smoothstep(0.62, 0.78, noise2(q * 5.5)) * (1.0 - dn * 0.7);
+  vec3 bed = mix(uBedShallow, uBedMoss, smoothstep(0.1, 0.7, dn + (mottle - 0.5) * 0.4));
+  bed = mix(bed, uBedDeep, smoothstep(0.5, 1.0, dn)) * (0.72 + mottle * 0.56);
+  bed = mix(bed, bed * 0.55 + vec3(0.03), pebble * 0.7);
+  float c = causticWeb(q * 1.25, uTime) * 0.7 + causticWeb(q * 1.9 + 3.1, uTime * 0.8) * 0.3;
+  float lightPatch = smoothstep(0.3, 0.75, noise2(p * 0.11 + uTime * 0.02));
+  bed += uCausticColor * c * 0.32 * lightPatch * exp(-depth * 1.2) * (1.0 - 0.75 * uNightMix);
+  gl_FragColor = vec4(applyFog(bed), 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }`;
 
-export const WATER_SURF_FRAG = `${NOISE_GLSL}
-uniform float uTime, uRadius, uFogDensity, uNightMix;
-uniform vec2 uCenter; uniform vec3 uSunDir, uShallowTint, uDeepTint, uSkyColor, uFogColor; varying vec3 vWorldPos;
+export const OBJECT_RIPPLE_VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+
+/** Soft, faint concentric rings where still water laps around emergent rocks and the boat. */
+export const OBJECT_RIPPLE_FRAG = `
+uniform float uTime, uSeed, uOpacity, uNightMix; varying vec2 vUv;
 void main() {
-  vec2 p = vWorldPos.xz;
-  float dist = clamp(length(p - uCenter) / max(uRadius, 0.1), 0.0, 1.0);
-  float deepMask = 1.0 - smoothstep(0.10, 0.88, dist);
-  vec2 nBase = vec2(cos(p.x * 1.45 + uTime * 1.4), sin(p.y * 1.38 - uTime * 1.25)) * 0.055 + vec2(noise2(p * 2.4 + uTime * 0.25) - 0.5) * 0.045;
-  vec3 N = normalize(vec3(nBase.x, 1.0, nBase.y)), V = normalize(cameraPosition - vWorldPos);
-  float fresnel = 0.07 + 0.44 * pow(1.0 - max(dot(N, V), 0.0), 3.2);
-  vec3 waterCol = mix(mix(uShallowTint, uDeepTint, deepMask), uSkyColor, clamp(fresnel, 0.0, 0.50));
-  float spec = pow(max(dot(N, normalize(normalize(uSunDir) + V)), 0.0), 84.0) * (1.0 - 0.7 * uNightMix);
-  waterCol += vec3(1.0, 0.96, 0.86) * spec * 0.52;
-  float shoreRipple = smoothstep(0.81, 0.97, dist) * pow(0.5 + 0.5 * sin(dist * 34.0 - uTime * 1.8), 3.0);
-  waterCol = mix(waterCol, vec3(0.90, 0.96, 0.95), shoreRipple * 0.24 * (1.0 - 0.45 * uNightMix));
-  float fogD = length(cameraPosition - vWorldPos);
-  waterCol = mix(waterCol, uFogColor, clamp(1.0 - exp(-uFogDensity * uFogDensity * fogD * fogD), 0.0, 1.0));
-  float alpha = clamp(mix(0.28, 0.70, deepMask) * smoothstep(1.0, 0.89, dist), 0.0, 0.86);
-  gl_FragColor = vec4(waterCol, alpha);
+  vec2 d = (vUv - 0.5) * 2.0; float r = length(d);
+  if (r > 0.98) discard;
+  float ang = atan(d.y, d.x + 1e-5), rw = r + sin(ang * 3.0 + uSeed) * 0.04 + cos(ang * 5.0 - uSeed) * 0.02;
+  float wave = fract(rw * 2.2 - uTime * 0.32);
+  float ring = smoothstep(0.7, 0.9, wave) * smoothstep(1.0, 0.92, wave);
+  float alpha = ring * smoothstep(0.3, 0.46, r) * smoothstep(0.98, 0.5, r) * uOpacity * (1.0 - 0.6 * uNightMix);
+  if (alpha < 0.008) discard;
+  gl_FragColor = vec4(0.9, 0.96, 0.97, clamp(alpha, 0.0, 0.35));
 }`;

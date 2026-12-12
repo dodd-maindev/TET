@@ -24,9 +24,9 @@ void main() {
   float flow = noise2(vec2(u * 4.8 - uTime * 0.65, lat * 2.3 + uSeed));
   float breakup = smoothstep(0.18, 0.85, flow + 0.34 * (1.0 - u));
   float lenFade = smoothstep(0.0, 0.09, u) * pow(clamp(1.0 - u, 0.0, 1.0), 1.75);
-  float alpha = clamp(edgeFade * wisp * breakup * lenFade * vFade * 0.34, 0.0, 0.36);
+  float alpha = clamp(edgeFade * wisp * breakup * lenFade * vFade * 0.44, 0.0, 0.46);
   if (alpha < 0.006) discard;
-  gl_FragColor = vec4(0.87, 0.97, 0.99, alpha);
+  gl_FragColor = vec4(0.94, 0.99, 1.0, alpha);
 }`;
 
 /** Thin, softly feathered, organically imperfect expanding water ripple rings. */
@@ -46,7 +46,7 @@ void main() {
   float env = smoothstep(0.0, 0.14, uProgress) * pow(clamp(1.0 - uProgress, 0.0, 1.0), 1.55) * smoothstep(0.98, 0.72, r);
   float alpha = (ring1 + ring2) * env * uStrength;
   if (alpha < 0.006) discard;
-  gl_FragColor = vec4(0.89, 0.98, 1.0, clamp(alpha, 0.0, 0.26));
+  gl_FragColor = vec4(0.96, 1.0, 1.0, clamp(alpha * 1.45, 0.0, 0.42));
 }`;
 
 /** Tiny glossy translucent water bubble with circular rim highlight and gentle alpha fade. */

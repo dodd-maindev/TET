@@ -1,65 +1,100 @@
 import * as THREE from "three";
-import { WATER_BED_VERT, WATER_BED_FRAG, WATER_SURF_VERT, WATER_SURF_FRAG } from "./TetWaterShaders.js";
+import { WATER_VERT, WATER_BED_VERT, WATER_BED_FRAG, OBJECT_RIPPLE_VERT, OBJECT_RIPPLE_FRAG } from "./TetWaterShaders.js";
+import { WATER_SURFACE_FRAG } from "./TetWaterSurfaceShader.js";
+import { WATER_PALETTES } from "./water/WaterPalettes.js";
 
-const PALETTES = {
-  day: { sand: 0x998055, moss: 0x2d6f64, deepBed: 0x072b32, caustic: 0xffefc2, shallowTint: 0x5ab8ac, deepTint: 0x104c54, sky: 0x7cb6de, fog: 0xe6e2d6, fogD: 0.0024, night: 0.0 },
-  sunset: { sand: 0x8f6b47, moss: 0x26544d, deepBed: 0x09242b, caustic: 0xffc680, shallowTint: 0x6ba69d, deepTint: 0x14414a, sky: 0xe39b68, fog: 0xf2ba86, fogD: 0.0030, night: 0.22 },
-  night: { sand: 0x2e312d, moss: 0x10292d, deepBed: 0x041219, caustic: 0x7aa2cf, shallowTint: 0x1c4657, deepTint: 0x071a26, sky: 0x1c2847, fog: 0x111526, fogD: 0.0042, night: 0.9 },
-};
+const RIPPLE_SLOTS = 8;
 
-/** Builds and animates 2-layer crystal-clear GLSL water (underwater bed + translucent surface). */
+/** Builds and animates the depth-aware pond/river water, its ripple buffers, and object rings. */
 export class TetWaterShaderFactory {
-  /** Builds the underwater basin shader (wet golden rim -> emerald moss -> deep jade + organic caustics). */
-  static createBedMaterial({ center = [0, 0], radius = 12 } = {}) {
-    const p = PALETTES.day;
+  /** Creates a shared live-ripple ring buffer for one water body (bed + surface share it). */
+  static createRippleBuffer(scene, tag) {
+    const buffer = { slots: Array.from({ length: RIPPLE_SLOTS }, () => new THREE.Vector4(0, 0, -100, 0)), next: 0 };
+    if (scene) (scene.userData.waterRipples ||= {})[tag] = buffer;
+    return buffer;
+  }
+
+  /** Emits a physical ripple at world (x, z) on the tagged water body using the shared water clock. */
+  static pushRipple(scene, tag, x, z, strength = 1) {
+    const buffer = scene?.userData?.waterRipples?.[tag];
+    if (!buffer) return;
+    buffer.slots[buffer.next].set(x, z, scene.userData.waterClock || 0, strength);
+    buffer.next = (buffer.next + 1) % RIPPLE_SLOTS;
+  }
+
+  /** Builds uniforms shared by bed and surface (shore field, depth, flow, ripples, fog). */
+  static commonUniforms({ shoreField, maxDepth = 1.1, rampWidth = 3.5, surfaceY = 0.22, flowDir = [0.8, 0.6], ripples }) {
+    const p = WATER_PALETTES.day;
+    return {
+      uTime: { value: 0 }, uShoreTex: { value: shoreField.texture }, uBoxMin: { value: shoreField.boxMin },
+      uBoxSize: { value: shoreField.boxSize }, uShoreMax: { value: shoreField.maxDistance },
+      uMaxDepth: { value: maxDepth }, uRampWidth: { value: rampWidth }, uSurfaceY: { value: surfaceY }, uFlowDir: { value: new THREE.Vector2(...flowDir).normalize() },
+      uRipples: { value: ripples?.slots || Array.from({ length: RIPPLE_SLOTS }, () => new THREE.Vector4(0, 0, -100, 0)) },
+      uFogColor: { value: new THREE.Color(p.fog) }, uFogDensity: { value: p.fogD }, uNightMix: { value: p.night },
+    };
+  }
+
+  /** Builds the refracted natural bed shader (sand, mud, moss, pebbles, caustics). */
+  static createBedMaterial(options) {
+    const p = WATER_PALETTES.day;
+    const uniforms = { ...this.commonUniforms(options),
+      uBedShallow: { value: new THREE.Color(p.bedShallow) }, uBedMoss: { value: new THREE.Color(p.bedMoss) },
+      uBedDeep: { value: new THREE.Color(p.bedDeep) }, uCausticColor: { value: new THREE.Color(p.caustic) } };
+    return new THREE.ShaderMaterial({ uniforms, vertexShader: WATER_BED_VERT, fragmentShader: WATER_BED_FRAG });
+  }
+
+  /** Builds the translucent Fresnel / Beer-Lambert water surface shader. */
+  static createSurfaceMaterial(options) {
+    const p = WATER_PALETTES.day;
+    const uniforms = { ...this.commonUniforms(options), uAbsorb: { value: options.absorb ?? 1.15 }, uSkyBoost: { value: p.skyBoost },
+      uSunDir: { value: new THREE.Vector3(40, 44, 28).normalize() }, uSunColor: { value: new THREE.Color(p.sunColor) },
+      uScatterShallow: { value: new THREE.Color(p.scatterShallow) }, uScatterDeep: { value: new THREE.Color(p.scatterDeep) },
+      uSkyZenith: { value: new THREE.Color(p.skyZenith) }, uSkyHorizon: { value: new THREE.Color(p.skyHorizon) },
+      uShoreReflect: { value: new THREE.Color(p.shoreReflect) } };
+    return new THREE.ShaderMaterial({ uniforms, vertexShader: WATER_VERT, fragmentShader: WATER_SURFACE_FRAG, transparent: true, depthWrite: false });
+  }
+
+  /** Builds a faint concentric ring material for water lapping around rocks and the sampan. */
+  static createObjectRippleMaterial({ seed = 0, opacity = 0.3 } = {}) {
     return new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 }, uCenter: { value: new THREE.Vector2(...center) }, uRadius: { value: radius },
-        uSandColor: { value: new THREE.Color(p.sand) }, uMossColor: { value: new THREE.Color(p.moss) },
-        uDeepBedColor: { value: new THREE.Color(p.deepBed) }, uCausticColor: { value: new THREE.Color(p.caustic) },
-        uFogColor: { value: new THREE.Color(p.fog) }, uFogDensity: { value: p.fogD }, uNightMix: { value: p.night },
-      },
-      vertexShader: WATER_BED_VERT, fragmentShader: WATER_BED_FRAG, transparent: true, depthWrite: true,
+      uniforms: { uTime: { value: 0 }, uSeed: { value: seed }, uOpacity: { value: opacity }, uNightMix: { value: 0.0 } },
+      vertexShader: OBJECT_RIPPLE_VERT, fragmentShader: OBJECT_RIPPLE_FRAG, transparent: true, depthWrite: false,
     });
   }
 
-  /** Builds the translucent glassy water surface shader with Fresnel sky reflection and shore ripples. */
-  static createSurfaceMaterial({ center = [0, 0], radius = 12 } = {}) {
-    const p = PALETTES.day;
-    return new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 }, uCenter: { value: new THREE.Vector2(...center) }, uRadius: { value: radius },
-        uSunDir: { value: new THREE.Vector3(40, 44, 28).normalize() }, uShallowTint: { value: new THREE.Color(p.shallowTint) },
-        uDeepTint: { value: new THREE.Color(p.deepTint) }, uSkyColor: { value: new THREE.Color(p.sky) },
-        uFogColor: { value: new THREE.Color(p.fog) }, uFogDensity: { value: p.fogD }, uNightMix: { value: p.night },
-      },
-      vertexShader: WATER_SURF_VERT, fragmentShader: WATER_SURF_FRAG, transparent: true, depthWrite: false,
-    });
-  }
-
-  /** Registers a bed or water surface mesh (with optional tag) on the scene. */
+  /** Registers a bed, surface, ripple halo, or animated aquatic mesh on the scene. */
   static registerWaterMesh(scene, mesh, tag = "water") {
     if (!scene || !mesh) return;
-    (scene.userData.waterMeshes ||= []).push(mesh);
-    mesh.userData.waterTag = tag;
+    (scene.userData.waterMeshes ||= []).push(mesh); mesh.userData.waterTag = tag;
   }
-
-  /** Preserved no-op wake hook (geometric V-wakes replaced by soft real-path PondSwimVfxController). */
+  /** Preserved no-op wake hook (ripples now flow through pushRipple). */
   static updateWakes() {}
-
-  /** Advances the shader clock across all registered bed and surface meshes. */
+  /** Advances the shared water clock, every water uniform, and keeps the boat ring & shadow synced. */
   static updateTime(scene, elapsed) {
-    for (const mesh of scene?.userData?.waterMeshes || []) { if (mesh?.material?.uniforms?.uTime) mesh.material.uniforms.uTime.value = elapsed; }
+    if (scene) scene.userData.waterClock = elapsed;
+    for (const mesh of scene?.userData?.waterMeshes || []) {
+      if (mesh?.material?.uniforms?.uTime) mesh.material.uniforms.uTime.value = elapsed;
+      if (mesh?.userData?.uTimeUniform) mesh.userData.uTimeUniform.value = elapsed;
+    }
+    const boat = scene?.userData?.riverBoat, ring = boat?.userData?.rippleMesh, bShad = boat?.userData?.shadowMesh;
+    if (boat && ring) { ring.position.set(boat.position.x, 0.212, boat.position.z); ring.rotation.y = boat.rotation.y; }
+    if (boat && bShad) {
+      const riverBed = scene.userData.waterBodies?.river?.sampleBedY;
+      bShad.position.set(boat.position.x, (riverBed ? riverBed(boat.position.x, boat.position.z) : 0.03) + 0.03, boat.position.z);
+      bShad.rotation.y = boat.rotation.y;
+    }
   }
-
-  /** Transitions all registered bed and surface shaders between Day, Sunset, and Night palettes. */
+  /** Switches every water shader between the Day, Sunset, and Night palettes. */
   static applyAtmosphere(scene, mode = "day") {
-    const p = PALETTES[mode] || PALETTES.day;
+    const p = WATER_PALETTES[mode] || WATER_PALETTES.day;
+    const map = { uBedShallow: "bedShallow", uBedMoss: "bedMoss", uBedDeep: "bedDeep", uCausticColor: "caustic", uScatterShallow: "scatterShallow",
+      uScatterDeep: "scatterDeep", uSkyZenith: "skyZenith", uSkyHorizon: "skyHorizon", uShoreReflect: "shoreReflect", uSunColor: "sunColor", uFogColor: "fog" };
     for (const mesh of scene?.userData?.waterMeshes || []) {
       const u = mesh?.material?.uniforms; if (!u) continue;
-      if (u.uSandColor) { u.uSandColor.value.setHex(p.sand); u.uMossColor.value.setHex(p.moss); u.uDeepBedColor.value.setHex(p.deepBed); u.uCausticColor.value.setHex(p.caustic); }
-      if (u.uShallowTint) { u.uShallowTint.value.setHex(p.shallowTint); u.uDeepTint.value.setHex(p.deepTint); u.uSkyColor.value.setHex(p.sky); }
-      u.uFogColor.value.setHex(p.fog); u.uFogDensity.value = p.fogD; u.uNightMix.value = p.night;
+      for (const [name, key] of Object.entries(map)) if (u[name]) u[name].value.setHex(p[key]);
+      if (u.uFogDensity) u.uFogDensity.value = p.fogD;
+      if (u.uNightMix) u.uNightMix.value = p.night;
+      if (u.uSkyBoost) u.uSkyBoost.value = p.skyBoost;
     }
   }
 }

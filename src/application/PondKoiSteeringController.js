@@ -1,86 +1,94 @@
-import { PondAvoidanceHelper } from "./PondAvoidanceHelper.js";
+import { KoiSwimAnimator } from "./KoiSwimAnimator.js";
+import { FishLeapBehavior } from "./FishLeapBehavior.js";
+import { wrapAngle, steerObstacles, stepFishMotion } from "./FishSteeringHelpers.js";
 
-/**
- * Drives pond-wide random exploration for Koi fish with predictive swerve avoidance
- * and hard colliders against sibling fish, lotus pads, swimming frogs, pavilion, and shoreline.
- */
+export const POND_KOI_DEPTH = { minY: -0.14, maxY: 0.065 };
+const DEPTH = { min: POND_KOI_DEPTH.minY, max: POND_KOI_DEPTH.maxY };
+
+/** Smooth orbit/avoidance steering controller for Koi pond fish without lotus blocking. */
 export class PondKoiSteeringController {
-  /** Initializes independent far-reaching pond goals, speeds, and collider lists. */
-  constructor(carpList, bounds, lotusPads = [], frogs = []) {
-    this.carpList = carpList || []; this.lotusPads = lotusPads || []; this.frogs = frogs || [];
-    this.bounds = bounds || { cx: -3, cz: 51.5, rx: 11.0, rz: 9.0, pavX: -3.5, pavZ: 51.8, pavR: 3.85 };
-    this.states = this.carpList.map((carp, i) => {
-      const yaw = (i / Math.max(1, this.carpList.length)) * Math.PI * 2 + 0.45;
-      const g = PondAvoidanceHelper.pickRandomPondGoal(carp.position.x, carp.position.z, this.bounds, this.lotusPads, 8.0);
-      return { yaw, goalX: g.x, goalZ: g.z, goalTimer: 6.5 + i * 1.1, speed: 1.05 + (i % 3) * 0.22, targetSpeed: 1.25, swimPhase: i * 1.4 };
+  /** Initializes fish states around the pavilion, inner boulders, and parabolic leap scheduler. */
+  constructor(carpList, bounds, lotusPads = [], frogs = [], splashVfx = null) {
+    this.carpList = carpList || []; this.bounds = bounds;
+    this.leaper = new FishLeapBehavior(this.carpList, "pond", bounds?.surfaceY ?? 0.22, splashVfx, { minCd: 5.5, maxCd: 11.0, vyMin: 3.75, vySpan: 0.8, hMin: 1.8, hSpan: 0.45, reach: 2.5 });
+    this.states = this.carpList.map((f, i) => {
+      const a = Math.atan2(f.position.z - bounds.cz, f.position.x - bounds.cx) + 1.1;
+      return { orbitDir: i % 2 === 0 ? 1 : -1, baseSpeed: 0.54 + (i % 4) * 0.07, speed: 0.56, angVel: 0, phase: i * 1.4, targetY: 0.015, depthTimer: 1 + i, gx: bounds.cx + Math.cos(a) * bounds.rx * 0.65, gz: bounds.cz + Math.sin(a) * bounds.rz * 0.65, goalTimer: 2 + i * 0.6 };
     });
   }
 
-  /** Builds predictive obstacle list for Koi index i excluding itself and perched frogs. */
-  buildObstacles(i) {
-    const b = this.bounds, obs = [{ x: b.pavX, z: b.pavZ, guard: b.pavR + 1.4, weight: 7.5 }];
-    for (let j = 0; j < this.carpList.length; j++) if (j !== i) obs.push({ x: this.carpList[j].position.x, z: this.carpList[j].position.z, guard: 2.5, weight: 6.5 });
-    for (const f of this.frogs) if (Math.abs(f.position.y - 0.195) <= 0.05) obs.push({ x: f.position.x, z: f.position.z, guard: 2.2, weight: 7.0 });
-    for (const pad of this.lotusPads) obs.push({ x: pad.x, z: pad.z, guard: (pad.radius || 0.7) + 1.05, weight: 5.5 });
-    return obs;
+  _canLeap(x, z, p) {
+    const b = this.bounds;
+    if (Math.hypot((x - b.cx) / b.rx, (z - b.cz) / b.rz) > 0.78 || Math.hypot(x - b.pavX, z - b.pavZ) < b.pavR + 0.55) return false;
+    if ((b.boulders || []).some(([bx, bz, br]) => Math.hypot(x - bx, z - bz) < br + 0.55) || (x > -5.3 && x < -1.3 && z > 52.5)) return false;
+    return !p || Math.hypot(x - p.x, z - p.z) >= 1.8;
   }
 
-  /** Enforces hard circle separation between all koi, lotus pads, frogs, pavilion, and shore. */
-  resolveHardColliders() {
-    const b = this.bounds;
-    for (let pass = 0; pass < 2; pass++) {
-      for (let i = 0; i < this.carpList.length; i++) {
-        const pi = this.carpList[i].position;
-        for (let j = i + 1; j < this.carpList.length; j++) {
-          const pj = this.carpList[j].position, dx = pi.x - pj.x, dz = pi.z - pj.z, d = Math.hypot(dx, dz);
-          if (d < 0.76) { const u = 0.5 * (0.76 - d) / Math.max(d, 1e-4); pi.x += dx * u; pi.z += dz * u; pj.x -= dx * u; pj.z -= dz * u; }
-        }
-        for (const pad of this.lotusPads) {
-          const minR = (pad.radius || 0.7) + 0.22, dx = pi.x - pad.x, dz = pi.z - pad.z, d = Math.hypot(dx, dz);
-          if (d < minR) { const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0; pi.x = pad.x + ux * minR; pi.z = pad.z + uz * minR; }
-        }
-        for (const f of this.frogs) {
-          if (Math.abs(f.position.y - 0.195) > 0.05) continue;
-          const dx = pi.x - f.position.x, dz = pi.z - f.position.z, d = Math.hypot(dx, dz);
-          if (d < 0.58) { const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0; pi.x = f.position.x + ux * 0.58; pi.z = f.position.z + uz * 0.58; }
-        }
-        const pdx = pi.x - b.pavX, pdz = pi.z - b.pavZ, pd = Math.hypot(pdx, pdz);
-        if (pd < b.pavR + 0.12) { const ux = pdx / (pd || 1), uz = pdz / (pd || 1); pi.x = b.pavX + ux * (b.pavR + 0.12); pi.z = b.pavZ + uz * (b.pavR + 0.12); }
-        const nx = (pi.x - b.cx) / b.rx, nz = (pi.z - b.cz) / b.rz, nd = Math.hypot(nx, nz);
-        if (nd > 0.94) { pi.x = b.cx + (nx / nd) * b.rx * 0.94; pi.z = b.cz + (nz / nd) * b.rz * 0.94; }
+  _pickGoal(st) {
+    const b = this.bounds, bs = b.boulders || [];
+    for (let k = 0; k < 12; k++) {
+      const a = Math.random() * Math.PI * 2, r = 0.46 + Math.random() * 0.36, x = b.cx + Math.cos(a) * b.rx * r, z = b.cz + Math.sin(a) * b.rz * r;
+      if (Math.hypot(x - b.pavX, z - b.pavZ) >= b.pavR + 0.75 && !bs.some(([bx, bz, br]) => Math.hypot(x - bx, z - bz) < br + 0.75)) {
+        st.gx = x; st.gz = z; st.goalTimer = 4.5 + Math.random() * 4.0; return;
       }
     }
   }
 
-  /** Steers all koi freely across the whole pond toward random exploration goals with smooth swerving. */
-  update(dt) {
-    const b = this.bounds;
+  _steer(idx, st, playerPose) {
+    const f = this.carpList[idx], b = this.bounds;
+    const dx = st.gx - f.position.x, dz = st.gz - f.position.z, gLen = Math.hypot(dx, dz) || 1;
+    const v = { x: dx / gLen, z: dz / gLen };
+    const obs = [[b.pavX, b.pavZ, b.pavR + 0.55], ...(b.boulders || []).map(([bx, bz, br]) => [bx, bz, br + 0.45])];
+    steerObstacles(f.position.x, f.position.z, obs, 1.9, st.orbitDir, v);
+    const ex = (f.position.x - b.cx) / b.rx, ez = (f.position.z - b.cz) / b.rz, nr = Math.hypot(ex, ez);
+    if (nr > 0.72) {
+      const t = (nr - 0.72) / 0.22, w = t * t * 6.0, nx = -ex / nr, nz = -ez / nr;
+      v.x += (nx + st.orbitDir * (-nz) * 0.95) * w; v.z += (nz + st.orbitDir * nx * 0.95) * w;
+    }
+    for (let j = 0; j < this.carpList.length; j++) {
+      const o = this.carpList[j], sx = f.position.x - o.position.x, sz = f.position.z - o.position.z, sd = j === idx ? 0 : Math.hypot(sx, sz);
+      if (sd > 0.001 && sd < 1.35) { const w = (1.35 - sd) * 2.4; v.x += (sx / sd) * w; v.z += (sz / sd) * w; }
+    }
+    const px = playerPose ? f.position.x - playerPose.x : 0, pz = playerPose ? f.position.z - playerPose.z : 0, pd = playerPose ? Math.hypot(px, pz) : 99;
+    if (pd > 0.001 && pd < 1.65) { v.x += (px / pd) * 2.5; v.z += (pz / pd) * 2.5; }
+    return { yaw: Math.atan2(v.x, v.z), dart: pd < 1.65 };
+  }
+
+  /** Enforces pavilion, boulder, ellipse shoreline, and sibling separation with inward yaw ease. */
+  resolveHardColliders() {
+    const b = this.bounds, obs = [[b.pavX, b.pavZ, b.pavR], ...(b.boulders || [])];
     for (let i = 0; i < this.carpList.length; i++) {
-      const carp = this.carpList[i], st = this.states[i], pos = carp.position;
-      st.goalTimer -= dt;
-      const gdx = st.goalX - pos.x, gdz = st.goalZ - pos.z, gDist = Math.hypot(gdx, gdz);
-      if (gDist < 2.0 || st.goalTimer <= 0) {
-        const ng = PondAvoidanceHelper.pickRandomPondGoal(pos.x, pos.z, b, this.lotusPads, 8.0);
-        st.goalX = ng.x; st.goalZ = ng.z; st.goalTimer = 7.0 + Math.random() * 5.0;
-        st.targetSpeed = 0.80 + Math.random() * 1.15;
+      if (this.leaper.isLeaping(i)) continue;
+      const f = this.carpList[i];
+      let px = 0, pz = 0;
+      for (const [ox, oz, r] of obs) {
+        const d = Math.hypot(f.position.x - ox, f.position.z - oz) || 0.001;
+        if (d < r) { const s = (r - d) / d; px += (f.position.x - ox) * s; pz += (f.position.z - oz) * s; }
       }
-      const gInv = 1 / Math.max(gDist, 1e-4);
-      const sway = Math.sin(st.swimPhase * 0.22 + i * 1.7) * 0.35;
-      let steerX = gdx * gInv * 1.5 - gdz * gInv * sway, steerZ = gdz * gInv * 1.5 + gdx * gInv * sway;
-      const nx = (pos.x - b.cx) / b.rx, nz = (pos.z - b.cz) / b.rz, nDist = Math.hypot(nx, nz);
-      if (nDist > 0.76) { const p = (nDist - 0.76) * 5.0; steerX -= (nx / (nDist || 1)) * p; steerZ -= (nz / (nDist || 1)) * p; }
-      const av = PondAvoidanceHelper.computeAvoidanceVector(pos, st.yaw, this.buildObstacles(i), 0.95);
-      steerX += av.sx; steerZ += av.sz;
-      const desiredYaw = Math.atan2(steerX, steerZ);
-      const diff = Math.atan2(Math.sin(desiredYaw - st.yaw), Math.cos(desiredYaw - st.yaw));
-      const maxTurn = (av.urgency > 0.25 ? 3.6 : 2.35) * dt;
-      st.yaw += Math.max(-maxTurn, Math.min(maxTurn, diff * Math.min(1, dt * (3.6 + av.urgency * 3.0))));
-      st.speed += (st.targetSpeed - st.speed) * Math.min(1, dt * 1.8);
-      pos.x += Math.sin(st.yaw) * st.speed * dt; pos.z += Math.cos(st.yaw) * st.speed * dt;
-      carp.rotation.y = st.yaw;
-      st.swimPhase += dt * (4.8 + st.speed * 4.4);
-      if (carp.userData.bodyMidPivot) carp.userData.bodyMidPivot.rotation.y = Math.sin(st.swimPhase) * 0.20;
-      if (carp.userData.tailPivot) carp.userData.tailPivot.rotation.y = Math.sin(st.swimPhase - 0.9) * 0.42;
+      f.position.x += px; f.position.z += pz;
+      const ex = (f.position.x - b.cx) / (b.rx * 0.94), ez = (f.position.z - b.cz) / (b.rz * 0.94), er = Math.hypot(ex, ez);
+      if (er > 1) { f.position.x = b.cx + (ex / er) * b.rx * 0.94; f.position.z = b.cz + (ez / er) * b.rz * 0.94; px -= ex; pz -= ez; }
+      if (Math.hypot(px, pz) > 0.001) f.rotation.y += Math.max(-0.009, Math.min(0.009, wrapAngle(Math.atan2(px, pz) - f.rotation.y) * 0.16));
+      for (let j = i + 1; j < this.carpList.length; j++) {
+        const o = this.carpList[j], sx = f.position.x - o.position.x, sz = f.position.z - o.position.z, sd = Math.hypot(sx, sz) || 0.001;
+        if (sd < 0.76) { const h = (0.76 - sd) * 0.5 / sd; f.position.x += sx * h; f.position.z += sz * h; o.position.x -= sx * h; o.position.z -= sz * h; }
+      }
+    }
+  }
+
+  /** Steps all Koi smoothly at clamped frame time with continuous motion and occasional leaps. */
+  update(rawDt, playerPose = null) {
+    const dt = Math.min(rawDt, 0.05);
+    this.leaper.update(dt, (x, z) => this._canLeap(x, z, playerPose));
+    for (let i = 0; i < this.carpList.length; i++) {
+      const f = this.carpList[i], st = this.states[i], leaping = this.leaper.isLeaping(i);
+      if (!leaping) {
+        st.goalTimer -= dt;
+        if (st.goalTimer <= 0 || Math.hypot(st.gx - f.position.x, st.gz - f.position.z) < 1.3) this._pickGoal(st);
+        const { yaw, dart } = this._steer(i, st, playerPose);
+        stepFishMotion(f, st, yaw, dart, 1.15, dt, 2.4);
+      }
+      KoiSwimAnimator.update(f, st, dt, st.speed, st.angVel, DEPTH, leaping);
     }
     this.resolveHardColliders();
   }

@@ -6,6 +6,8 @@ import { PondKoiSteeringController } from "./PondKoiSteeringController.js";
 import { PondFrogBehaviorController } from "./PondFrogBehaviorController.js";
 import { PondSwimVfxController } from "./PondSwimVfxController.js";
 import { RiverWildlifeController } from "./RiverWildlifeController.js";
+import { FishLeapVfxPool } from "./FishLeapVfxPool.js";
+import { PlayerWaterInteractionController } from "./PlayerWaterInteractionController.js";
 import { GlbDistanceCuller } from "./GlbDistanceCuller.js";
 import { BlossomPetalFallSystem } from "../infrastructure/BlossomPetalFallSystem.js";
 import { GlbLanternSwayHook } from "../infrastructure/GlbLanternSwayHook.js";
@@ -26,10 +28,12 @@ export class VillageAnimationSystem {
     this._swayCoords = swayTargets.map((s) => {
       const wp = new THREE.Vector3(); s.updateWorldMatrix(true, false); s.getWorldPosition(wp); return [wp.x, wp.z];
     });
-    this.koiCtrl = new PondKoiSteeringController(carpList, wildlife?.bounds, wildlife?.lotusPads || [], wildlife?.frogs || []);
+    this.fishSplashVfx = scene ? new FishLeapVfxPool(scene) : null;
+    this.koiCtrl = new PondKoiSteeringController(carpList, wildlife?.bounds, wildlife?.lotusPads || [], wildlife?.frogs || [], this.fishSplashVfx);
     this.frogCtrl = new PondFrogBehaviorController(wildlife?.frogs || [], wildlife?.lotusPads || [], wildlife?.bounds, carpList);
     this.swimVfx = scene ? new PondSwimVfxController(scene, carpList, wildlife?.frogs || [], this.frogCtrl) : null;
-    this.riverWildlife = scene ? new RiverWildlifeController(scene) : null;
+    this.riverWildlife = scene ? new RiverWildlifeController(scene, this.fishSplashVfx) : null;
+    this.playerWater = scene ? new PlayerWaterInteractionController(scene) : null;
     this.glbCuller = scene ? new GlbDistanceCuller(scene) : null;
     this.blossomPetals = scene ? new BlossomPetalFallSystem(scene) : null;
   }
@@ -50,12 +54,14 @@ export class VillageAnimationSystem {
     const nearPond = !playerPose || isOverview || Math.hypot(playerPose.x + 8, playerPose.z - 46) <= 62;
     this.setPondVisible(nearPond);
     if (nearPond) {
-      this.koiCtrl.update(deltaSeconds);
+      this.koiCtrl.update(deltaSeconds, playerPose);
       this.frogCtrl.update(deltaSeconds, this.elapsed);
       this.swimVfx?.update(deltaSeconds, this.elapsed);
     }
     const nearRiver = !playerPose || isOverview || Math.hypot(playerPose.x - 46, playerPose.z - 55) <= 68;
-    if (nearRiver) this.riverWildlife?.update(deltaSeconds, this.boat?.userData?.activeWake || null);
+    if (nearRiver) this.riverWildlife?.update(deltaSeconds, this.boat?.userData?.activeWake || null, playerPose);
+    this.fishSplashVfx?.update(deltaSeconds);
+    if (!isOverview) this.playerWater?.update(deltaSeconds, playerPose);
 
     if (this.boat && !this.boat.userData?.isControlled) {
       this.boat.position.y = 0.34 + Math.sin(this.elapsed * 1.8) * 0.05;
