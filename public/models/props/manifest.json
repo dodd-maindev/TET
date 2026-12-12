@@ -15,12 +15,14 @@
       "cullDist": 98
     },
     "village_tree": {
-      "file": "village_tree.glb",
-      "height": 5.8,
-      "scale": [1.05, 1.0, 1.05],
-      "trunkRadius": 1.65,
-      "trunkOffset": [-0.18, 0],
-      "cullDist": 112
+      "file": "small_village_tree.glb",
+      "height": 6.2,
+      "scale": [1.04, 1.0, 1.04],
+      "trunkRadius": 1.35,
+      "trunkOffset": [0, 0],
+      "doubleSided": true,
+      "cullDist": 105,
+      "sunlitBounce": 0.12
     },
     "banyan_tree": {
       "file": "village_tree.glb",
@@ -33,22 +35,24 @@
     "kumquat_pot": {
       "file": "kumquat_tree.glb",
       "height": 2.35,
-      "scale": [1.06, 1.0, 1.12],
+      "scale": [1.0, 1.0, 1.04],
       "trunkRadius": 0.72,
       "castShadow": false,
       "contactShadowRadius": 0.62,
+      "doubleSided": true,
       "cullDist": 46,
-      "sunlitBounce": 0.11
+      "sunlitBounce": 0.12
     },
     "marigold_pot": {
       "file": "marigold_pot.glb",
-      "height": 0.92,
-      "scale": [1.0, 1.0, 1.0],
+      "height": 1.02,
+      "scale": [1.08, 1.0, 1.08],
       "trunkRadius": 0.50,
       "castShadow": false,
       "contactShadowRadius": 0.52,
+      "doubleSided": true,
       "cullDist": 38,
-      "sunlitBounce": 0.12
+      "sunlitBounce": 0.13
     },
     "tet_lantern": {
       "file": "tet_lantern.glb",
@@ -61,6 +65,50 @@
       "cullDist": 56,
       "sunlitBounce": 0.22,
       "nightGlow": 0.92
+    },
+    "bamboo_cluster": {
+      "file": "bamboo_cluster.glb",
+      "height": 6.8,
+      "yOffset": -0.08,
+      "scale": [1.12, 1.0, 1.12],
+      "trunkRadius": 1.35,
+      "doubleSided": true,
+      "cullDist": 68,
+      "sunlitBounce": 0.11
+    },
+    "river_lotus": {
+      "file": "river_lotus.glb",
+      "height": 1.48,
+      "yOffset": -0.14,
+      "scale": [1.0, 1.0, 1.0],
+      "castShadow": false,
+      "receiveShadow": false,
+      "noCollide": true,
+      "doubleSided": true,
+      "cullDist": 72,
+      "sunlitBounce": 0.14
+    },
+    "coconut_tree": {
+      "file": "coconut_tree.glb",
+      "height": 8.8,
+      "yOffset": -0.08,
+      "scale": [1.0, 1.0, 1.0],
+      "trunkRadius": 0.72,
+      "doubleSided": true,
+      "castShadow": true,
+      "cullDist": 118,
+      "sunlitBounce": 0.13
+    },
+    "timber_fence": {
+      "file": "timber_fence.glb",
+      "height": 1.65,
+      "yOffset": 0,
+      "scale": [1.0, 1.0, 1.0],
+      "castShadow": true,
+      "receiveShadow": true,
+      "noCollide": true,
+      "cullDist": 115,
+      "sunlitBounce": 0.10
     }
   }
 }

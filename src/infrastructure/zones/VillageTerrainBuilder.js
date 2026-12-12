@@ -10,6 +10,7 @@ import { VillageFireflySystem } from "../VillageFireflySystem.js";
 import { VillageDayWildlifeSystem } from "../VillageDayWildlifeSystem.js";
 import { VillageRoadNetwork } from "../VillageRoadNetwork.js";
 import { VillageCountrysideBackdropBuilder } from "../VillageCountrysideBackdropBuilder.js";
+import { VillageCoconutBuilder } from "./VillageCoconutBuilder.js";
 
 export const VILLAGE_TREE_COORDS = [
   [-26, -66], [18, -66], [70, -58], [-74, -12], [74, -14],
@@ -37,6 +38,7 @@ export class VillageTerrainBuilder {
     scene.userData.fireflies = new VillageFireflySystem(scene, VILLAGE_TREE_COORDS);
     scene.userData.dayWildlife = new VillageDayWildlifeSystem(scene);
     this.addVillageTrees(scene);
+    VillageCoconutBuilder.populate(scene);
   }
 
   /** Places soft feathered grass meadows beneath gardens, groves, temple grounds, and pond banks. */

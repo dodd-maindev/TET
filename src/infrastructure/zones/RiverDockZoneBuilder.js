@@ -5,6 +5,7 @@ import { ContactShadowFactory } from "../ContactShadowFactory.js";
 import { CarpFishFactory } from "../CarpFishFactory.js";
 import { WaterDecorFactory } from "./WaterDecorFactory.js";
 import { RiverBoatFactory } from "./RiverBoatFactory.js";
+import { RiverLotusBuilder } from "./RiverLotusBuilder.js";
 
 /** Full winding countryside river polygon (world XZ) flowing past east/south village edges. */
 export const WORLD_RIVER_POLY = [
@@ -34,6 +35,7 @@ export class RiverDockZoneBuilder {
       const rock = WaterDecorFactory.createMossyBoulder(1.12 + (i % 2) * 0.25, 20 + i);
       rock.position.set(rx, 0.22, rz); dockZone.add(rock);
     });
+    RiverLotusBuilder.populate(dockZone);
 
     const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 7.8), archFactory.woodMaterial);
     pier.position.set(-1.5, 0.42, 3.0); pier.rotation.y = -0.35; pier.castShadow = true; pier.receiveShadow = true;

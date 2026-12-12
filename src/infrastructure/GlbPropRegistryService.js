@@ -37,7 +37,7 @@ export class GlbPropRegistryService {
   }
 
   /** Scales to target height, centers X/Z, rests bottom on y=0+yOffset, disables tree self-shadowing, and fixes materials. */
-  static normalizeTemplate(root, { height = 1.0, yOffset = 0, scale = [1, 1, 1], rotY = 0, castShadow = true, receiveShadow, trunkRadius = 0, trunkOffset = [0, 0], noCollide = false, keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, cullDist = 0, contactShadowRadius = 0 } = {}) {
+  static normalizeTemplate(root, { height = 1.0, yOffset = 0, scale = [1, 1, 1], rotY = 0, castShadow = true, receiveShadow, trunkRadius = 0, trunkOffset = [0, 0], noCollide = false, keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, doubleSided = false, cullDist = 0, contactShadowRadius = 0 } = {}) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root), size = new THREE.Vector3(), center = new THREE.Vector3();
     box.getSize(size); box.getCenter(center);
@@ -51,7 +51,7 @@ export class GlbPropRegistryService {
       o.receiveShadow = shouldReceiveShadow; o.userData.noBatch = true;
       if (!o.castShadow) o.userData.noCastShadow = true;
       if (trunkRadius > 0 || noCollide) o.userData.noCollide = true;
-      o.material = GlbMaterialOptimizer.toFastMaterial(o.material, { keepMetal, sunlitBounce, liftDarkBark, nightGlow });
+      o.material = GlbMaterialOptimizer.toFastMaterial(o.material, { keepMetal, sunlitBounce, liftDarkBark, nightGlow, doubleSided });
     });
     const wrapper = new THREE.Group(), pivot = new THREE.Group();
     pivot.add(root);

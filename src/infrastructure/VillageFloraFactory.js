@@ -69,7 +69,9 @@ export class VillageFloraFactory {
   }
 
   /** Creates a realistic cluster of tall bamboo stalks with unflipped painted leaf cards. */
-  static createBambooCluster(stalkCount = 10) {
+  static createBambooCluster(stalkCount = 10, scale = 1) {
+    const glb = GlbPropRegistryService.createClone("bamboo_cluster", scale);
+    if (glb) return glb;
     const cluster = new THREE.Group();
     const stalkMat = new THREE.MeshLambertMaterial({ color: 0x5c964c });
     const leafMat = new THREE.MeshLambertMaterial({ map: OrganicTreeHelper.createBambooLeafTexture(), alphaTest: 0.35, side: THREE.DoubleSide });

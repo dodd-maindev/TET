@@ -51,10 +51,10 @@ export class GlbMaterialOptimizer {
   }
 
   /** Converts PBR material (including trimesh default metalness=1) to lush botanical Half-Lambert MeshLambertMaterial. */
-  static toFastMaterial(mat, { keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0 } = {}) {
+  static toFastMaterial(mat, { keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, doubleSided = false } = {}) {
     if (!mat || Array.isArray(mat) || (keepMetal && (mat.metalness ?? 0) > 0.15)) return mat;
     if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 2; }
-    const key = `${mat.uuid}:${sunlitBounce}:${liftDarkBark ? 1 : 0}:${nightGlow}`;
+    const key = `${mat.uuid}:${sunlitBounce}:${liftDarkBark ? 1 : 0}:${nightGlow}:${doubleSided ? 1 : 0}`;
     if (this._lambertCache.has(key)) return this._lambertCache.get(key);
     const l = new THREE.MeshLambertMaterial({
       color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
@@ -63,7 +63,7 @@ export class GlbMaterialOptimizer {
       emissiveMap: mat.map || null, emissiveIntensity: mat.map ? sunlitBounce : (mat.emissiveIntensity ?? 1),
       vertexColors: Boolean(mat.vertexColors), flatShading: false,
       transparent: Boolean(mat.transparent), opacity: mat.opacity ?? 1,
-      alphaTest: mat.alphaTest ?? 0, side: THREE.FrontSide,
+      alphaTest: mat.alphaTest ?? 0, side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
     });
     if (liftDarkBark && mat.map) {
       l.onBeforeCompile = (sh) => {

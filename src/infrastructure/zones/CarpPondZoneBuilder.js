@@ -6,6 +6,7 @@ import { ContactShadowFactory } from "../ContactShadowFactory.js";
 import { WaterDecorFactory } from "./WaterDecorFactory.js";
 import { LotusPavilionFactory } from "./LotusPavilionFactory.js";
 import { PondFrogFactory } from "./PondFrogFactory.js";
+import { RiverLotusBuilder } from "./RiverLotusBuilder.js";
 
 /**
  * Builds the widened 28m x 24m Lotus Carp Pond with ornate open-air Chua Sen pavilion,
@@ -24,6 +25,7 @@ export class CarpPondZoneBuilder {
     TetWaterShaderFactory.registerWaterMesh(scene, surfMesh, "pond");
 
     const lotusPads = this.addRocksAndLotus(pondZone);
+    RiverLotusBuilder.populatePond(pondZone);
     WaterDecorFactory.populateUnderwaterBed(pondZone, [0, 0.2], 10.6, 3);
 
     const pavilion = LotusPavilionFactory.createPavilion(archFactory, lanternLights, swayTargets);
