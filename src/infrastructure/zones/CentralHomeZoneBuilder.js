@@ -50,9 +50,10 @@ export class CentralHomeZoneBuilder {
     const backWall = archFactory.createBrickWall(15.2, 1.3); backWall.position.set(0, 0.05, -6.7); group.add(backWall);
     for (const side of [-1, 1]) {
       const sideWall = archFactory.createBrickWall(13.4, 1.25); sideWall.rotation.y = Math.PI / 2; sideWall.position.set(side * 7.5, 0.05, 0); group.add(sideWall);
-      const frontSeg = archFactory.createBrickWall(5.2, 1.2); frontSeg.position.set(side * 4.9, 0.05, 6.7); group.add(frontSeg);
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.70, 0.6), archFactory.brickWallMaterial); post.position.set(side * 1.9, 1.35, 6.7); group.add(post);
+      const frontSeg = archFactory.createBrickWall(5.6, 1.25); frontSeg.position.set(side * 4.7, 0.05, 6.7); group.add(frontSeg);
+      const post = new THREE.Mesh(archFactory.createBrickBoxGeo(0.6, 2.70, 0.6), archFactory.brickWallMaterial); post.position.set(side * 1.9, 1.35, 6.7); group.add(post);
     }
+    archFactory.addBrickCornerPillars(group, [[-7.5, -6.7], [7.5, -6.7], [-7.5, 6.7], [7.5, 6.7]], 0.05, 1.25);
     const gateRoof = archFactory.createCurvedRoof(4.6, 1.8, 1.0, 1); gateRoof.position.set(0, 2.74, 6.7); group.add(gateRoof);
     const gateSign = TetArchitectureDecorFactory.createPaintedSignboard("CHÚC MỪNG NĂM MỚI", 3.15, 0.48);
     gateSign.position.set(0, 2.46, 7.03); group.add(gateSign);

@@ -19,6 +19,8 @@ export class PlayerCameraRig {
     this.overviewBlend = 0;
     this.roomBounds = null;
     this.occluderMeshes = [];
+    this.outdoorCameraCollider = null;
+    this.indoorCameraCollider = null;
     this.raycaster = new THREE.Raycaster();
     this.allowPointerLock = true;
     this.isInputLocked = false;
@@ -26,6 +28,7 @@ export class PlayerCameraRig {
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
     this._pivot = new THREE.Vector3(); this._dir = new THREE.Vector3(); this._negDir = new THREE.Vector3();
+    this._desiredPos = new THREE.Vector3(); this._armVec = new THREE.Vector3();
     this._thirdPos = new THREE.Vector3(); this._thirdLook = new THREE.Vector3(); this._look = new THREE.Vector3();
     this._moveFwd = new THREE.Vector3(); this._moveRight = new THREE.Vector3(); this._moveOut = new THREE.Vector3();
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
@@ -115,16 +118,27 @@ export class PlayerCameraRig {
 
     const pivot = this._pivot.set(playerPos.x, playerPos.y + 1.38, playerPos.z);
     const dir = this._dir.set(0, 0, -1).applyEuler(this._euler.set(this.pitch, this.yaw, 0, "YXZ"));
-    let allowedDist = this.currentDistance;
-    if (this.occluderMeshes.length > 0) {
-      this.raycaster.set(pivot, this._negDir.copy(dir).negate());
-      this.raycaster.far = this.currentDistance + 0.25;
+    const negDir = this._negDir.copy(dir).negate();
+    this._desiredPos.copy(pivot).addScaledVector(negDir, this.currentDistance);
+    this._desiredPos.y = Math.max(playerPos.y + 0.45, this._desiredPos.y);
+    this._armVec.subVectors(this._desiredPos, pivot);
+    const armLen = Math.max(0.001, this._armVec.length());
+    const armDir = this._armVec.divideScalar(armLen);
+    let allowedDist = armLen;
+    if (this.roomBounds && this.indoorCameraCollider) {
+      allowedDist = this.indoorCameraCollider.resolveRayDistance(pivot, armDir, armLen, 0.52);
+    } else if (this.occluderMeshes.length > 0) {
+      this.raycaster.set(pivot, armDir);
+      this.raycaster.far = armLen + 0.25;
       const hits = this.raycaster.intersectObjects(this.occluderMeshes, false);
       if (hits.length > 0) allowedDist = Math.max(0.58, hits[0].distance - 0.26);
+    } else if (!this.roomBounds && this.outdoorCameraCollider && this.overviewBlend < 0.08) {
+      allowedDist = this.outdoorCameraCollider.resolveRayDistance(pivot, armDir, armLen, 0.58);
     }
-    const pullRate = allowedDist < this.effectiveDistance ? 24 : 7;
-    this.effectiveDistance += (allowedDist - this.effectiveDistance) * Math.min(1, dt * pullRate);
-    const thirdPos = this._thirdPos.copy(pivot).addScaledVector(dir, -this.effectiveDistance);
+    this.effectiveDistance = Math.min(this.effectiveDistance, armLen);
+    if (allowedDist < this.effectiveDistance) this.effectiveDistance = allowedDist;
+    else this.effectiveDistance += (allowedDist - this.effectiveDistance) * Math.min(1, dt * 6.0);
+    const thirdPos = this._thirdPos.copy(pivot).addScaledVector(armDir, this.effectiveDistance);
     thirdPos.y = Math.max(playerPos.y + 0.45, thirdPos.y);
     if (this.roomBounds) {
       thirdPos.x = Math.max(this.roomBounds.minX, Math.min(this.roomBounds.maxX, thirdPos.x));

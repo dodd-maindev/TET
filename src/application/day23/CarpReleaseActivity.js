@@ -47,16 +47,16 @@ export class CarpReleaseActivity {
     tetSfx.play("carp_splash");
     const fx = CarpReleasePropBuilder.spawnLeapEffect(this.propGroup, idx);
     this.leaping.push(fx.leap); this.ripples.push(fx.ripple);
-    const ecoBtn = { label: i18n.pick("♻️ Cất túi vào làn", "♻️ Pack bag home"), onClick: () => this.packEcoBag() };
-    this.hud.show(this.releasedCount < 3 ? i18n.pick(`🐟 Chú cá thứ ${this.releasedCount} đã xuống sông! Nghiêng tiếp (${this.releasedCount}/3)`, `🐟 Carp #${this.releasedCount} swam free! Keep tilting (${this.releasedCount}/3)`) : i18n.pick("♻️ Cá đã xuống sông! Chạm túi tre hoặc bấm nút để cất gọn", "♻️ Carp released! Tap basket or press button to pack bag"), (this.releasedCount / 3) * 85, this.releasedCount < 3 ? this.getTiltBtn() : ecoBtn);
+    const ecoBtn = { label: i18n.pick("🧺 Cất chậu đồng mang về", "🧺 Pack brass basin home"), onClick: () => this.packEcoBag() };
+    this.hud.show(this.releasedCount < 3 ? i18n.pick(`🐟 Chú cá thứ ${this.releasedCount} đã xuống sông! Nghiêng tiếp (${this.releasedCount}/3)`, `🐟 Carp #${this.releasedCount} swam free! Keep tilting (${this.releasedCount}/3)`) : i18n.pick("🧺 Cá đã xuống sông! Chạm làn tre hoặc bấm nút cất chậu đồng mang về", "🧺 Carp released! Tap basket or press button to pack brass basin home"), (this.releasedCount / 3) * 85, this.releasedCount < 3 ? this.getTiltBtn() : ecoBtn);
     if (this.releasedCount >= 3) { this.phase = "eco"; this.ecoBag.visible = true; }
   }
-  /** Packs the plastic carp bag cleanly into the bamboo basket and awards eco bonus. */
+  /** Packs the empty brass basin cleanly into the bamboo basket to carry back home. */
   packEcoBag() {
     if (!this.isActive || this.phase !== "eco" || this.tuckT >= 0) return;
-    day23State.bagPackedHome = true; this.tuckT = 0; this.ecoBag.visible = false; tetSfx.play("market_pick");
-    tetClockService.awardBonus("d23-eco-bag", 1, "Thả cá văn minh, không xả túi nilon", "Eco-friendly carp release");
-    this.hud.show(i18n.pick("✨ Đã cất gọn túi vào làn mang về, giữ sông quê xanh sạch!", "✨ Packed bag into basket — river kept spotless!"), 100);
+    day23State.bagPackedHome = true; this.tuckT = 0; this.ecoBag.visible = false; this.basin.visible = false; tetSfx.play("market_pick");
+    tetClockService.awardBonus("d23-eco-bag", 1, "Giữ sạch bờ sông, cất chậu đồng gọn gàng", "Kept riverbank spotless, packed brass basin");
+    this.hud.show(i18n.pick("✨ Đã cất chậu đồng vào làn mang về, giữ bờ sông quê xanh sạch!", "✨ Packed the brass basin away — riverbank kept spotless!"), 100);
   }
   /** Checks 3D raycast tap against the eco basket using actual canvas viewport coordinates. */
   handleEcoClick(e) {

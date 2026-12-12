@@ -74,10 +74,21 @@ export class FlowerBetelBuilder {
       if (isWilted) head.rotation.set(0.58, fx * 2, 0.48); else head.rotation.x = 0.25;
       g.add(head);
     }
-    if (isLush) {
-      const wingMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.45 });
-      const pithMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.65 });
-      for (const bx of [-0.09, 0.0, 0.09]) { const bt = this.createPhoenixBetel(leafMat, wingMat, pithMat); bt.position.set(bx, 0.032, 0.135); bt.rotation.y = -bx * 2.2; g.add(bt); }
+    return g;
+  }
+
+  /** Creates a crimson-lacquer ceremonial betel dish (coi trau tem canh phuong) without marigolds. */
+  static createBetelTrayOnly() {
+    const g = new THREE.Group();
+    const dishMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.35 }), goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.3 });
+    const leafMat = new THREE.MeshStandardMaterial({ map: MarketTextureFactory.getLeafVeinTexture("#15803d", "#4ade80"), roughness: 0.5, side: THREE.DoubleSide });
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.45 }), pithMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.65 });
+    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.14, 0.036, 20), dishMat); dish.position.y = 0.018;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.010, 6, 22), goldMat); rim.rotation.x = Math.PI / 2; rim.position.y = 0.036;
+    g.add(dish, rim);
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * Math.PI * 2 + 0.3, bt = this.createPhoenixBetel(leafMat, wingMat, pithMat);
+      bt.scale.setScalar(1.25); bt.position.set(Math.cos(a) * 0.075, 0.042, Math.sin(a) * 0.075); bt.rotation.y = -a; g.add(bt);
     }
     return g;
   }

@@ -15,9 +15,10 @@ export class VrmCharacterLoader {
   /**
    * Loads a VRM file, optimizes geometry, enables shadows, and returns the VRM instance.
    * @param {string} url
+   * @param {boolean} [castDynamicShadow=false]
    * @returns {Promise<import("@pixiv/three-vrm").VRM>}
    */
-  async load(url) {
+  async load(url, castDynamicShadow = false) {
     const gltf = await this.gltfLoader.loadAsync(url);
     const vrm = gltf.userData.vrm;
     VRMUtils.removeUnnecessaryVertices(gltf.scene);
@@ -28,7 +29,8 @@ export class VrmCharacterLoader {
     const calibrated = new Set();
     vrm.scene.traverse((obj) => {
       if (!obj.isMesh) return;
-      obj.castShadow = false; obj.receiveShadow = true; obj.frustumCulled = false;
+      obj.userData.isDynamicCharacterShadow = true;
+      obj.castShadow = Boolean(castDynamicShadow); obj.receiveShadow = true; obj.frustumCulled = false;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
         if (!mat || calibrated.has(mat)) continue;

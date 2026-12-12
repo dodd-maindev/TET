@@ -5,6 +5,7 @@ import { day23State } from "../../domain/day23/Day23StateService.js";
 import { Day23CayNeuFactory } from "./Day23CayNeuFactory.js";
 import { Day23PhotographerPropsBuilder } from "./Day23PhotographerPropsBuilder.js";
 import { Day23RiverLitterSpawner } from "./Day23RiverLitterSpawner.js";
+import { Day23JossBurnerFactory } from "./Day23JossBurnerFactory.js";
 
 const PINWHEEL_SPOTS = [[-56.0, -34.0], [14.0, -45.5], [42.0, -18.0], [34.0, 22.0], [-26.0, 29.0], [-50.0, 27.0], [12.0, 38.0], [-15.5, -33.5]];
 
@@ -41,13 +42,12 @@ export class Day23VillagePropsFactory {
 
     const makeCarpet = (x, y, z) => { const m = Day23PhotographerPropsBuilder.createPoseCarpet(); m.position.set(x, y, z); m.visible = true; root.add(m); return m; };
     const photoSpots = [
-      { id: "gate", vi: "Cổng Làng nắng sớm", en: "Sunlit Village Gate", ring: makeCarpet(-3.45, 0.06, -55.6), posePos: [-3.45, 0.06, -55.6], poseYaw: -0.12, x: -3.45, z: -55.6, tripodPos: [-4.0, 0.06, -51.4], tripodYaw: 3.01, npcPos: [-3.35, 0.06, -50.85], npcYaw: -2.95, easelPos: [-2.35, 0.06, -51.4], easelYaw: -0.4, shotCam: [-4.0, 1.56, -51.55], shotLook: [-3.85, 1.95, -60.0] },
-      { id: "market", vi: "Cổng Chợ Tết nhộn nhịp", en: "Bustling Tet Market Gate", ring: makeCarpet(-39.1, 0.075, 6.75), posePos: [-39.1, 0.075, 6.75], poseYaw: 1.48, x: -39.1, z: 6.75, tripodPos: [-35.0, 0.06, 6.55], tripodYaw: -1.52, npcPos: [-34.42, 0.06, 5.92], npcYaw: -1.45, easelPos: [-36.6, 0.06, 5.10], easelYaw: 1.85, shotCam: [-35.15, 1.56, 6.55], shotLook: [-42.2, 1.82, 7.55] },
+      { id: "market", vi: "Cổng Chợ Tết", en: "Tet Market Gate", ring: makeCarpet(-39.1, 0.075, 6.75), posePos: [-39.1, 0.075, 6.75], poseYaw: 1.48, x: -39.1, z: 6.75, tripodPos: [-35.0, 0.06, 6.55], tripodYaw: -1.52, npcPos: [-34.42, 0.06, 5.92], npcYaw: -1.45, easelPos: [-36.6, 0.06, 5.10], easelYaw: 1.85, shotCam: [-35.15, 1.56, 6.55], shotLook: [-42.2, 1.82, 7.55] },
       { id: "pond", vi: "Ao Cá & Thủy Đình", en: "Carp Pond & Pavilion", ring: makeCarpet(-3.55, 0.61, 42.3), posePos: [-3.55, 0.61, 42.3], poseYaw: Math.PI, x: -3.55, z: 42.3, tripodPos: [-4.25, 0.05, 37.7], tripodYaw: 0.15, npcPos: [-4.90, 0.05, 37.25], npcYaw: 0.22, easelPos: [-5.65, 0.05, 37.85], easelYaw: 0.45, shotCam: [-4.20, 1.68, 37.85], shotLook: [-3.52, 1.72, 49.5] },
     ];
-    const cayNeu = Day23CayNeuFactory.build(root);
+    const cayNeu = Day23CayNeuFactory.build(root), jossBurner = Day23JossBurnerFactory.build(root);
     root.visible = false; scene.add(root);
-    return { root, litter, releasedCarp, bambooStalks, banyanLeaves, shrineBroom, droppedPinwheel, pinwheelSpot: { x: px, z: pz }, homePinwheel, photoSpots, cayNeu };
+    return { root, litter, releasedCarp, bambooStalks, banyanLeaves, shrineBroom, droppedPinwheel, pinwheelSpot: { x: px, z: pz }, homePinwheel, photoSpots, cayNeu, jossBurner };
   }
 
   /** Builds knotted plastic bag / bottle river litter with golden floating ring. */

@@ -9,10 +9,10 @@ export class DinnerFeastConfig {
   static getDishes() {
     const p = (vi, en) => i18n.pick(vi, en);
     return [
-      { id: "pork", name: p("Thịt kho tàu", "Braised Pork"), x: 7.32, z: 1.65, color: 0xb45309 },
+      { id: "pork", name: p("Thịt kho tiêu", "Pepper Braised Pork"), x: 7.32, z: 1.65, color: 0xb45309 },
       { id: "soup", name: p("Canh măng nóng", "Bamboo Shoot Soup"), x: 7.70, z: 1.80, color: 0xf59e0b },
       { id: "nem", name: p("Nem rán giòn", "Crispy Spring Rolls"), x: 8.08, z: 1.68, color: 0xd97706 },
-      { id: "banh", name: p("Bánh chưng xanh", "Square Tet Cake"), x: 8.02, z: 2.05, color: 0x4d7c0f },
+      { id: "banh", name: p("Giò lụa thơm", "Vietnamese Pork Roll"), x: 8.02, z: 2.05, color: 0xfde68a },
     ];
   }
 
@@ -20,10 +20,10 @@ export class DinnerFeastConfig {
   static getBowls() {
     const p = (vi, en) => i18n.pick(vi, en);
     return [
-      { id: "grandpa", label: p("Bát Ông", "Grandpa"), x: 7.08, z: 1.80, npcIdx: 2, line: p("Ông cười hiền: \"Ông cảm ơn cháu! Miếng này mềm ngon lắm!\"", "Grandpa smiles warmly: \"Thank you, dear! This is so tender and delicious!\"") },
-      { id: "grandma", label: p("Bát Bà", "Grandma"), x: 8.32, z: 1.80, npcIdx: 1, line: p("Bà gật gù: \"Cháu khéo quá, con cũng gắp ăn nhiều vào nhé!\"", "Grandma nods happily: \"How thoughtful — make sure you eat plenty too!\"") },
-      { id: "dad", label: p("Bát Bố", "Dad"), x: 7.25, z: 1.35, npcIdx: 3, line: p("Bố gật đầu vui vẻ: \"Cảm ơn con! Ăn mạnh vào cho có sức mai đón Tết nhé!\"", "Dad grins: \"Thanks! Eat up so you have energy for tomorrow's Tet preparations!\"") },
-      { id: "mom", label: p("Bát Mẹ", "Mom"), x: 8.15, z: 1.35, npcIdx: 0, line: p("Mẹ mỉm cười: \"Cả năm mẹ chỉ mong bữa cơm đông đủ thế này thôi!\"", "Mom smiles softly: \"All year long, this reunion dinner is all I wished for!\"") },
+      { id: "grandpa", label: p("Bát Ông", "Grandpa"), x: 7.08, z: 1.80, npcIdx: 2, line: p("Ông cười hiền: \"Ừ ông cảm ơn, ngon lắm cháu ạ!\"", "Grandpa smiles: \"Thanks, dear—it's so tender!\"") },
+      { id: "grandma", label: p("Bát Bà", "Grandma"), x: 8.32, z: 1.80, npcIdx: 1, line: p("Bà gật gù: \"Khéo quá, cháu cũng tự gắp ăn thật nhiều vào nhé!\"", "Grandma nods: \"Eat plenty yourself too, dear!\"") },
+      { id: "dad", label: p("Bát Bố", "Dad"), x: 7.25, z: 1.35, npcIdx: 3, line: p("Bố cười bảo: \"Cảm ơn con! Ăn no đi mai còn dậy sớm đi chợ với mẹ.\"", "Dad grins: \"Thanks! Eat up for tomorrow's morning market.\"") },
+      { id: "mom", label: p("Bát Mẹ", "Mom"), x: 8.15, z: 1.35, npcIdx: 0, line: p("Mẹ mỉm cười: \"Cả năm chỉ mong bữa cơm đủ mặt thế này thôi con ạ.\"", "Mom smiles: \"A full family table is all I wished for all year.\"") },
     ];
   }
 

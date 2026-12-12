@@ -17,7 +17,7 @@ export class VillageGateZoneBuilder {
       const h = Math.abs(x) < 3.0 ? 5.2 : 3.8;
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 1.3), archFactory.stoneMaterial);
       plinth.position.set(x, 0.55, 0); gate.add(plinth);
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.05, h, 1.05), archFactory.brickWallMaterial);
+      const pillar = new THREE.Mesh(archFactory.createBrickBoxGeo(1.05, h, 1.05), archFactory.brickWallMaterial);
       pillar.position.set(x, 0.35 + h / 2, 0); pillar.castShadow = true; gate.add(pillar);
     }
 

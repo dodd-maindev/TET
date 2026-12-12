@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { MeadowBoundaryMask } from "./MeadowBoundaryMask.js";
 import { InteractiveGrassMaterialFactory } from "./InteractiveGrassMaterialFactory.js";
 import { MeadowGeometryFactory } from "./MeadowGeometryFactory.js";
+import { VillageOpenLawnGrassBuilder } from "./VillageOpenLawnGrassBuilder.js";
 
 const TURF_COLORS = [0x6b9440, 0x5c823a, 0x56803c, 0x628f3d];
 const FLOWER_COLORS = [[0xf472b6, 0xfacc15], [0xfef3c7, 0xfde047], [0xf8fafc, 0xe2e8f0], [0xfef08a, 0xffffff]];
-const MAX_ZONE_TURF = 5500, MAX_FLOWERS = 1800;
+const MAX_ZONE_TURF = 5500, MAX_FLOWERS = 2600;
 
 /** Renders dense frustum-culled per-meadow 3D turf + wildflowers with snug footstep bending. */
 export class InteractiveGrassSystem {
@@ -24,13 +25,15 @@ export class InteractiveGrassSystem {
     this.flowerMesh = new THREE.InstancedMesh(MeadowGeometryFactory.createFlowerGeometry(), flwBuilt.material, MAX_FLOWERS);
     this.flowerMesh.receiveShadow = false; this.flowerMesh.frustumCulled = true; this.flowerMesh.userData.noCollide = true;
     this.placedPoints = []; this.zoneCounts = [0, 0, 0, 0]; this.flowerCount = 0; this.zoneBoxes = []; this._p3 = new THREE.Vector3(); this.fadeRange = [34, 50];
-    this.scatterMeadows(isMob ? 0.76 : 0.66); this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
+    this.scatterMeadows(isMob ? 0.96 : 0.82);
+    const open = VillageOpenLawnGrassBuilder.buildQuadrantTurf({ turfGeo, turfMat: turfBuilt.material, flowerMesh: this.flowerMesh, flowerStartIdx: this.flowerCount, maxFlowers: MAX_FLOWERS, step: isMob ? 0.98 : 0.84 });
+    this.turfMeshes.push(...open.meshes); this.zoneCounts.push(...open.counts); this.zoneBoxes.push(...open.boxes); this.flowerCount = open.flowerCount; this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
     scene.add(...this.turfMeshes, this.flowerMesh);
   }
   /** Adjusts active turf/wildflower instance counts and fade distances for quality presets. */
   setQuality(density = 1.0, fadeStart = 34, fadeEnd = 50) {
     const d = Math.max(0.2, Math.min(1, density));
-    for (let z = 0; z < 4; z += 1) this.turfMeshes[z].count = Math.round((this.fullZoneCounts?.[z] || 0) * d);
+    for (let z = 0; z < this.turfMeshes.length; z += 1) this.turfMeshes[z].count = Math.round((this.fullZoneCounts?.[z] || 0) * d);
     this.flowerMesh.count = Math.round((this.fullFlowerCount || 0) * d); this.fadeRange = [fadeStart, fadeEnd];
   }
   /** Populates stratified jittered grid tufts per zone with exact bounding spheres & wildflower clusters. */
@@ -47,7 +50,7 @@ export class InteractiveGrassSystem {
           if (MeadowBoundaryMask.getZoneIndex(x, z, 0.12) !== zId) continue;
           const nearEdge = MeadowBoundaryMask.isNearBorder(x, z, zId);
           dummy.position.set(x, 0.02, z); dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-          const s = 0.88 + rand() * 0.44, hMul = nearEdge ? 0.52 + rand() * 0.20 : 0.78 + rand() * 0.42;
+          const s = 0.86 + rand() * 0.42, hMul = 0.66 + rand() * 0.42;
           dummy.scale.set(s, s * hMul, s); dummy.updateMatrix();
           tMesh.setMatrixAt(tIdx, dummy.matrix); zBox.expandByPoint(p.set(x, 0.3, z));
           col.setHex(TURF_COLORS[zId]).offsetHSL((rand() - 0.5) * 0.03, (rand() - 0.5) * 0.06, (rand() - 0.5) * 0.07);
@@ -66,14 +69,13 @@ export class InteractiveGrassSystem {
     this.flowerMesh.boundingBox = fBox; this.flowerMesh.boundingSphere = fBox.getBoundingSphere(new THREE.Sphere());
     this.flowerMesh.instanceMatrix.needsUpdate = true; if (this.flowerMesh.instanceColor) this.flowerMesh.instanceColor.needsUpdate = true;
   }
-
   /** Advances wind, GPU distance culling, and tight boot-accurate player/NPC parting trails. */
   update(dt, playerPose = null, isOverview = false, npcs = null) {
     this.turfUni.uTime.value += dt; this.flowerUni.uTime.value = this.turfUni.uTime.value;
     const fs = isOverview ? 115.0 : this.fadeRange[0], fe = isOverview ? 155.0 : this.fadeRange[1];
     this.turfUni.uFadeStart.value = fs; this.flowerUni.uFadeStart.value = fs;
     this.turfUni.uFadeEnd.value = fe; this.flowerUni.uFadeEnd.value = fe;
-    for (let z = 0; z < 4; z += 1) this.turfMeshes[z].visible = isOverview || !playerPose || !this.zoneBoxes[z] || this.zoneBoxes[z].distanceToPoint(this._p3.set(playerPose.x, 0.2, playerPose.z)) <= fe + 2;
+    for (let z = 0; z < this.turfMeshes.length; z += 1) this.turfMeshes[z].visible = isOverview || !playerPose || !this.zoneBoxes[z] || this.zoneBoxes[z].distanceToPoint(this._p3.set(playerPose.x, 0.2, playerPose.z)) <= fe + 2;
     this.flowerMesh.visible = this.turfMeshes.some((m) => m.visible);
     for (let i = 4; i < 16; i += 1) if (this.trails[i].w > 0) this.trails[i].w = Math.max(0, this.trails[i].w - dt * 0.75);
     if (!playerPose) { for (let i = 0; i < 4; i += 1) this.trails[i].w = 0; return; }

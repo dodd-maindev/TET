@@ -39,9 +39,9 @@ export class VillageNpcManager {
     });
   }
 
-  /** Spawns Ba, Me, and a strolling village Neighbor walking naturally along the lane near Nha Bac Ca. */
+  /** Spawns Bo, Me, and a strolling village Neighbor walking naturally along the lane near Nha Bac Ca. */
   spawnParents() {
-    this.dad = new NpcCharacterAgent({ id: "dad", name: "Ba", role: "dad", homePos: [3.2, 0.1, -3.5], greetPos: [1.3, 0.1, -5.2], optionalVrmUrl: "/models/npc_dad.vrm", scene: this.scene });
+    this.dad = new NpcCharacterAgent({ id: "dad", name: "Bố", role: "dad", homePos: [3.2, 0.1, -3.5], greetPos: [1.3, 0.1, -5.2], optionalVrmUrl: "/models/npc_dad.vrm", scene: this.scene });
     this.mom = new NpcCharacterAgent({ id: "mom", name: "Mẹ", role: "mom", homePos: [-1.4, 0.1, -2.0], greetPos: [-1.1, 0.1, -5.0], optionalVrmUrl: "/models/npc_mom.vrm", scene: this.scene });
     this.neighbor = new NpcCharacterAgent({ id: "neighbor-22", name: "Bác Hàng Xóm", role: "grandpa", propType: "none", homePos: [11.5, 0.0, -35.0], greetPos: [11.5, 0.0, -35.0], scene: this.scene });
     this.neighborStroll = [[11.5, -35.0], [2.4, -36.5], [1.0, -24.5], [-10.5, -23.0]];
@@ -108,7 +108,7 @@ export class VillageNpcManager {
       if (closest.id === "neighbor-22") {
         this.dialogue.setPrompt(i18n.pick("Chào hỏi Bác Hàng Xóm", "Greet the Village Neighbor"));
       } else {
-        this.dialogue.setPrompt(!this.hasCompletedReunion ? i18n.pick("Chào Ba Mẹ trở về nhà ăn Tết", "Greet parents on homecoming") : `${i18n.pick("Trò chuyện với", "Talk to")} ${closest.name}`);
+        this.dialogue.setPrompt(!this.hasCompletedReunion ? i18n.pick("Chào Bố Mẹ trở về nhà ăn Tết", "Greet parents on homecoming") : `${i18n.pick("Trò chuyện với", "Talk to")} ${closest.name}`);
       }
       return;
     }

@@ -54,6 +54,7 @@ export class CommunalHouseZoneBuilder {
       const fc = TetArchitectureDecorFactory.createFirecrackerString(swayTargets);
       fc.position.set(side * 5.2, 3.8, -1.0); zone.add(fc);
     }
+    archFactory.addBrickCornerPillars(zone, [[-12.0, -11.0], [12.0, -11.0], [-12.0, 11.0], [12.0, 11.0]], 0.08, 1.5);
   }
 
   /** Adds the festival drum under a miniature stand and colorful 5-color flags. */

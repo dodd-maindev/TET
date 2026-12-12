@@ -33,7 +33,7 @@ export class ContactShadowFactory {
     if (!MAT_CACHE.has(key)) {
       MAT_CACHE.set(key, new THREE.MeshBasicMaterial({
         map: this.getRadialTexture(), transparent: true, opacity, depthWrite: false,
-        polygonOffset: true, polygonOffsetFactor: -1,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       }));
     }
     return MAT_CACHE.get(key);
@@ -42,20 +42,22 @@ export class ContactShadowFactory {
   /** Builds a batchable horizontal radial shadow disc placed beneath props, boats, and NPCs. */
   static createDisc(radius = 0.4, opacity = 0.48, y = 0.016) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), this.getSharedMaterial(opacity));
-    mesh.rotation.x = -Math.PI / 2; mesh.position.y = y; mesh.renderOrder = 1;
+    mesh.rotation.x = -Math.PI / 2; mesh.position.y = y; mesh.renderOrder = 3;
     return mesh;
   }
 
   /** Builds a 2-part dynamic character ground shadow (contact disc + sun-angled directional streak). */
   static createCharacterShadow() {
     const group = new THREE.Group();
-    const disc = this.createDisc(0.42, 0.46, 0.016);
+    group.userData.isCharacterContactShadow = true;
+    const disc = this.createDisc(0.42, 0.48, 0.016);
     const sunYaw = Math.atan2(-54, -38);
-    const cast = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.48), this.getSharedMaterial(0.30));
+    const cast = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.48), this.getSharedMaterial(0.32));
     cast.rotation.order = "YXZ";
     cast.rotation.set(-Math.PI / 2, sunYaw, 0);
     cast.position.set(Math.sin(sunYaw) * 0.46, 0.015, Math.cos(sunYaw) * 0.46);
-    cast.renderOrder = 1;
+    cast.renderOrder = 3;
+    cast.userData.isFakeCastStreak = true;
     group.add(disc, cast);
     return group;
   }

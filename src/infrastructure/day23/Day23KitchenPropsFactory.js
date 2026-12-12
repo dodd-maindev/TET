@@ -29,8 +29,8 @@ export class Day23KitchenPropsFactory {
     const altar = Day23AltarTrayBuilder.build(gold, red);
     root.add(altar.group);
 
-    const grandmaVase = FlowerBetelBuilder.createMarigoldBetelDish("lush");
-    grandmaVase.scale.setScalar(0.85); grandmaVase.position.set(0.0, 0.63, -0.45);
+    const grandmaVase = FlowerBetelBuilder.createBetelTrayOnly();
+    grandmaVase.scale.setScalar(0.95); grandmaVase.position.set(0.0, 0.63, -0.45);
     grandmaVase.visible = day23State.grandmaFlowerGiven; root.add(grandmaVase);
 
     const momDongBundle = Day23KitchenFoodProps.buildMomDongBundle();

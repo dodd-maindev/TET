@@ -21,6 +21,7 @@ import { VillageEntryFlyover } from "./VillageEntryFlyover.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
 import { PlayerCharacterController } from "./PlayerCharacterController.js";
 import { VillageCollisionSystem } from "./VillageCollisionSystem.js";
+import { CameraCollisionResolver } from "./CameraCollisionResolver.js";
 import { VillageNpcManager } from "./npc/VillageNpcManager.js";
 import { QuestManager } from "./QuestManager.js";
 import { Day23Coordinator } from "./day23/Day23Coordinator.js";
@@ -68,6 +69,7 @@ export class VillageMapApplication {
       () => { new FamilyNeighborhoodBuilder().build(scene, archFactory, this.lanternLights, this.swayTargets); new VillageBorderBuilder().build(scene, archFactory); twinkleMats = new TetVillageDecorZoneBuilder().build(scene, this.swayTargets); },
       () => {
         this.collisionSystem = new VillageCollisionSystem(); this.collisionSystem.collectFromScene(scene);
+        this.cameraCollider = new CameraCollisionResolver(); this.cameraCollider.collectFromScene(scene);
         this.fireworkParticles = new FireworkStreakParticleSystem(scene, this.environment.isTouchMobile);
         scene.userData.lanternEffects = new TetLanternLightEffectSystem(scene, this.lanternLights);
         const doors = scene.userData.homeDoors;
@@ -87,6 +89,7 @@ export class VillageMapApplication {
     this.animationSystem = new VillageAnimationSystem({ scene, carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
     this.graphicsQuality?.attachVillageSystems(scene, this.animationSystem);
     this.playerController = new PlayerCharacterController(scene, this.environment, this.collisionSystem);
+    this.playerController.cameraRig.outdoorCameraCollider = this.cameraCollider;
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());
     this.npcManager = new VillageNpcManager(scene, new DialogueOverlayPresenter(), this.questManager, this.playerController);
     this.day23Coordinator = new Day23Coordinator({ environment: this.environment, playerController: this.playerController, dialogue: this.npcManager.dialogue, questManager: this.questManager });

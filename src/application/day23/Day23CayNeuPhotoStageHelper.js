@@ -58,7 +58,7 @@ export class Day23CayNeuPhotoStageHelper {
     if (ctrl.t >= 2.0 && vrm) VrmPhotoPoseLibrary.applyPose(vrm, ctrl.activePose, ctrl.t);
     vrm?.update?.(0); camera.position.lerp(ctrl.camGoal.set(2.75, 1.95, -16.6), Math.min(1, dt * 3.5));
     camera.lookAt(ctrl.lookGoal.set(3.10, 2.25, -9.8));
-    ctrl.hud?.show?.(ctrl.t < 2.2 ? i18n.pick("📸 Cùng Ông, Bà, Bố Mẹ đứng bên Cây Nêu nắng chiều...", "📸 Stepping beside your family by the Cay Neu...") : i18n.pick("📸 Mọi người cười tươi nào... 1... 2... 3!! ✨", "📸 Everyone smile bright! 1... 2... 3!! ✨"), Math.min(98, (ctrl.t / 4.3) * 100));
+    ctrl.hud?.show?.(ctrl.t < 2.2 ? i18n.pick("📸 Cùng Ông, Bà, Bố Mẹ đứng vào bên Cây Nêu chụp kiểu ảnh Tết…", "📸 Stepping beside your family by the Cay Neu...") : i18n.pick("📸 Mọi người cười tươi nào... 1... 2... 3!! ✨", "📸 Everyone smile bright! 1... 2... 3!! ✨"), Math.min(98, (ctrl.t / 4.3) * 100));
     if (ctrl.t < 4.3) return;
     ctrl.phase = "photo_modal"; ctrl.hud?.hide?.(); Day23PolaroidModalPresenter.triggerFlashAndShutter();
     if (ctrl.photoService?.npc?.speechBubble) ctrl.photoService.npc.speechBubble.visible = false;
@@ -79,7 +79,7 @@ export class Day23CayNeuPhotoStageHelper {
     if (u < 1) return;
     ctrl.printDlgOpen = true; ctrl.playerCtrl.animState?.playClip?.("Idle", false, 1.0);
     ctrl.photoService?.npc?.setTalking?.(true); ctrl.photoService?.npc?.setSpecialHint?.(false);
-    const lines = Day23CompanionDialogues.getCayNeuFamilyPrintChoiceLines(ctrl.playerCtrl.playerName || "con", (w) => { if (w) day23State.addPrintedPhoto({ id: "cay-neu-family", vi: "Đại gia đình bên Cây Nêu", en: "Family beside Cay Neu", dataUrl: ctrl.lastFamilyDataUrl }); else day23State.emit(); });
+    const lines = Day23CompanionDialogues.getCayNeuFamilyPrintChoiceLines(ctrl.playerCtrl.playerName || "con", (w) => { if (w) { if (day23State.marketCash >= 20000) day23State.marketCash -= 20000; day23State.addPrintedPhoto({ id: "cay-neu-family", vi: "Đại gia đình bên Cây Nêu", en: "Family beside Cay Neu", dataUrl: ctrl.lastFamilyDataUrl }); } else day23State.emit(); });
     ctrl.dialogue.startDialogue(lines, () => { ctrl.photoService?.npc?.setTalking?.(false); ctrl.photoService?.startPackAndDepart?.(); ctrl.beginWalkToStool(); });
   }
 }

@@ -23,7 +23,11 @@ export class NpcCharacterAgent {
 
     this.group = new THREE.Group(); this.group.position.copy(this.homePos);
     const { root, limbs } = StylizedNpcAvatarFactory.create(role, propType);
-    this.stylizedRoot = root; this.limbs = limbs; this.group.add(root);
+    this.stylizedRoot = root; this.limbs = limbs; this.contactShadow = limbs.contactShadow;
+    const dynSh = Boolean(scene?.userData?.dynamicCharacterShadows);
+    root.traverse((o) => { if (o.isMesh && o.userData?.isDynamicCharacterShadow) o.castShadow = dynSh; });
+    if (this.contactShadow) { this.contactShadow.traverse((o) => { if (o.userData?.isFakeCastStreak) o.visible = !dynSh; }); this.group.add(this.contactShadow); }
+    this.group.add(root);
     const displayLabel = () => (i18n.isEn() ? TetEntityLocaleHelper.localizeNpcName(name) : name);
     this.nameplate = NameplateSpriteFactory.create(displayLabel());
     i18n.onChange(() => NameplateSpriteFactory.updateSpriteText(this.nameplate, displayLabel()));
@@ -37,7 +41,7 @@ export class NpcCharacterAgent {
     try {
       const res = await fetch(url, { method: "HEAD" });
       if (!res.ok || !res.headers.get("content-type")?.includes("octet")) return;
-      this.vrm = await new VrmCharacterLoader().load(url);
+      this.vrm = await new VrmCharacterLoader().load(url, Boolean(this.group?.parent?.userData?.dynamicCharacterShadows));
       this.vrm.scene.scale.setScalar(this.role === "dad" ? 1.08 : 1.0);
       this.stylizedRoot.visible = false; this.group.add(this.vrm.scene);
     } catch (_) {}
@@ -75,6 +79,7 @@ export class NpcCharacterAgent {
   /** Updates NPC locomotion, multi-waypoint arrival, limb animations, and optional VRM physics. */
   update(dt, playerPos) {
     this.elapsed += dt;
+    if (this.contactShadow) { this.contactShadow.visible = !this.isSeated; this.contactShadow.rotation.y = -this.group.rotation.y; this.contactShadow.position.y = this.group.position.y < 0.04 ? 0.054 : 0.016; }
     if (this.isSeated) { this.animateLimbs(false); if (this.vrm) VrmCharacterLoader.updateExpressionsAndPhysics(this.vrm, dt, this.elapsed, this.isTalkingFlag); return; }
     let isWalking = false;
     if (this.state === "walking_indoor" && this.doorTarget) {

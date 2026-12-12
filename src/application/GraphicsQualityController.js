@@ -68,6 +68,12 @@ export class GraphicsQualityController {
     env.renderer.shadowMap.autoUpdate = cfg.shadowAutoUpdate;
     env.shadowFollowEveryFrame = cfg.shadowAutoUpdate;
     env.shadowExtent = cfg.shadowExt;
+    const dynChar = Boolean(cfg.shadows && cfg.shadowAutoUpdate);
+    env.scene.userData.dynamicCharacterShadows = dynChar;
+    env.scene.traverse((obj) => {
+      if (obj.userData?.isDynamicCharacterShadow) obj.castShadow = dynChar;
+      else if (obj.userData?.isFakeCastStreak) obj.visible = !dynChar;
+    });
     if (env.sunLight.shadow.mapSize.x !== cfg.shadowSize) {
       env.sunLight.shadow.mapSize.set(cfg.shadowSize, cfg.shadowSize);
       env.sunLight.shadow.map?.dispose?.();

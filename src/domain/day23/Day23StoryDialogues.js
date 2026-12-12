@@ -7,42 +7,42 @@ export class Day23StoryDialogues {
   /** Morning xoi gac breakfast conversation at the kitchen dining table. */
   static getMorningBreakfastLines(name) {
     return [
-      { speaker: "Mẹ", text: `Sáng nay nắng đẹp quá ${name} ơi! Cả nhà ăn đĩa xôi gấc nóng rồi hai Mẹ con mình mỗi người xách một chiếc làn ra Chợ Tết sắm lễ nhé.`, enText: `What a crisp sunny morning, ${name}! Let's enjoy this warm Xoi Gac, then grab a woven basket each and walk to the Tet Market together.` },
-      { speaker: "Mẹ", text: "Ăn xong con ra cửa nhé, Mẹ lấy sẵn hai chiếc làn đợi ngoài cửa để Bố với Ông Bà ở nhà thu dọn rồi trưa cùng bày mâm lễ.", enText: "After breakfast meet me by the front door with our baskets—Dad, Grandpa, and Grandma will look after home until we return." },
-      { speaker: "Ông", text: "Nhớ chọn đúng 3 chú cá chép đỏ khỏe, bộ 3 mũ áo hia (2 ông có cánh chuồn, 1 bà không cánh) với hoa cúc trầu cau tươi đấy cháu nhé.", enText: "Remember to pick 3 lively red carp, 3 crown-robe-boot sets (2 winged lords, 1 wingless lady), plus fresh chrysanthemums and phoenix betel." },
-      { speaker: "Bố", text: "Trưa thả cá xong, chiều con ra Rừng Tre Tây Nam chọn với Bố một cây tre bánh tẻ thật thẳng về dựng Cây Nêu đón Tết!", enText: "After releasing the carp at noon, meet me at the Bamboo Grove this afternoon to pick a straight bamboo pole for our Cay Neu!" },
+      { speaker: "Mẹ", text: `Sáng nay trời tạnh ráo mát mẻ quá ${name} ơi! Ăn xong đĩa xôi gấc nóng rồi hai mẹ con mình xách làn đi chợ sắm lễ nhé.`, enText: `What a crisp morning, ${name}! Let's finish this warm Xoi Gac, grab our baskets, and head to the market.` },
+      { speaker: "Mẹ", text: "Mẹ luộc sẵn gà với làm đồ cúng từ tinh mơ rồi, giờ chỉ thiếu cá, mũ áo hia với hoa tươi thôi. Ăn xong con ra cửa đi cùng mẹ nhé.", enText: "I boiled the chicken and cooked the savory dishes at dawn—we only need carp, robes, and fresh flowers now." },
+      { speaker: "Ông", text: "Nhớ chọn đúng 3 con cá chép đỏ khỏe, bộ 3 mũ áo hia (2 ông cánh chuồn, 1 bà không cánh) với bó hoa cúc tươi đấy cháu.", enText: "Remember: 3 lively red carp, 3 crown-robe sets (2 winged lords, 1 wingless lady), and fresh yellow chrysanthemums." },
+      { speaker: "Bố", text: "Trưa hóa vàng thả cá xong, chiều con sang vườn tre nhà mình với bố chặt cây tre thẳng về dựng Cây Nêu nhé!", enText: "After releasing the carp at noon, let's walk to our family bamboo grove this afternoon to raise the Cay Neu!" },
     ];
   }
 
   /** Classic affectionate Mom reminder dialogue when stopping right before the Tet Market Gate. */
   static getMomMarketGateReminder(name) {
     return [
-      { speaker: "Mẹ", text: `Khoan vào vội ${name} ơi, dừng lại trước cổng chợ Mẹ dặn thêm câu này! Biết là lúc nãy ăn xôi ở nhà dặn rồi, cơ mà đến cổng chợ đông người Mẹ cứ phải nhắc lại lần nữa cho khỏi nhầm...`, enText: `Hold on a second before stepping inside, ${name}! I know we talked about this at breakfast, yet standing at this bustling gate I just have to remind you once more...` },
-      { speaker: "Mẹ", text: "Con nhớ mua đủ 3 lễ nha: một là chậu ĐỦ 3 chú cá chép đỏ bơi khỏe ở Sạp Cô Tư; hai là đủ bộ Mũ Áo Hia (2 Ông có cánh chuồn + 1 Bà không cánh) ở Sạp Bác Năm; ba là mâm Hoa Cúc đại đóa tươi kèm Trầu têm cánh phượng ở Sạp Chị Hoa!", enText: "Pick the 3 exact offerings: 3 healthy red carp at Aunt Tu's, a full Crown-Robe-Boot set (2 winged Lords + 1 Lady) at Uncle Nam's, and fresh chrysanthemums with phoenix betel at Ms. Hoa's!" },
-      { speaker: "Mẹ", text: "Xách chắc cái làn nhé! Mẹ sang Sạp Bà Bảy cuối dãy chọn thêm ít lá dong bánh tẻ, gạo nếp cái hoa vàng với đỗ xanh để mai gói bánh chưng — con mua đủ 3 món thì hai mẹ con mình về bếp luôn!", enText: "Keep tight hold of your basket! I'll browse Ms. Bay's stall over there for fresh Dong leaves, sweet sticky rice, and mung beans for Banh Chung—once you've got all 3 items we'll head straight home!" },
+      { speaker: "Mẹ", text: `Khoan vào vội ${name} ơi! Biết lúc ăn sáng dặn rồi nhưng đứng ngoài cổng chợ đông người mẹ vẫn phải nhắc lại kẻo mua nhầm...`, enText: `Hold on a second before walking in, ${name}! Even though we talked at breakfast, the market is bustling so let me double-check...` },
+      { speaker: "Mẹ", text: "Con cầm tạm 300 nghìn tiền lẻ này đi sắm 3 thứ: 3 con cá chép đỏ ở sạp cô Tư, bộ Mũ Áo Hia (2 ông 1 bà) chỗ bác Năm, với bó cúc vàng tươi hàng chị Hoa nhé.", enText: "Here is 300,000 VND in small bills: pick 3 red carp at Aunt Tu's, the 3 robe sets at Uncle Nam's, and fresh chrysanthemums at Ms. Hoa's." },
+      { speaker: "Mẹ", text: "Xong hết thừa bao nhiêu cứ cầm lấy, thích mua thêm gì cho ông bà thì mua. Mẹ tạt sang hàng bà Bảy lấy mớ lá dong với gạo nếp đỗ xanh để mai gói bánh chưng!", enText: "Keep any change to buy something nice if you want. I'll stop by Ms. Bay's for Dong leaves, sticky rice, and mung beans for tomorrow's Banh Chung!" },
     ];
   }
 
-  /** Post-incense wish choice sent with the Kitchen Gods to the Jade Emperor. */
+  /** Post-incense wish choice sent with the Kitchen Gods, reminding to burn joss robes outside next. */
   static getWishDialogue(name, onChooseWish) {
     const mk = (id, label, enLabel, replySpeaker, replyText, enReplyText) => ({ label, enLabel, replySpeaker, replyText, enReplyText, onSelect: () => onChooseWish(id) });
     return [{
       speaker: "Mẹ",
-      text: `${name} thắp hương thành tâm quá. Con hãy gửi một điều ước đầu năm theo Ông Táo lên trời nhé:`,
-      enText: `That was so heartfelt, ${name}. Send one New Year's wish upward with the Kitchen Gods:`,
+      text: `${name} thắp hương xong rồi thì khấn thầm một điều ước đầu năm đi con, rồi lát ra góc sân hóa bộ mũ áo hia trước khi bưng cá đi thả nhé:`,
+      enText: `Now make a quiet New Year's wish, ${name}—and right after, remember to burn the paper robes in the yard before taking the carp to the river:`,
       choices: [
-        mk("wish_health", "Cầu Ông Bà nội luôn mạnh khỏe, sống lâu sum vầy bên con cháu", "Wish Grandpa & Grandma vibrant health and longevity together", "Ông", "Quý hóa quá cháu ơi! Tấm lòng hiếu thảo của cháu chắc chắn Ông Táo sẽ tấu trình lên Ngọc Hoàng!", "Bless your filial heart! The Kitchen Gods will surely carry that heartfelt wish skyward!"),
-        mk("wish_peace", "Cầu Bố Mẹ một năm mới bình an, bớt vất vả lo toan", "Wish Mom & Dad a peaceful year with lighter worries", "Bố", "Nghe con nói câu ấy là Bố Mẹ thấy bao nhiêu vất vả cả năm tan biến hết rồi.", "Hearing you say that melts away every hardship Mom and I faced all year."),
-        mk("wish_harmony", "Cầu đại gia đình quanh năm thuận hòa, bếp lửa lúc nào cũng ấm", "Wish our whole family harmony and a kitchen hearth forever warm", "Mẹ", "Đúng ý Mẹ nhất đấy! Nhà mình cứ thuận hòa, bữa cơm nào cũng rộn tiếng cười là Tết tròn đầy rồi.", "Nothing makes me happier! Harmony and laughter at every meal is the fullest Tet."),
+        mk("wish_health", "Cầu Ông Bà luôn khỏe mạnh, sống lâu sum vầy bên con cháu", "Wish Grandpa & Grandma good health and many years together", "Mẹ", "Phải đấy con ạ, năm mới chỉ mong ông bà khỏe mạnh đi lại vui vẻ thế này là phúc lớn lắm rồi. Giờ con ra sân hóa vàng nhé!", "Amen to that—having your grandparents healthy is the biggest blessing. Now step outside to burn the paper offerings!"),
+        mk("wish_peace", "Cầu Bố Mẹ năm mới bình an, đỡ vất vả lo toan", "Wish Mom & Dad a peaceful year with fewer worries", "Mẹ", "Nghe con nói mà bố mẹ thấy nhẹ cả người! Thôi tuần hương sắp tàn rồi, con mang bộ mũ áo hia ra chậu ngoài sân hóa cho kịp giờ trưa.", "Hearing you say that eases every worry! The incense is nearly done—bring the paper robes to the courtyard brazier now."),
+        mk("wish_harmony", "Cầu cả nhà lúc nào cũng thuận hòa, bữa cơm luôn ấm tiếng cười", "Wish our whole family harmony and warm meals together", "Mẹ", "Đúng ý mẹ nhất đấy! Cả nhà cứ thương yêu nhau là Tết tròn đầy rồi. Giờ ra góc sân hóa vàng xong rồi mang cá ra sông thả con nhé.", "That means everything to me! Now burn the paper robes in the yard first, then bring the carp to the river."),
       ],
     }];
   }
 
-  /** Dad greeting when choosing the ideal bamboo culm at Bamboo Grove. */
+  /** Dad greeting when choosing the ideal bamboo culm at the family Bamboo Grove. */
   static getBambooPickedLines(name) {
     return [
-      { speaker: "Bố", text: `Chuẩn không cần chỉnh ${name} ạ! Cây tre bánh tẻ này dóng đều, thân thẳng tắp lại còn nguyên chùm lá xanh trên ngọn — dựng Cây Nêu trừ tà đón lộc là nhất.`, enText: `Spot-on choice, ${name}! This prime green bamboo is straight with even nodes and a full leafy crown—perfect for raising our Cay Neu!` },
-      { speaker: "Bố", text: "Cây tre bánh tẻ thẳng đẹp quá! Con lại gần sau lưng Bố đỡ đuôi tre lên vai cùng Bố khiêng về sân dựng Cây Nêu nhé!", enText: "What a straight prime bamboo! Step behind me to lift the tail onto your shoulder so we can carry it home together!" },
+      { speaker: "Bố", text: `Khéo chọn đấy ${name}! Cây tre bánh tẻ vườn nhà này dóng đều, thân thẳng tắp lại còn nguyên chùm lá xanh trên ngọn — dựng Cây Nêu là đẹp nhất.`, enText: `Great eye, ${name}! This prime bamboo from our grove is straight with a full green crown—ideal for our Cay Neu.` },
+      { speaker: "Bố", text: "Nào con đứng sau lưng bố đỡ hộ đầu ngọn lên vai để hai bố con khiêng về sân dựng kẻo tối!", enText: "Step behind me and lift the tip onto your shoulder so we can carry it home together before dusk!" },
     ];
   }
 

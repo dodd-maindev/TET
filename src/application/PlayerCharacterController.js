@@ -40,7 +40,7 @@ export class PlayerCharacterController {
   }
   /** Loads public/models/player_home.vrm grounded at y=0 and initializes Mixamo animations. */
   async initialize() {
-    try { this.vrm = await this.vrmLoader.load("/models/player_home.vrm"); this.vrm.scene.position.set(-4, 0, -66); this.nameplate = NameplateSpriteFactory.create(this.playerName); this.speechBubble = SpeechBubbleSpriteFactory.create(0.46); this.contactShadow = ContactShadowFactory.createCharacterShadow(); this.vrm.scene.add(this.nameplate, this.speechBubble, this.contactShadow); this.scene.add(this.vrm.scene); this.animState = new PlayerAnimationStateMachine(this.vrm); await this.animState.loadDefaultClips(); const r = this.cameraRig.environment.renderer; if (r.compileAsync) await r.compileAsync(this.scene, this.cameraRig.camera); else r.compile(this.scene, this.cameraRig.camera); this.cameraRig.setMode("third", this.vrm.scene); } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
+    try { const dynSh = Boolean(this.scene?.userData?.dynamicCharacterShadows); this.vrm = await this.vrmLoader.load("/models/player_home.vrm", dynSh); this.vrm.scene.position.set(-4, 0, -66); this.nameplate = NameplateSpriteFactory.create(this.playerName); this.speechBubble = SpeechBubbleSpriteFactory.create(0.46); this.contactShadow = ContactShadowFactory.createCharacterShadow(); this.contactShadow.traverse((o) => { if (o.userData?.isFakeCastStreak) o.visible = !dynSh; }); this.vrm.scene.add(this.nameplate, this.speechBubble, this.contactShadow); this.scene.add(this.vrm.scene); this.animState = new PlayerAnimationStateMachine(this.vrm); await this.animState.loadDefaultClips(); const r = this.cameraRig.environment.renderer; if (r.compileAsync) await r.compileAsync(this.scene, this.cameraRig.camera); else r.compile(this.scene, this.cameraRig.camera); this.cameraRig.setMode("third", this.vrm.scene); } catch { console.info("Place VRM at public/models/player_home.vrm to spawn player."); }
   }
   /** Updates the floating nameplate text displayed above the character's head. */
   setPlayerName(name) { this.playerName = name || "Người Con Xa Quê"; if (this.nameplate) NameplateSpriteFactory.updateSpriteText(this.nameplate, this.playerName); }
@@ -65,7 +65,7 @@ export class PlayerCharacterController {
   /** Updates accelerated movement, smooth seat transitions, cached ground height, animations, and VRM physics. */
   update(dt) {
     if (!this.vrm) return;
-    this.elapsed += dt; if (this.contactShadow) { this.contactShadow.visible = this.posture === "stand"; this.contactShadow.rotation.y = -this.vrm.scene.rotation.y; }
+    this.elapsed += dt; if (this.contactShadow) { this.contactShadow.visible = this.posture === "stand"; this.contactShadow.rotation.y = -this.vrm.scene.rotation.y; this.contactShadow.position.y = !this.isIndoor && this.vrm.scene.position.y < 0.04 ? 0.054 : 0.016; }
     SpeechBubbleSpriteFactory.update(this.speechBubble, (this.nameplate?.position.y || 1.92) + 0.36, this.isTalking, this.elapsed);
     if (this.posture !== "stand") {
       if (this.handCarpBasin) this.handCarpBasin.visible = false;

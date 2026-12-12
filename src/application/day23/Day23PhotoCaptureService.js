@@ -19,7 +19,7 @@ export class Day23PhotoCaptureService {
   /** Spawns Bac Pho Nhay, attaches chest camera, tripod, easel, and binds escort controller. */
   constructor({ scene, env, playerCtrl, dialogue, hud, momCompanion = null, escortCtrl = null }) {
     Object.assign(this, { scene, env, playerCtrl, dialogue, hud, momCompanion, escortCtrl, isActive: false, waitingPostDialogue: false, departing: false, phase: "idle", timer: 0, flashT: 0, withMom: false, companionNpc: null, lastDataUrl: null, onCustomDone: null });
-    this.npc = new NpcCharacterAgent({ id: "d23-photographer", name: "Bác Phó Nháy", role: "dad", propType: "tool", homePos: [-3.35, 0.06, -50.85], greetPos: [-3.35, 0.06, -50.85], scene });
+    this.npc = new NpcCharacterAgent({ id: "d23-photographer", name: "Bác Phó Nháy", role: "dad", propType: "tool", homePos: [-34.42, 0.06, 5.92], greetPos: [-34.42, 0.06, 5.92], scene });
     this.npc.state = "idle_happy"; this.npc.currentChoreAnim = "idle"; Day23PhotographerPropsBuilder.attachPhotographerOutfit(this.npc);
     this.gear = Day23PhotographerPropsBuilder.createTripodAndEasel(); scene.add(this.gear.tripod, this.gear.easel);
     this.station = null; this.startPos = new THREE.Vector3(); this.poseVec = new THREE.Vector3(); this.compStart = new THREE.Vector3(); this.compPoseVec = new THREE.Vector3();
@@ -50,8 +50,8 @@ export class Day23PhotoCaptureService {
     if (this.isActive || !spot) return;
     const name = this.playerCtrl?.playerName || "con"; this.playerCtrl?.animState?.triggerBow(); this.npc.setTalking(true);
     if (this.escortCtrl?.state === "escorting" && this.escortCtrl.targetSpot?.id === spot.id) { this.npc.setTalking(false); this.beginPoseCapture(spot, this.escortCtrl.escortNpc); return; }
-    let mode = null;
-    this.dialogue.startDialogue(Day23SideQuestDialogues.getPhotographerIntroLines(name, spot.vi, spot.en, (m) => { mode = m; }), () => { this.npc.setTalking(false); if (mode === "solo") this.beginPoseCapture(spot, null); else if (mode === "family") this.escortCtrl?.startSeeking(spot); });
+    let mode = null; const hr = Math.floor((tetClockService.minutesOfDay || 540) / 60);
+    this.dialogue.startDialogue(Day23SideQuestDialogues.getPhotographerIntroLines(name, spot.vi, spot.en, (m) => { mode = m; }, hr), () => { this.npc.setTalking(false); if (mode === "solo") this.beginPoseCapture(spot, null); else if (mode === "family") this.escortCtrl?.startSeeking(spot); });
   }
   /** Locks player & optional companion relative into frame and starts the shutter countdown. */
   beginPoseCapture(spot, companionNpc = null, onCustomDone = null) {
@@ -90,7 +90,7 @@ export class Day23PhotoCaptureService {
     this.withMom = false; this.companionNpc = null; this.onCustomDone = null;
     if (count >= 3) tetClockService.awardBonus("d23-photo-album", 1, "Nhiếp ảnh gia Làng Tết", "Tet Village Photographer");
     if (isCayNeu) comp?.setTalking(true); else { this.npc.setTalking(true); if (withMom) { this.waitingPostDialogue = true; this.momCompanion?.mom?.setTalking(true); } if (withDad) comp?.setTalking(true); }
-    const lines = isCayNeu ? Day23CompanionDialogues.getDadCayNeuPhotoOutroLines(name) : (withMom || withDad) ? Day23SideQuestDialogues.getPhotographerPrintChoiceLines(name, (want) => { if (want) day23State.addPrintedPhoto({ id: this.activeSpot?.id || (withDad ? "pond" : "market"), vi: this.activeSpot?.vi || (withDad ? "Ao Cá & Thủy Đình" : "Chợ Tết"), en: this.activeSpot?.en || (withDad ? "Carp Pond & Pavilion" : "Tet Market"), dataUrl: this.lastDataUrl }); else day23State.emit(); }, withDad) : Day23SideQuestDialogues.getPhotographerOutroLines(name, count);
+    const lines = isCayNeu ? Day23CompanionDialogues.getDadCayNeuPhotoOutroLines(name) : (withMom || withDad) ? Day23SideQuestDialogues.getPhotographerPrintChoiceLines(name, (want) => { if (want) { if (day23State.marketCash >= 20000) day23State.marketCash -= 20000; day23State.addPrintedPhoto({ id: this.activeSpot?.id || (withDad ? "pond" : "market"), vi: this.activeSpot?.vi || (withDad ? "Ao Cá & Thủy Đình" : "Chợ Tết"), en: this.activeSpot?.en || (withDad ? "Carp Pond & Pavilion" : "Tet Market"), dataUrl: this.lastDataUrl }); } else day23State.emit(); }, withDad) : Day23SideQuestDialogues.getPhotographerOutroLines(name, count);
     this.dialogue.startDialogue(lines, () => { this.npc.setTalking(false); this.waitingPostDialogue = false; this.momCompanion?.mom?.setTalking(false); comp?.setTalking(false); if (isCayNeu) day23State.dadCayNeuPhotoDone = true; this.playerCtrl.cameraRig.allowPointerLock = true; this.playerCtrl.cameraRig.requestLock(); if (withMom) this.momCompanion?.resumeMarketFlow(); cb?.(); });
   }
 }

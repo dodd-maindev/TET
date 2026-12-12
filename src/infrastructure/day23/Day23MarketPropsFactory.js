@@ -84,8 +84,8 @@ export class Day23MarketPropsFactory {
     for (const bz of [7.65, 8.75]) {
       const bsk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.20, 0.24, 14), weaveMat);
       bsk.position.set(-66.65, 0.22, bz); fg.add(bsk);
-      const top = FlowerBetelBuilder.createMarigoldBetelDish(bz < 8.2 ? "lush" : "sparse");
-      top.scale.setScalar(0.92); top.position.set(-66.65, 0.32, bz); fg.add(top);
+      const top = FlowerBetelBuilder.createBetelTrayOnly();
+      top.scale.setScalar(1.05); top.position.set(-66.65, 0.34, bz); fg.add(top);
     }
     ScenePerformanceOptimizer.optimizeStaticVillage(fg, [], [], 0); root.add(fg);
   }

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { TaoQuanCrownBuilder } from "../../infrastructure/day23/TaoQuanCrownBuilder.js";
+import { FlowerBetelBuilder } from "../../infrastructure/day23/FlowerBetelBuilder.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 /**
@@ -39,11 +39,11 @@ export class Day23SideActionHelper {
     this.startAction({ dur: 1.1, playerCtrl, temp: prop, parent: hand, npc: beBiNpc, kind: "give", scene, finishExtra, onDone });
   }
 
-  /** Extends Cu Them's golden marigold bouquet to Grandma over 1.3s then reveals tea-table vase. */
+  /** Extends Cu Them's phoenix-folded betel tray to Grandma over 1.3s then reveals tea-table tray. */
   playGiveGrandmaFlowers({ scene, playerCtrl, grandmaNpc, vaseMesh, onDone }) {
     if (this.active) return;
-    const bq = TaoQuanCrownBuilder.createMarigoldBetelDish("lush", new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-    bq.scale.setScalar(0.65); bq.position.set(0, -0.04, 0.14);
+    const bq = FlowerBetelBuilder.createBetelTrayOnly();
+    bq.scale.setScalar(0.82); bq.position.set(0, -0.04, 0.14);
     const hand = playerCtrl.vrm.humanoid?.getRawBoneNode("rightHand"); hand?.add(bq);
     const finishExtra = () => { tetSfx.play("flower_vase"); if (vaseMesh) vaseMesh.visible = true; };
     this.startAction({ dur: 1.3, playerCtrl, temp: bq, parent: hand, npc: grandmaNpc, kind: "give", scene, finishExtra, onDone });

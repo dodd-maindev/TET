@@ -45,7 +45,7 @@ export class Day23AltarTrayBuilder {
       hit.position.y = 0.07; mesh.add(hit); mesh.traverse((o) => { o.userData.itemId = id; });
       const rec = saved.get(id), prePlaced = day23State.kitchenAltarDone && Boolean(rec);
       mesh.position.set(...(prePlaced ? [rec.x, 0.034, rec.z] : home));
-      if (day23State.kitchenAltarDone && (!rec || (id === "carp" && (day23State.carpPickedFromAltar || day23State.carpReleased)))) mesh.visible = false;
+      if (day23State.kitchenAltarDone && (!rec || (id === "carp" && (day23State.carpPickedFromAltar || day23State.carpReleased)) || (id === "crowns" && day23State.jossPaperBurned))) mesh.visible = false;
       group.add(mesh);
       return { id, category, points, footprintR, mesh, homePos: new THREE.Vector3(...home), placed: prePlaced };
     });

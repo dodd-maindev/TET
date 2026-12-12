@@ -1,11 +1,12 @@
 import * as THREE from "three";
-import { ProceduralTextureFactory } from "../ProceduralTextureFactory.js";
+import { VillageBaseLawnMaterialFactory } from "../VillageBaseLawnMaterialFactory.js";
 import { RoadSurfaceTextureFactory } from "../RoadSurfaceTextureFactory.js";
 import { VillageFloraFactory } from "../VillageFloraFactory.js";
 import { GrassTerrainTextureFactory } from "../GrassTerrainTextureFactory.js";
 import { MeadowBoundaryMask } from "../MeadowBoundaryMask.js";
 import { MeadowFeatheredPatchBuilder } from "../MeadowFeatheredPatchBuilder.js";
 import { InteractiveGrassSystem } from "../InteractiveGrassSystem.js";
+import { VillageGroundDetailBuilder } from "./VillageGroundDetailBuilder.js";
 import { VillageFireflySystem } from "../VillageFireflySystem.js";
 import { VillageDayWildlifeSystem } from "../VillageDayWildlifeSystem.js";
 import { VillageRoadNetwork } from "../VillageRoadNetwork.js";
@@ -24,10 +25,7 @@ export const VILLAGE_TREE_COORDS = [
 export class VillageTerrainBuilder {
   /** Adds 360x360 terrain, outer rice paddies, feathered meadows, curbed roads, grass, fireflies, and trees. */
   build(scene) {
-    const groundMat = new THREE.MeshStandardMaterial({
-      map: ProceduralTextureFactory.createPaperGroundTexture(),
-      roughness: 0.94,
-    });
+    const groundMat = VillageBaseLawnMaterialFactory.createMaterial();
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), groundMat);
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
@@ -35,6 +33,7 @@ export class VillageTerrainBuilder {
     this.addOrganicGrassIslands(scene);
     this.addWindingRoads(scene);
     scene.userData.interactiveGrass = new InteractiveGrassSystem(scene);
+    VillageGroundDetailBuilder.build(scene, VILLAGE_TREE_COORDS);
     scene.userData.fireflies = new VillageFireflySystem(scene, VILLAGE_TREE_COORDS);
     scene.userData.dayWildlife = new VillageDayWildlifeSystem(scene);
     this.addVillageTrees(scene);

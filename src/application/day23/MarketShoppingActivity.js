@@ -6,9 +6,9 @@ import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const STALL_CFG = {
-  carp: { flag: "hasCarp", pl: [-59.55, 0.08, 3.65, 2.45], cam: [-57.45, 2.18, 4.65], look: [-58.5, 1.02, 2.30], prompt: ["🐟 Chọn đúng chậu 3 chú cá chép đỏ khỏe bơi linh hoạt!", "🐟 Pick the basin with 3 lively red carp!"], wrong: ["⚠️ Chú ý chọn đúng chậu có ĐỦ 3 chú cá chép đỏ khỏe mạnh nhé!", "⚠️ Pick the basin with ALL 3 vibrant red carp!"], ok: ["✨ Cô Tư gói chậu cá chép đỏ khỏe đặt vào làn cho bạn!", "✨ Aunt Tu packs your 3 lively red carp into your basket!"] },
-  crowns: { flag: "hasCrowns", pl: [-54.75, 0.08, 12.55, 0.68], cam: [-52.55, 2.18, 11.55], look: [-53.7, 1.04, 13.90], prompt: ["👑 Chọn đúng bộ Mũ Áo Hia Táo Quân (2 Ông cánh chuồn + 1 Bà)!", "👑 Pick 3 sets: 2 winged Lords + 1 wingless Lady!"], wrong: ["⚠️ Sai bộ rồi! Táo Quân gồm 2 Ông (cánh chuồn) và 1 Bà (không cánh).", "⚠️ Wrong set! 2 winged Lord crowns + 1 wingless Lady crown."], ok: ["✨ Bác Năm xếp gọn bộ Mũ Áo Hia Ông Táo vào làn của bạn!", "✨ Uncle Nam neatly places the 3-set robes & crowns in your basket!"] },
-  flowers: { flag: "hasFlowers", pl: [-54.15, 0.08, 3.65, 2.45], cam: [-52.05, 2.18, 4.65], look: [-53.1, 1.02, 2.30], prompt: ["🌼 Chọn đúng mẹt hoa cúc đại đóa vàng tươi kèm trầu cánh phượng!", "🌼 Pick the lush chrysanthemums with phoenix betel!"], wrong: ["⚠️ Mẹt đó hơi héo hoặc thiếu trầu cau rồi, chọn mẹt hoa tươi nhất nhé!", "⚠️ Pick the lush golden chrysanthemums with phoenix betel!"], ok: ["✨ Chị Hoa đặt nhẹ bó cúc đại đóa & trầu cau vào làn cho bạn!", "✨ Ms. Hoa places golden chrysanthemums & betel into your basket!"] },
+  carp: { flag: "hasCarp", price: 40000, pl: [-59.55, 0.08, 3.65, 2.45], cam: [-57.45, 2.18, 4.65], look: [-58.5, 1.02, 2.30], prompt: ["🐟 Chọn đúng chậu 3 chú cá chép đỏ khỏe (40.000đ)!", "🐟 Pick the basin with 3 lively red carp (40k VND)!"], wrong: ["⚠️ Chú ý chọn đúng chậu có ĐỦ 3 chú cá chép đỏ khỏe mạnh nhé!", "⚠️ Pick the basin with ALL 3 vibrant red carp!"], ok: ["💵 Gửi Cô Tư 40.000đ — Cô lựa cho 3 con cá chép đỏ khỏe đặt vào làn!", "💵 Paid 40k VND — Aunt Tu packs 3 lively red carp in your basket!"] },
+  crowns: { flag: "hasCrowns", price: 50000, pl: [-54.75, 0.08, 12.55, 0.68], cam: [-52.55, 2.18, 11.55], look: [-53.7, 1.04, 13.90], prompt: ["👑 Chọn bộ Mũ Áo Hia Táo Quân: 2 Ông cánh chuồn + 1 Bà (50.000đ)!", "👑 Pick 3 sets: 2 winged Lords + 1 wingless Lady (50k VND)!"], wrong: ["⚠️ Sai bộ rồi! Táo Quân gồm 2 Ông (cánh chuồn) và 1 Bà (không cánh).", "⚠️ Wrong set! 2 winged Lord crowns + 1 wingless Lady crown."], ok: ["💵 Gửi Bác Năm 50.000đ — Bác gói gọn bộ Mũ Áo Hia bỏ vào làn!", "💵 Paid 50k VND — Uncle Nam places the 3-set robes & crowns in your basket!"] },
+  flowers: { flag: "hasFlowers", price: 60000, pl: [-54.15, 0.08, 3.65, 2.45], cam: [-52.05, 2.18, 4.65], look: [-53.1, 1.02, 2.30], prompt: ["🌼 Chọn mẹt hoa cúc đại đóa vàng tươi nhất (60.000đ)!", "🌼 Pick the freshest golden chrysanthemums (60k VND)!"], wrong: ["⚠️ Mẹt hoa đó hơi héo rồi, chọn mẹt hoa cúc vàng tươi rực rỡ nhất nhé!", "⚠️ Pick the freshest lush golden chrysanthemums!"], ok: ["💵 Gửi Chị Hoa 60.000đ — Chị bó gọn hoa cúc đại đóa đặt vào làn!", "💵 Paid 60k VND — Ms. Hoa packs fresh golden chrysanthemums!"] },
 };
 
 /**
@@ -58,7 +58,9 @@ export class MarketShoppingActivity {
     if (!this.isActive || this.handoffT >= 0) return;
     const hit = this.pickOption(e); if (!hit) return;
     if (!hit.userData.isCorrect) { day23State.marketMistakes += 1; tetSfx.play("market_wrong"); this.hud.show(i18n.pick(...this.cfg.wrong), 15); return; }
-    day23State[this.cfg.flag] = true; tetSfx.play("market_pick"); this.hud.show(i18n.pick(...this.cfg.ok), 100);
+    day23State[this.cfg.flag] = true; day23State.marketCash = Math.max(0, (day23State.marketCash || 0) - (this.cfg.price || 0)); tetSfx.play("market_pick");
+    const remK = Math.round(day23State.marketCash / 1000);
+    this.hud.show(`${i18n.pick(...this.cfg.ok)} (${i18n.pick(`còn ${remK}k`, `${remK}k left`)})`, 100);
     this.parcelStart = hit.getWorldPosition(new THREE.Vector3()); this.parcelStart.y += 0.14;
     const yaw = this.cfg.pl[3];
     this.parcelEnd = this.playerCtrl.vrm.scene.position.clone().add(new THREE.Vector3(Math.cos(yaw) * 0.28 + Math.sin(yaw) * 0.14, 0.78, -Math.sin(yaw) * 0.28 + Math.cos(yaw) * 0.14));

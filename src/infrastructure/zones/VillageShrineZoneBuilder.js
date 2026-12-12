@@ -40,12 +40,13 @@ export class VillageShrineZoneBuilder {
       frontSeg.position.set(side * 6.9, 0.3, 9.5); zone.add(frontSeg);
 
       for (const [px, h] of [[2.1, 4.4], [4.2, 3.3]]) {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, h, 0.85), archFactory.brickWallMaterial);
+        const pillar = new THREE.Mesh(archFactory.createBrickBoxGeo(0.85, h, 0.85), archFactory.brickWallMaterial);
         pillar.position.set(side * px, 0.3 + h / 2, 9.5); pillar.castShadow = true; zone.add(pillar);
       }
       const lantern = archFactory.createRedLantern(lanternLights, swayTargets, true);
       lantern.position.set(side * 2.1, 3.6, 10.2); zone.add(lantern);
     }
+    archFactory.addBrickCornerPillars(zone, [[-9.5, -9.5], [9.5, -9.5], [-9.5, 9.5], [9.5, 9.5]], 0.3, 1.45);
 
     const gateRoof = archFactory.createCurvedRoof(6.6, 3.0, 1.8, 2);
     gateRoof.position.set(0, 4.7, 9.5); zone.add(gateRoof);

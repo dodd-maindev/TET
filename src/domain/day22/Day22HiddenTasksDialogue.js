@@ -7,22 +7,22 @@ export class Day22HiddenTasksDialogue {
     return [
       {
         speaker: "Bác Hàng Xóm",
-        text: `Ôi cháu ${name} mới về tới làng đấy à? Trời tối lạnh thế này, đi đường xa có mệt không cháu?`,
-        enText: `Oh, ${name}, you just got back to the village? It's chilly tonight—was the long trip tiring?`,
+        text: `Ơ kìa ${name} mới về đấy à cháu? Tối lạnh thế này đi đường có mệt không?`,
+        enText: `Oh, ${name}, just got back to the village? Cold night out—was the trip tiring?`,
         choices: [
           {
-            label: "Cháu khỏe ạ! Cháu chúc bác năm mới thật nhiều sức khỏe nhé!",
-            enLabel: "I'm doing great! Wishing you good health and a joyful Tet!",
+            label: "Cháu khỏe ạ! Cháu chúc bác chuẩn bị đón Tết thật vui nhé!",
+            enLabel: "I'm great! Wishing you a warm and joyful Tet prep!",
             replySpeaker: "Bác Hàng Xóm",
-            replyText: "Cháu ngoan quá! Về nhanh đi kẻo ông bà với bố mẹ đang mong cơm nóng ở nhà đấy!",
-            enReplyText: "What a thoughtful child! Hurry on home—your family has hot dinner waiting for you!",
+            replyText: "Ừ cháu ngoan quá! Về nhanh đi kẻo ông bà với bố mẹ đang đợi cơm nóng đấy!",
+            enReplyText: "Bless you! Hurry on home—your family is waiting for you with hot dinner!",
           },
           {
-            label: "Cháu chào bác, cháu vội về nhà ăn cơm trước ạ!",
+            label: "Cháu chào bác ạ, cháu vội về ăn cơm tối với nhà đã!",
             enLabel: "Hello neighbor, I'm hurrying home for dinner!",
             replySpeaker: "Bác Hàng Xóm",
-            replyText: "Ừ về ăn cơm nóng với gia đình đi cháu, mai sang nhà bác uống chén trà nhé!",
-            enReplyText: "Go enjoy dinner with your family—stop by for tea tomorrow!",
+            replyText: "Ừ về ăn cơm đi cháu, mai rảnh sang bác uống nước chè nhé!",
+            enReplyText: "Go enjoy dinner with your folks—drop by for tea tomorrow!",
           },
         ],
       },
@@ -34,15 +34,15 @@ export class Day22HiddenTasksDialogue {
     return [
       {
         speaker: "Bà",
-        text: `${name} à, ra đây ngồi gần Bà một chút… dạo này trên thành phố cháu ăn uống có điều độ không?`,
-        enText: `${name}, come sit close to Grandma for a moment… have you been eating well back in the city?`,
+        text: `${name} à, ngồi xuống đây bà hỏi tí… trên phố ăn uống có đều bữa không đấy cháu?`,
+        enText: `${name}, sit beside Grandma a second… have you been eating regular meals in the city?`,
         choices: [
           {
-            label: "Cháu ăn uống đủ lắm ạ! Dạo này trời lạnh, lưng Bà có đỡ đau hơn không ạ?",
-            enLabel: "I've been eating well! With this cold weather, how is your back feeling, Grandma?",
+            label: "Cháu ăn uống đầy đủ lắm ạ! Trời lạnh thế này lưng Bà có đỡ đau không ạ?",
+            enLabel: "I've been eating well! With this cold weather, how is your back feeling?",
             replySpeaker: "Bà",
-            replyText: "Bà nghe cháu hỏi thăm thế là thấy ấm hết cả người rồi. Có cháu về ăn Tết, Bà khỏe ra ngay ấy mà!",
-            enReplyText: "Just hearing you ask warms my heart. Having you home for Tet makes me feel stronger already!",
+            replyText: "Nghe cháu hỏi là bà thấy ấm cả người rồi. Có cháu về ăn Tết, bà tự nhiên thấy khỏe hẳn ra!",
+            enReplyText: "Hearing you ask warms me right up. Having you home for Tet already makes me feel better!",
           },
         ],
       },
@@ -54,15 +54,15 @@ export class Day22HiddenTasksDialogue {
     return [
       {
         speaker: "Mẹ",
-        text: `Ấy, ${name} ra phụ Mẹ mang nốt chồng bát đũa ra chậu rửa đấy à? Con đi đường xa mệt rồi, để Mẹ làm cho!`,
-        enText: `Oh, ${name}, are you helping Mom carry the dishes to the sink? You had a long trip—let Mom handle it!`,
+        text: `Ấy, ${name} bê hộ mẹ chồng bát ra rửa đấy à? Đi xe mệt rồi để mẹ tự rửa cho!`,
+        enText: `Oh, ${name}, carrying the dishes to the sink? You had a long ride—let Mom wash them!`,
         choices: [
           {
-            label: "Để con phụ Mẹ dọn cùng cho nhanh, hai mẹ con mình làm chút là xong ngay!",
-            enLabel: "Let me help you clear and wash together—we'll finish in no time!",
+            label: "Thôi để con rửa phụ Mẹ một tay, hai mẹ con làm loáng cái là xong!",
+            enLabel: "Let me help you rinse and stack—we'll finish in no time!",
             replySpeaker: "Mẹ",
-            replyText: "Con cái nhà này đi xa về vẫn chu đáo quá! Nào, hai mẹ con mình dọn gọn rồi lên uống trà với Ông Bà nhé.",
-            enReplyText: "Still so thoughtful after coming home from afar! Let's tidy up together and join Grandpa & Grandma for tea.",
+            replyText: "Cái đứa này lúc nào cũng chu đáo! Nào hai mẹ con làm nhanh rồi lên uống trà với ông bà.",
+            enReplyText: "Always so helpful! Let's tidy up quick and join Grandpa & Grandma for tea.",
           },
         ],
       },
@@ -74,8 +74,8 @@ export class Day22HiddenTasksDialogue {
     return [
       {
         speaker: "Mẹ",
-        text: `Xong xuôi sạch bóng rồi! Cảm ơn ${name} nhé, nào hai mẹ con mình ra phòng khách pha trà biếu Ông Bà thôi.`,
-        enText: `All spotless now! Thank you, ${name}—let's head to the living room and pour tea for Grandpa and Grandma.`,
+        text: `Sạch bong rồi đấy! Cảm ơn ${name} nhé, ra phòng khách pha ấm trà mời ông bà đi con.`,
+        enText: `All spotless now! Thanks, ${name}—head to the living room and pour tea for Grandpa & Grandma.`,
       },
     ];
   }

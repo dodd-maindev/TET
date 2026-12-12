@@ -23,7 +23,7 @@ export class Day23QuestCatalog {
         dayLabel: p("Sáng 23 Tháng Chạp · 08:15", "23rd Lunar Dec · 08:15"),
         title: p("Cùng Mẹ xách làn đi Chợ Tết sắm lễ", "Walk to Tet Market with Mom & shop 3 offerings"),
         objective: day23State.talkedMomAtMarketGate
-          ? p("Vào Chợ Tết chọn đúng Cá Chép Đỏ, Bộ Mũ Áo Hia (2 ông 1 bà) và Hoa Cúc Trầu Cánh Phượng trong lúc Mẹ mua lá dong.", "Shop Red Carp, 3 Ceremonial Crowns & Robes, and Marigold Betel while Mom picks Dong leaves.")
+          ? p("Vào Chợ Tết chọn đúng Cá Chép Đỏ, Bộ Mũ Áo Hia (2 ông 1 bà) và Hoa Cúc đại đóa vàng tươi trong lúc Mẹ mua lá dong.", "Shop Red Carp, 3 Ceremonial Crowns & Robes, and fresh golden chrysanthemums while Mom picks Dong leaves.")
           : p("Bước ra sân cùng Mẹ xách làn đi tới Cổng Chợ Tết phía Tây và nghe Mẹ dặn dò trước khi vào chợ.", "Step outside with Mom carrying market baskets to the West Market Gate and listen to her reminder."),
         target: day23State.talkedMomAtMarketGate ? { x: -56.0, z: 8.0 } : { x: -39.6, z: 9.2 }, autoCompleteRadius: 0,
       },
@@ -37,15 +37,22 @@ export class Day23QuestCatalog {
       {
         id: "d23-kitchen-altar", chapterId: "day-23-kitchen-god", chapterTitle: ch23,
         dayLabel: p("Trưa 23 Tháng Chạp · 10:15", "23rd Lunar Dec · 10:15"),
-        title: p("Bày mâm lễ & gửi điều ước Táo Quân", "Arrange offering tray & send wish"),
-        objective: p("Bên cạnh bếp, nhấn [F] bày đủ 4 lễ vật lên khay, thắp hương và chọn điều ước.", "Beside the stove, press [F] to place all 4 offerings, light incense, and choose a wish."),
+        title: p("Bày mâm lễ & thắp hương Táo Quân", "Arrange offering tray & light incense"),
+        objective: p("Ngồi vào bàn ăn gian bếp nhấn [F] xếp cỗ & lễ vật lên mâm rồi bê lên Ban Thờ Gia Tiên thắp hương.", "Sit at the kitchen table, press [F] to arrange offerings on the tray, carry to the Altar and pray."),
         target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
+      },
+      {
+        id: "d23-burn-joss", chapterId: "day-23-kitchen-god", chapterTitle: ch23,
+        dayLabel: p("Trưa 23 Tháng Chạp · 10:45", "23rd Lunar Dec · 10:45"),
+        title: p("Hóa vàng bộ Mũ Áo Hia tiễn Táo Quân", "Burn paper robes for the Kitchen Gods"),
+        objective: p("Ra chậu hóa vàng ngoài góc sân nhấn [F] hóa bộ Mũ Áo Hia trước khi bưng cá ra sông thả.", "Step to the courtyard brazier and press [F] to burn the paper robes before taking the carp."),
+        target: { x: 3.65, z: -5.25 }, autoCompleteRadius: 0,
       },
       {
         id: "d23-release-carp", chapterId: "day-23-kitchen-god", chapterTitle: ch23,
         dayLabel: p("Trưa 23 Tháng Chạp · 11:00", "23rd Lunar Dec · 11:00"),
-        title: p("Ra Bến Sông thả cá chép trước 12:00", "Release red carp at River Dock by noon"),
-        objective: p("Ra Bến Sông Đông Nam nhấn [F] nghiêng nhẹ chậu thả 3 chú cá chép đỏ trước giờ Ngọ.", "Head to the Southeast River Dock and press [F] to gently release 3 red carp before noon."),
+        title: p("Bưng chậu cá chép ra Bến Sông thả trước 12:00", "Carry carp basin to River Dock by noon"),
+        objective: p("Vào Ban Thờ bưng chậu cá chép đỏ mang ra Bến Sông Đông Nam nhấn [F] thả cá trước giờ Ngọ.", "Lift the brass carp basin from the Altar and press [F] at the River Dock to release 3 red carp before noon."),
         target: { x: 43.6, z: 53.4 }, autoCompleteRadius: 0,
       },
       {

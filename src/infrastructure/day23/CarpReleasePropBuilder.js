@@ -23,12 +23,10 @@ export class CarpReleasePropBuilder {
 
     const ecoBag = new THREE.Group(); ecoBag.position.set(43.80, 0.62, 52.85); ecoBag.visible = false;
     const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.22, 12), new THREE.MeshLambertMaterial({ color: 0x92400e }));
-    const bag = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshLambertMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 }));
-    bag.position.set(0.26, 0.02, 0.08);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.30, 18), new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = -0.04;
     const hitSphere = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    ecoBag.add(basket, bag, ring, hitSphere);
+    ecoBag.add(basket, ring, hitSphere);
     propGroup.add(basin, ecoBag); scene.add(propGroup);
     return { propGroup, basin, basinFish, ecoBag };
   }

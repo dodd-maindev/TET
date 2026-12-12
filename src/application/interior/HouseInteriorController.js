@@ -5,6 +5,7 @@ import { InteriorInteractionController } from "./InteriorInteractionController.j
 import { HomeFamilySpawner } from "./HomeFamilySpawner.js";
 import { FamilyRoutineController } from "./FamilyRoutineController.js";
 import { VillageCollisionSystem } from "../VillageCollisionSystem.js";
+import { CameraCollisionResolver } from "../CameraCollisionResolver.js";
 import { DynamicBodyCollisionResolver } from "../DynamicBodyCollisionResolver.js";
 import { SceneDisposalHelper } from "../../infrastructure/SceneDisposalHelper.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
@@ -170,14 +171,10 @@ export class HouseInteriorController {
       const rig = this.playerController.cameraRig; rig.yaw = 0; rig.pitch = -0.18;
       rig.targetDistance = 3.8; rig.currentDistance = 3.8; rig.effectiveDistance = 3.8;
       rig.roomBounds = { minX: -10.85, maxX: 10.85, minZ: -5.95, maxZ: 5.95, maxY: 3.65 };
-      const walls = [];
-      this.interiorScene.traverse((o) => {
-        if (!o.isMesh || o.geometry?.type !== "BoxGeometry") return;
-        o.updateWorldMatrix(true, false);
-        const b = new THREE.Box3().setFromObject(o);
-        if (b.max.y - b.min.y >= 1.5 && b.min.y < 3.6) walls.push(o);
-      });
-      rig.occluderMeshes = walls;
+      const indoorCamCol = new CameraCollisionResolver();
+      indoorCamCol.collectFromScene(this.interiorScene);
+      rig.indoorCameraCollider = indoorCamCol;
+      rig.occluderMeshes = [];
       this.playerController.isIndoor = true; this.activePortal = portal;
       await this.loadingScreen.waitFrames(1);
       if (this.renderer.compileAsync) await this.renderer.compileAsync(this.interiorScene, this.camera);
@@ -206,7 +203,7 @@ export class HouseInteriorController {
       this.playerController.velocity.set(0, 0, 0); this.playerController.animState?.playClip("Idle");
       SceneDisposalHelper.disposeScene(this.interiorScene, vrmScene);
       vrmScene.position.set(portal.exitX, 0.1, portal.exitZ); vrmScene.rotation.set(0, portal.exitYaw, 0); this.villageScene.add(vrmScene);
-      this.playerController.cameraRig.roomBounds = null; this.playerController.cameraRig.occluderMeshes = [];
+      this.playerController.cameraRig.roomBounds = null; this.playerController.cameraRig.occluderMeshes = []; this.playerController.cameraRig.indoorCameraCollider = null;
       this.playerController.cameraRig.targetDistance = 5.8; this.playerController.cameraRig.effectiveDistance = 5.8;
       this.playerController.isIndoor = false; this.activePortal = null; this.interiorScene = null; this.indoorNpcs = [];
       await this.loadingScreen.waitFrames(1);

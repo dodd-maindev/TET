@@ -73,7 +73,7 @@ export class VillageBorderBuilder {
     group.add(panel);
     const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.60, segLen));
     col.position.set(midX, 0.80, midZ); col.rotation.y = angle;
-    col.visible = false; col.userData.noBatch = true;
+    col.visible = false; col.userData.noBatch = true; col.userData.isCameraCollider = true;
     group.add(col);
   }
 }

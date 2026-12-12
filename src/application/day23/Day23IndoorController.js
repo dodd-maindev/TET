@@ -60,7 +60,7 @@ export class Day23IndoorController {
       const d = Math.hypot(playerPose.x - npc.group.position.x, playerPose.z - npc.group.position.z);
       if (d < 2.45 && d < minD) {
         minD = d; const callFam = day23State.cayNeuErected && !day23State.familyCalledForCayNeu && npc.role !== "dad", special = !callFam && npc.role === "grandma" && day23State.hasGrandmaFlower && !day23State.grandmaFlowerGiven, story = !callFam && !day23State.familyCalledForCayNeu && npc.role === "grandpa" && day23State.cayNeuErected && !day23State.heardGrandpaStory;
-        best = { type: "npc", npc, callFam, special, story, label: callFam ? i18n.pick("Gọi Ông, Bà và Mẹ ra sân chụp ảnh bên Cây Nêu", "Call Grandpa, Grandma & Mom to Cay Neu") : special ? i18n.pick("Tặng hoa cúc & trầu cau cho Bà", "Present marigolds & betel to Grandma") : story ? i18n.pick("Ngồi nghe Ông kể Sự Tích Cây Nêu Ngày Tết", "Hear Grandpa's Cay Neu Legend") : this.ambient.formatNpcLabel(npc) };
+        best = { type: "npc", npc, callFam, special, story, label: callFam ? i18n.pick("Gọi Ông, Bà và Mẹ ra sân chụp ảnh bên Cây Nêu", "Call Grandpa, Grandma & Mom to Cay Neu") : special ? i18n.pick("Biếu cơi trầu têm cánh phượng cho Bà", "Give folded betel tray to Grandma") : story ? i18n.pick("Ngồi nghe Ông kể Sự Tích Cây Nêu Ngày Tết", "Hear Grandpa's Cay Neu Legend") : this.ambient.formatNpcLabel(npc) };
       }
     }
     const boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers;
@@ -68,7 +68,7 @@ export class Day23IndoorController {
       !day23State.breakfastDone && { type: "breakfast", prio: true, x: 7.7, z: 1.8, r: 3.15, label: i18n.pick("Ngồi vào mâm xới & ăn xôi gấc cùng cả nhà", "Sit & serve Xoi Gac breakfast") },
       boughtAll && !day23State.stoveCleaned && { type: "scrub", prio: true, x: 7.6, z: -4.85, r: 2.6, label: i18n.pick("Lau sạch bóng mặt bếp trước giờ cúng", "Scrub kitchen stove clean") },
       day23State.stoveCleaned && !day23State.kitchenAltarDone && { type: "altar23", prio: true, x: 7.70, z: 1.80, r: 3.25, label: i18n.pick("Bày mâm lễ & thắp hương Táo Quân", "Arrange offering tray & light incense") },
-      day23State.kitchenAltarDone && !day23State.carpPickedFromAltar && !day23State.carpReleased && { type: "take-carp", prio: true, x: 0.75, z: -4.25, r: 2.85, label: i18n.pick("Bưng chậu cá chép đỏ từ ban thờ mang ra sông thả", "Take red carp basin from altar to river") },
+      day23State.kitchenAltarDone && day23State.jossPaperBurned && !day23State.carpPickedFromAltar && !day23State.carpReleased && { type: "take-carp", prio: true, x: 0.75, z: -4.25, r: 2.85, label: i18n.pick("Bưng chậu cá chép đỏ từ ban thờ mang ra sông thả", "Take red carp basin from altar to river") },
       day23State.heardGrandpaStory && { type: "sleep23", prio: true, x: -7.1, z: -3.5, r: 3.0, label: i18n.pick("Lên phòng đi ngủ (Kết thúc Ngày 23)", "Go to sleep (Finish Day 23)") },
       ...this.ambient.getAmbientSpots(this.roomRefs),
     ].filter(Boolean);
@@ -91,7 +91,7 @@ export class Day23IndoorController {
       if (s.callFam) dialogue.startDialogue(Day23CompanionDialogues.getCallFamilyInsideLines(name), () => { s.npc.setTalking(false); indoorNpcs.forEach((n) => n?.setSpecialHint(false)); day23State.familyCalledForCayNeu = true; day23State.emit(); Day23IndoorFamilyExitHelper.startWalkOut(indoorNpcs, hud); });
       else if (s.special) this.sideAct.playGiveGrandmaFlowers({ scene: interiorScene, playerCtrl, grandmaNpc: s.npc, vaseMesh: this.props?.grandmaVase, onDone: () => dialogue.startDialogue(Day23SideQuestDialogues.getGrandmaGiftReaction(name), () => { s.npc.setTalking(false); s.npc.setSpecialHint(false); day23State.grandmaFlowerGiven = true; tetClockService.awardBonus("d23-grandma-flower", 1, "Hiếu thảo với Bà Nội", "Sweet gift for Grandma"); }) });
       else if (s.story) this.eveningAct.startGrandpaStory({ camera, playerCtrl, dialogue, hudBanner: hud, onComplete: () => s.npc.setSpecialHint(false) });
-      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? [{ speaker: "Mẹ", text: "Mẹ xách làn ra ngoài sân đợi con sẵn đây, Bố với Ông Bà ở nhà lo bếp núc — con nhấn [E] ra sân hai mẹ con mình đi Chợ Tết nhé!", enText: "I'm stepping outside with our baskets—press [E] to join me for the Tet Market!" }] : this.ambient.getChoreBanter(s.npc, name), () => s.npc.setTalking(false));
+      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? [{ speaker: "Mẹ", text: "Mẹ xách làn ra ngoài sân đợi sẵn đây, bố với ông bà ở nhà lo bếp núc, con ra nhanh hai mẹ con mình đi chợ kẻo trưa!", enText: "I'm heading outside with our baskets—come out soon so we beat the morning market rush!" }] : this.ambient.getChoreBanter(s.npc, name), () => s.npc.setTalking(false));
     }
   }
 }

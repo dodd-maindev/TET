@@ -30,13 +30,7 @@ export class TetVillageDecorZoneBuilder {
     const mktBanner = TetStreetDecorFactory.createBanner();
     mktBanner.rotation.y = Math.PI / 2; mktBanner.position.set(-46, 5.75, 8); scene.add(mktBanner);
 
-    // 4. Tall traditional Cay Neu bamboo poles beside Character Home courtyard & Communal House
-    for (const [nx, nz] of [[9.2, -9.5], [22.5, 22.0]]) {
-      const neu = TetStreetDecorFactory.createCayNeu(swayTargets);
-      neu.position.set(nx, 0, nz); scene.add(neu);
-    }
-
-    // 5. Golden Marigold pots (Cuc Mam Xoi) & Kumquat trees lining the main avenues
+    // 4. Golden Marigold pots (Cuc Mam Xoi) & Kumquat trees lining the main avenues
     const potCoords = [
       [-7.2, -52], [2.2, -52], [-7.2, -38], [2.2, -38], [-7.2, -24], [2.2, -24],
       [-7.4, -10.5], [7.4, -10.5], [-16, 4.2], [-16, 11.8], [-34, 4.2], [-34, 11.8],

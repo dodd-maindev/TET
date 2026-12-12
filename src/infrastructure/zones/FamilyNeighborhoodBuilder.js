@@ -60,11 +60,12 @@ export class FamilyNeighborhoodBuilder {
     for (const side of [-1, 1]) {
       const sideWall = archFactory.createBrickWall(yardD, 1.25);
       sideWall.rotation.y = Math.PI / 2; sideWall.position.set(side * (yardW / 2), 0.06, 0.8); plot.add(sideWall);
-      const frontSeg = archFactory.createBrickWall(segLen, 1.2);
+      const frontSeg = archFactory.createBrickWall(segLen, 1.25);
       frontSeg.position.set(side * (1.3 + segLen / 2), 0.06, frontZ); plot.add(frontSeg);
-      const gatePillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.45, 0.55), archFactory.brickWallMaterial);
+      const gatePillar = new THREE.Mesh(archFactory.createBrickBoxGeo(0.55, 2.45, 0.55), archFactory.brickWallMaterial);
       gatePillar.position.set(side * 1.4, 1.28, frontZ); gatePillar.castShadow = true; plot.add(gatePillar);
     }
+    archFactory.addBrickCornerPillars(plot, [[-yardW / 2, backZ], [yardW / 2, backZ], [-yardW / 2, frontZ], [yardW / 2, frontZ]], 0.06, 1.25);
     const gateRoof = archFactory.createCurvedRoof(3.6, 1.5, 0.85, 1);
     gateRoof.position.set(0, 2.52, frontZ); plot.add(gateRoof);
     const gateBoard = TetArchitectureDecorFactory.createPaintedSignboard(signText, 2.55, 0.44);

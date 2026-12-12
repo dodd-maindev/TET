@@ -45,8 +45,10 @@ export class StylizedNpcAvatarFactory {
     prop.position.set(0, -0.46, 0.08); rightArm.add(prop);
 
     root.scale.setScalar(role === "grandpa" ? 1.02 : role === "grandma" ? 0.94 : isMale ? 1.07 : 0.99);
-    root.add(ContactShadowFactory.createDisc(0.38, 0.48, 0.014));
-    return { root, limbs: { head, hem, lapFlap, leftArm, rightArm, leftLeg: leftL.hip, rightLeg: rightL.hip, leftKnee: leftL.knee, rightKnee: rightL.knee, prop, facePlate, faceMaterials, faceMat, faceTextures } };
+    root.traverse((o) => { if (o.isMesh) o.userData.isDynamicCharacterShadow = true; });
+    const contactShadow = ContactShadowFactory.createCharacterShadow();
+    contactShadow.scale.setScalar(0.90);
+    return { root, limbs: { head, hem, lapFlap, leftArm, rightArm, leftLeg: leftL.hip, rightLeg: rightL.hip, leftKnee: leftL.knee, rightKnee: rightL.knee, prop, contactShadow, facePlate, faceMaterials, faceMat, faceTextures } };
   }
 
   /** Creates a 2-segment articulated leg (contoured thigh + merged knee/calf/shoe mesh). */

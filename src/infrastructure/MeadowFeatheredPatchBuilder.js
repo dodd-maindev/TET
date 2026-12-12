@@ -15,12 +15,11 @@ export class MeadowFeatheredPatchBuilder {
     const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
     const inner = new THREE.Mesh(new THREE.ShapeGeometry(shape), baseMat);
     inner.rotation.x = -Math.PI / 2;
-    inner.position.y = yHeight;
+    inner.position.y = Math.min(yHeight, 0.022);
     inner.receiveShadow = true;
     group.add(inner);
 
-    const border = this.createBorderRibbon(pts, yHeight, borderMat);
-    group.add(border);
+    if (borderMat && borderMat.visible !== false) group.add(this.createBorderRibbon(pts, yHeight, borderMat));
     return group;
   }
 

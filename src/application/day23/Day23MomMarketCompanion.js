@@ -88,8 +88,13 @@ export class Day23MomMarketCompanion {
   /** Plays Mom's gate reminder, market chat, or walk-home transition after all 3 items are bought. */
   interact(dialogue) {
     const name = this.playerCtrl?.playerName || "con", boughtAll = day23State.hasCarp && day23State.hasCrowns && day23State.hasFlowers; this.mom.setTalking(true); this.playerCtrl?.animState?.triggerBow();
-    if (!day23State.talkedMomAtMarketGate) { dialogue.startDialogue(Day23StoryDialogues.getMomMarketGateReminder(name), () => { this.mom.setTalking(false); this.mom.setSpecialHint(false); day23State.talkedMomAtMarketGate = true; day23State.emit(); }); return; }
-    const line = boughtAll ? { speaker: "Mẹ", text: "Con mua đủ 3 món rồi à? Mẹ cũng chọn xong lá dong bánh tẻ với đỗ xanh rồi, hai mẹ con mình đi ra cổng chợ về bếp nào!", enText: "Got all 3 offerings? I've picked fresh Dong leaves and beans too—let's walk out the market gate and head home!" } : { speaker: "Mẹ", text: "Con cứ thong thả xem từng sạp Cô Tư cá chép, Bác Năm mũ áo hia với Chị Hoa nhé — Mẹ chọn nốt mớ lá dong đây.", enText: "Take your time at Aunt Tu, Uncle Nam, and Ms. Hoa's stalls while I pick out these Dong leaves." };
+    if (!day23State.talkedMomAtMarketGate) {
+      dialogue.startDialogue(Day23StoryDialogues.getMomMarketGateReminder(name), () => {
+        this.mom.setTalking(false); this.mom.setSpecialHint(false); day23State.talkedMomAtMarketGate = true; day23State.marketCash = 300000; day23State.emit();
+        this.hud?.show(i18n.pick("💵 Mẹ vừa đưa 300.000đ tiền lẻ để đi chợ sắm lễ!", "💵 Mom handed you 300,000 VND for market shopping!"), 100); setTimeout(() => { if (!this.walkHintOn) this.hud?.hide(); }, 2800);
+      }); return;
+    }
+    const line = boughtAll ? { speaker: "Mẹ", text: "Xong đủ ba lễ rồi hả con? Mẹ cũng chọn xong mớ lá dong với đậu xanh rồi, mình cầm đồ về luôn nhé!", enText: "Got all three offerings? I've finished picking Dong leaves and mung beans too—let's head home!" } : { speaker: "Mẹ", text: "Con cứ sang sạp cô Tư lấy cá, sạp bác Năm lấy mũ áo hia với hàng chị Hoa chọn hoa cúc đi, mẹ lựa nốt mấy tập lá dong đã.", enText: "Take your time at Aunt Tu's, Uncle Nam's, and Ms. Hoa's stalls while I pick these Dong leaves." };
     dialogue.startDialogue([line], () => { this.mom.setTalking(false); if (boughtAll) { this.reportedBoughtAll = true; this.startReturnHome(); } });
   }
 }
