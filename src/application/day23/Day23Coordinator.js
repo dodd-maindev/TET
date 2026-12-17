@@ -20,7 +20,6 @@ import { RiverBoatBoardingHelper } from "./RiverBoatBoardingHelper.js";
 import { Day23OutdoorActionDispatcher } from "./Day23OutdoorActionDispatcher.js";
 import { Day23CayNeuFamilyGatheringController } from "./Day23CayNeuFamilyGatheringController.js";
 import { Day22MiniGamePresenter } from "../../presentation/Day22MiniGamePresenter.js";
-
 /**
  * Coordinates outdoor Day 23 props, Mom market & Dad bamboo companions, NPCs, mini-games & sunset.
  */
@@ -44,10 +43,8 @@ export class Day23Coordinator {
     this.familyGathering = new Day23CayNeuFamilyGatheringController({ scene: this.scene, env: this.env, playerCtrl: this.playerCtrl, dialogue: this.dialogue, hud: this.hud, questManager: this.questManager, dadCompanion: this.dadCompanion, photoService: this.photoService });
     this.marketProps.root.visible = true; this.villageProps.root.visible = true;
   }
-
   /** Returns true while any outdoor Day 23 mini-game or embodied side action is active. */
   isBusy() { return this.marketAct.isActive || this.carpAct.isActive || this.jossBurnAct.isActive || this.boatCleanupAct.isActive || Boolean(this.cayNeuAct.mode) || this.shrineAct.isActive || this.ongDoAct.isActive || this.sideAct.isBusy() || Boolean(this.photoService?.isActive) || this.familyGathering?.isActive; }
-
   /** Updates Mom & Dad companions, carp tail-wagging, bobbing litter, banners & interaction spots. */
   update(dt, playerPose, isOverview = false) {
     if (!day23State.isDay23 || !playerPose) return;
@@ -72,6 +69,9 @@ export class Day23Coordinator {
     this.marketCrowd.update(dt, playerPose, this.playerCtrl, isOverview);
     this.momCompanion.update(dt, playerPose, this.isBusy() && !this.marketAct.isActive, pauseMom);
     this.dadCompanion.update(dt, playerPose, pauseDad);
+    // Carry and ritual controllers can override the normal walk pose.
+    const dad = this.dadCompanion.dad;
+    if (dad?.group.visible && day23State.bambooSelected) dad.familyRig?.sync(dad);
     this.photoEscort.update(dt, playerPose, (spot, npc) => this.photoService.beginPoseCapture(spot, npc));
     const prefPhotoId = day23State.carpReleased ? "pond" : "market";
     (this.villageProps.photoSpots || []).forEach((s) => { if (s.ring) s.ring.visible = !this.photoService.stationLocked && s.id === prefPhotoId; });
@@ -80,7 +80,7 @@ export class Day23Coordinator {
     this.familyGathering?.updateBackground(dt, playerPose, this.env.camera);
     if (!this.boatCleanupAct.isActive) RiverBoatBoardingHelper.updateWaitingBoatman(dt, this.scene.userData.riverBoat, this.npcs.laiDo, playerPose);
     if (this.sideAct.isBusy()) { this.sideAct.update(dt); return; }
-    if (this.isBusy()) { this.marketAct.update(dt, this.env.camera); this.carpAct.update(dt, this.env.camera); this.jossBurnAct.update(dt, this.env.camera); this.boatCleanupAct.update(dt, this.env.camera); this.cayNeuAct.update(dt, this.env.camera); this.shrineAct.update(dt, this.env.camera); this.ongDoAct.update(dt, this.env.camera); this.familyGathering?.update(dt, this.env.camera); return; }
+    if (this.isBusy()) { this.marketAct.update(dt, this.env.camera); this.carpAct.update(dt, this.env.camera); this.jossBurnAct.update(dt, this.env.camera); this.boatCleanupAct.update(dt, this.env.camera); this.cayNeuAct.update(dt, this.env.camera); dad?.familyRig?.sync(dad); this.shrineAct.update(dt, this.env.camera); this.ongDoAct.update(dt, this.env.camera); this.familyGathering?.update(dt, this.env.camera); return; }
     if (this.dialogue.isOpen || this.playerCtrl.posture !== "stand") { this.beBiRun.update(dt); this.activeSpot = null; return; }
     const spots = [this.familyGathering?.getSpot(playerPose), this.photoEscort.getPromptSpot(playerPose), this.momCompanion.getSpot(playerPose), this.dadCompanion.getSpot(playerPose), this.photoService.getSpot(playerPose)];
     this.activeSpot = Day23VillageNpcsAndSpots.findSpotAndUpdateNpcs(dt, playerPose, this.npcs, this.villageProps, this.playerCtrl, spots, isOverview);

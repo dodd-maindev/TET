@@ -13,7 +13,7 @@ export class NpcChoreAnimator {
       case "write": // Calligraphy brush strokes over table while left hand steadies red paper
         leftArm.rotation.set(-0.92, 0, -0.18);
         rightArm.rotation.set(-0.98 + Math.sin(t * 3.2) * 0.14, 0, 0.16 + Math.cos(t * 4.5) * 0.18);
-        head.rotation.set(0.28, Math.sin(t * 1.6) * 0.08, 0);
+        head.rotation.set(0.15, Math.sin(t * 1.6) * 0.08, 0);
         return;
 
       case "sip": { // Periodic slow raise of teacup to mouth, gentle sip, then rest on lap
@@ -34,7 +34,7 @@ export class NpcChoreAnimator {
       case "betel": // Both hands brought close together rolling betel leaf & areca nut
         leftArm.rotation.set(-0.92 + Math.sin(t * 4.0) * 0.06, 0, -0.34);
         rightArm.rotation.set(-0.94 + Math.cos(t * 4.0) * 0.08, 0, 0.34);
-        head.rotation.set(0.30, Math.sin(t * 1.4) * 0.06, 0);
+        head.rotation.set(0.18, Math.sin(t * 1.4) * 0.06, 0);
         return;
 
       case "fan": // Brisk rhythmic bamboo fan waving near chest
@@ -49,6 +49,7 @@ export class NpcChoreAnimator {
         head.rotation.set(0.26, Math.sin(t * 3.6) * 0.16, 0);
         return;
 
+      case "wash":
       case "wipe": // Horizontal figure-8 scrubbing across dining table or cabinet
         leftArm.rotation.set(-0.45, 0, 0.12);
         rightArm.rotation.set(-1.05 + Math.sin(t * 4.8) * 0.14, 0, 0.12 + Math.cos(t * 4.8) * 0.34);
@@ -88,8 +89,8 @@ export class NpcChoreAnimator {
         return;
 
       default: // Relaxed watch TV / conversation idle
-        leftArm.rotation.set(-0.42, 0, 0.10);
-        rightArm.rotation.set(-0.48 + talkNod, 0, -0.10);
+        leftArm.rotation.set(0.045 + Math.sin(t * 1.8) * 0.025, 0, 0.10);
+        rightArm.rotation.set(0.045 - talkNod, 0, -0.10);
         head.rotation.set(0.02 + Math.sin(t * 1.5) * 0.04, Math.sin(t * 0.8) * 0.14, 0);
     }
   }

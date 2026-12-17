@@ -1,3 +1,4 @@
+import { seatFree } from "../../domain/TeaRoom.js";
 import { FamilyRoutineSchedule } from "../../domain/FamilyRoutineSchedule.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 
@@ -22,7 +23,9 @@ export class FamilyRoutineController {
       this.states.set(npc.id, { index: 0, timer: 12 + idx * 3.5 });
       if (!npc.group?.visible || npc.lockRoutine) return;
       const task = FamilyRoutineController.getEligibleTasks(npc.role)[0];
-      if (!task) return;
+      if (!task || (task.seat && !seatFree(task.x, task.z, npcs, npc))) return;
+      if (npc.currentChoreAnim === task.anim && npc.isSeated === Boolean(task.seat) &&
+          Math.hypot(task.x - npc.group.position.x, task.z - npc.group.position.z) < 0.01) return;
       const via = FamilyRoutineController.buildSafePath(npc.group.position.x, npc.group.position.z, task);
       npc.assignTask(task.x, task.z, task.yaw, Boolean(task.seat), via, task.seatH || 0.46, task);
     });
@@ -59,8 +62,16 @@ export class FamilyRoutineController {
     return via;
   }
 
+  static available(task, npcs, npc, playerSeat, physicsWorld = null) {
+    if (physicsWorld?.slots?.isNearReservedSpot(task.x, task.z, npc?.entity?.id || npc?.id, 0.20)) return false;
+    if (task.seat) return seatFree(task.x, task.z, npcs, npc, playerSeat);
+    return !npcs.some(n => n !== npc && n.group?.visible &&
+      [n.group.position, n.state === "walking_task" ? n.taskPath.at(-1) : null]
+        .some(p => p && Math.hypot(p.x-task.x, p.z-task.z) < 0.55));
+  }
+
   /** Advances staggered timers and sends idle/busy family members to their next Tet chore. */
-  update(dt, npcs, isPaused) {
+  update(dt, npcs, isPaused, playerSeat = null, physicsWorld = null) {
     if (!this.isEnabled || isPaused) return;
     for (const npc of npcs) {
       if (!npc.group?.visible || npc.lockRoutine || npc.state === "walking_task" || npc.isTalkingFlag) continue;
@@ -73,7 +84,14 @@ export class FamilyRoutineController {
       if (!list.length) continue;
       st.index = nearStove ? 0 : (st.index + 1) % list.length;
       st.timer = 15 + Math.random() * 8;
-      const task = list[st.index];
+      // Keep table-specific tasks aligned to their props. If occupied,
+      // continue to the next routine rather than stacking two people.
+      let task = list[st.index];
+      for (let i = 0; i < list.length && !FamilyRoutineController.available(task, npcs, npc, playerSeat, physicsWorld); i++) {
+        st.index = (st.index + 1) % list.length;
+        task = list[st.index];
+      }
+      if (!FamilyRoutineController.available(task, npcs, npc, playerSeat, physicsWorld)) continue;
       const via = FamilyRoutineController.buildSafePath(npc.group.position.x, npc.group.position.z, task);
       npc.assignTask(task.x, task.z, task.yaw, Boolean(task.seat), via, task.seatH || 0.46, task);
     }

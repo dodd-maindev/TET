@@ -26,8 +26,8 @@ export class Day23CayNeuFamilyGatheringController {
   /** Lazily spawns outdoor Grandma, Grandpa & Mom (hidden until called out for Cay Neu). */
   ensureNpcs() {
     if (this.npcs) return;
-    const mk = (id, name, role, url) => { const n = new NpcCharacterAgent({ id, name, role, propType: "none", homePos: [0, 0.06, -1.5], greetPos: [0, 0.06, -1.5], optionalVrmUrl: url, scene: this.scene }); n.group.visible = false; n.state = "idle_happy"; return n; };
-    this.npcs = { grandma: mk("d23-neu-ba", "Bà", "grandma"), grandpa: mk("d23-neu-ong", "Ông", "grandpa"), mom: mk("d23-neu-me", "Mẹ", "mom", "/models/npc_mom.vrm") };
+    const mk = (id, name, role) => { const n = new NpcCharacterAgent({ id, name, role, propType: "none", homePos: [0, 0.06, -1.5], greetPos: [0, 0.06, -1.5], avatar: "cozy-family", scene: this.scene }); n.group.visible = false; n.state = "idle_happy"; return n; };
+    this.npcs = { grandma: mk("d23-neu-ba", "Bà", "grandma"), grandpa: mk("d23-neu-ong", "Ông", "grandpa"), mom: mk("d23-neu-me", "Mẹ", "mom") };
   }
   /** Transitions smoothly into the 5-person pose once Player reaches Cây Nêu. */
   beginPhotoPose() { Day23CayNeuPhotoStageHelper.beginPhotoPose(this); }

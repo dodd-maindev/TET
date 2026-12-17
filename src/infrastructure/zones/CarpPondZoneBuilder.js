@@ -6,6 +6,7 @@ import { RiverLotusBuilder } from "./RiverLotusBuilder.js";
 import { UnderwaterFloraBuilder } from "./UnderwaterFloraBuilder.js";
 import { WaterBodyBuilder } from "./WaterBodyBuilder.js";
 import { PondRockAndLotusBuilder } from "./PondRockAndLotusBuilder.js";
+import { WildlifeEntity } from "../../domain/entity/WildlifeEntity.js";
 
 const ORIGIN = [-3, 51.5];
 
@@ -46,9 +47,9 @@ export class CarpPondZoneBuilder {
       ],
     });
     const carpList = this.createSwimmingCarp(scene);
-    const frogs = [[0, 0.96], [2, 1.06], [4, 1.0], [6, 1.10]].map(([idx, sc]) => {
+    const frogs = [[0, 0.96], [2, 1.06], [4, 1.0], [6, 1.10]].map(([idx, sc], i) => {
       const f = PondFrogFactory.createFrog(sc);
-      f.userData.startPadIdx = idx; scene.add(f); WaterBodyBuilder.markUnderwater(f); return f;
+      f.userData.startPadIdx = idx; new WildlifeEntity({ id: `pond-frog-${i}`, species: "frog", medium: "water", meshRoot: f, radius: 0.14 }); scene.add(f); WaterBodyBuilder.markUnderwater(f); return f;
     });
     scene.userData.pondWildlife = {
       carpList, frogs, lotusPads,
@@ -70,6 +71,7 @@ export class CarpPondZoneBuilder {
       const a = (i / variants.length) * Math.PI * 2 + 0.3, r = 5.2 + (i % 3) * 1.25;
       carp.position.set(ORIGIN[0] + Math.cos(a) * r, 0.072, ORIGIN[1] + Math.sin(a) * r);
       Object.assign(carp.userData, { angle: a, radius: r, speed: 0.36, wiggleOffset: i * 1.3 });
+      new WildlifeEntity({ id: `pond-koi-${i}`, species: v, medium: "water", meshRoot: carp, radius: 0.24 });
       WaterBodyBuilder.markUnderwater(carp, true);
       scene.add(carp);
       return carp;

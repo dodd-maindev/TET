@@ -1,3 +1,4 @@
+import { setSpeechLine } from "../domain/DialogueSpeech.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 import { TetEntityLocaleHelper } from "../infrastructure/i18n/TetEntityLocaleHelper.js";
 import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
@@ -40,26 +41,24 @@ export class DialogueOverlayPresenter {
     this._lastPromptSig = sig;
     if (hidden) { this.promptEl.classList.add("hidden"); return; }
     if (this.promptKeyEl) this.promptKeyEl.textContent = keyCap;
-    this.promptTextEl.textContent = label;
-    this.promptEl.classList.remove("hidden");
+    this.promptTextEl.textContent = label; this.promptEl.classList.remove("hidden");
   }
-
   /** Opens an interactive dialogue sequence, optionally allowing live WASD/joystick movement. */
   startDialogue(lines, onFinish, opts = null) {
     if (!lines?.length) return;
     this.isOpen = true; this.allowMovement = Boolean(opts?.allowMovement);
     this.openedAt = performance.now(); this.queue = [...lines]; this.onFinishCallback = onFinish;
-    this.setPrompt(null);
-    document.body.classList.toggle("is-dialogue-open", !this.allowMovement);
+    this.setPrompt(null); document.body.classList.toggle("is-dialogue-open", !this.allowMovement);
     if (!this.allowMovement && document.pointerLockElement) document.exitPointerLock?.();
-    this.boxEl.classList.remove("hidden");
-    this.renderCurrentLine();
+    this.boxEl.classList.remove("hidden"); this.renderCurrentLine();
   }
-
   /** Registers a listener notified with the active speaker name (or null on close). */
   onSpeakerChange(listener) { this.speakerListeners.add(listener); }
   /** Notifies all registered speaker listeners about the currently speaking character. */
-  emitSpeaker(speaker) { for (const fn of this.speakerListeners) fn(speaker); }
+  emitSpeaker(speaker) {
+    setSpeechLine(speaker, this.textEl.textContent);
+    for (const fn of this.speakerListeners) fn(speaker);
+  }
 
   /** Displays the active dialogue entry (live-translated VI/EN) and optional reply choice buttons. */
   renderCurrentLine() {

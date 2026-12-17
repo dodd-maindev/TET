@@ -23,11 +23,11 @@ export class Day23IndoorFamilyExitHelper {
   /** Stands Mom up from breakfast, equips her woven basket, and walks her straight out the front door. */
   static startMomMarketExit(mom, basketRef, hud = null) {
     if (!mom) return basketRef;
-    if (!basketRef && mom.limbs?.leftArm) {
+    if (!basketRef && mom.limbs?.leftGrip) {
       basketRef = MarketBasketPropBuilder.createBasket("rattan");
-      basketRef.position.set(0.038, -0.43, 0.02);
+      basketRef.position.set(0.038, 0, -0.025);
       basketRef.rotation.y = Math.PI / 2;
-      mom.limbs.leftArm.add(basketRef);
+      mom.limbs.leftGrip.add(basketRef);
     }
     if (basketRef) basketRef.visible = true;
     mom.lockRoutine = true;

@@ -35,7 +35,7 @@ export class Day23SideActionHelper {
     const prop = makePinwheelFn(0.7); prop.position.set(0, -0.05, 0.14);
     const hand = playerCtrl.vrm.humanoid?.getRawBoneNode("rightHand"); hand?.add(prop);
     tetSfx.play("pinwheel_pick");
-    const finishExtra = () => { if (beBiNpc?.limbs?.rightArm) { const mini = makePinwheelFn(0.52); mini.position.set(0, -0.44, 0.12); beBiNpc.limbs.rightArm.add(mini); beBiNpc.pinwheelRotor = mini.userData.rotor; } };
+    const finishExtra = () => { if (beBiNpc?.limbs?.rightGrip) { const mini = makePinwheelFn(0.52); mini.position.set(0, 0.02, 0.04); beBiNpc.limbs.rightGrip.add(mini); beBiNpc.pinwheelRotor = mini.userData.rotor; } };
     this.startAction({ dur: 1.1, playerCtrl, temp: prop, parent: hand, npc: beBiNpc, kind: "give", scene, finishExtra, onDone });
   }
 

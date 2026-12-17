@@ -1,11 +1,12 @@
 import { NpcSmartDetourStepper } from "./NpcSmartDetourStepper.js";
+import { NpcSmoothLocomotionHelper } from "./NpcSmoothLocomotionHelper.js";
 
 /**
- * Steers walking NPCs smoothly around the player and nearby characters ahead so NPCs never walk
- * blindly into a standing player or collide head-on with other villagers.
+ * Steers walking NPCs smoothly around the player and nearby characters ahead so NPCs curve
+ * organically around bends and obstacles without walking blindly into villagers.
  */
 export class NpcObstacleAvoidanceHelper {
-  /** Advances npcPos toward (targetX, targetZ) while steering clear of obstacles; avoids orbiting blocked goals. */
+  /** Advances npcPos toward (targetX, targetZ) along a smoothed curved steering vector. */
   static moveWithAvoidance(npcPos, targetX, targetZ, speed, dt, obstacles = [], selfRef = null, collisionSystem = null, radius = 0.34) {
     const dx = targetX - npcPos.x, dz = targetZ - npcPos.z, distToGoal = Math.hypot(dx, dz);
     if (distToGoal <= 0.16) return { arrived: true, steerX: 0, steerZ: 0 };
@@ -19,9 +20,7 @@ export class NpcObstacleAvoidanceHelper {
       const minDist = (obs.r ?? 0.46) + 0.46;
       if (Math.hypot(targetX - ox, targetZ - oz) < minDist + 0.15) goalBlocked = true;
       const toObsX = ox - npcPos.x, toObsZ = oz - npcPos.z, dist = Math.hypot(toObsX, toObsZ);
-      if (dist < 1e-3 || dist > detectR) continue;
-      const forwardDot = toObsX * dirX + toObsZ * dirZ;
-      if (forwardDot <= -0.20) continue;
+      if (dist < 1e-3 || dist > detectR || toObsX * dirX + toObsZ * dirZ <= -0.20) continue;
       const cross = dirX * toObsZ - dirZ * toObsX;
       let side = cross >= 0 ? -1 : 1;
       if (collisionSystem) {
@@ -37,15 +36,18 @@ export class NpcObstacleAvoidanceHelper {
     }
 
     if (goalBlocked && distToGoal <= 1.15) return { arrived: true, steerX: dirX, steerZ: dirZ };
-    let steerX = dirX + avoidX, steerZ = dirZ + avoidZ;
-    const steerLen = Math.hypot(steerX, steerZ) || 1;
-    steerX /= steerLen; steerZ /= steerLen;
+    const owner = selfRef || npcPos;
+    const rawX = dirX + avoidX, rawZ = dirZ + avoidZ, sx = npcPos.x, sz = npcPos.z;
+    const sm = NpcSmoothLocomotionHelper.smoothSteerDirection(owner, rawX, rawZ, dt, 6.2);
+    const vel = NpcSmoothLocomotionHelper.stepCurvedVelocity(owner, sm.x, sm.z, speed, dt, distToGoal, false);
+    const curvedSpeed = vel.speed > 1e-4 ? vel.speed : speed;
+    let outX = sm.x, outZ = sm.z;
     if (collisionSystem) {
-      const res = NpcSmartDetourStepper.stepToward(npcPos, targetX, targetZ, speed, dt, collisionSystem, radius, { x: steerX, z: steerZ });
-      steerX = res.steerX; steerZ = res.steerZ;
+      const res = NpcSmartDetourStepper.stepToward(npcPos, targetX, targetZ, curvedSpeed, dt, collisionSystem, radius, sm);
+      outX = res.steerX; outZ = res.steerZ;
     } else {
-      const step = Math.min(distToGoal, speed * dt);
-      npcPos.x += steerX * step; npcPos.z += steerZ * step;
+      const step = Math.min(distToGoal, curvedSpeed * dt);
+      npcPos.x += sm.x * step; npcPos.z += sm.z * step;
     }
 
     for (const obs of obstacles) {
@@ -56,6 +58,7 @@ export class NpcObstacleAvoidanceHelper {
       if (pDist > 1e-4 && pDist < minDist) { npcPos.x = ox + (pdx / pDist) * minDist; npcPos.z = oz + (pdz / pDist) * minDist; }
     }
     if (collisionSystem) collisionSystem.resolvePosition(npcPos, radius);
-    return { arrived: Math.hypot(targetX - npcPos.x, targetZ - npcPos.z) <= 0.16, steerX, steerZ };
+    NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, npcPos.x - sx, npcPos.z - sz, dt);
+    return { arrived: Math.hypot(targetX - npcPos.x, targetZ - npcPos.z) <= 0.16, steerX: outX, steerZ: outZ };
   }
 }

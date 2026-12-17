@@ -1,3 +1,4 @@
+import { TABLE_HEIGHT } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
@@ -9,8 +10,8 @@ import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 export class TeaPouringController {
   /** Initializes tabletop drag plane and zero-GC scratch vectors. */
   constructor() {
-    this.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.85);
-    this.dragTarget = new THREE.Vector3(0.0, 0.638, -0.67);
+    this.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TABLE_HEIGHT + 0.23));
+    this.dragTarget = new THREE.Vector3(0.0, TABLE_HEIGHT + 0.018, -0.67);
     this.grabOrigin = new THREE.Vector3(); this.spoutWorld = new THREE.Vector3();
     this.restPos = new THREE.Vector3(); this.tmpHit = new THREE.Vector3();
     this.reset();
@@ -23,7 +24,7 @@ export class TeaPouringController {
   grab(props) {
     this.isDragging = true; this.hasMoved = false; this.pouredDuringDrag = false; this.pouringCup = null; props.teaTag.visible = false;
     this.grabOrigin.copy(props.teapot.position);
-    this.dragTarget.set(this.grabOrigin.x, 0.85, this.grabOrigin.z);
+    this.dragTarget.set(this.grabOrigin.x, TABLE_HEIGHT + 0.23, this.grabOrigin.z);
     props.cups.forEach((c) => { if (c.fill < 1) c.ring.visible = true; });
   }
 
@@ -33,7 +34,7 @@ export class TeaPouringController {
     const tx = Math.max(-0.46, Math.min(0.46, this.tmpHit.x));
     const tz = Math.max(-0.98, Math.min(-0.36, this.tmpHit.z));
     if (Math.hypot(tx - this.grabOrigin.x, tz - this.grabOrigin.z) >= 0.06) this.hasMoved = true;
-    this.dragTarget.set(tx, 0.85, tz);
+    this.dragTarget.set(tx, TABLE_HEIGHT + 0.23, tz);
   }
 
   /** Releases the teapot, records pour/coaster misses, and returns ceremony status. */
@@ -77,8 +78,8 @@ export class TeaPouringController {
         tetSfx.play("tea_pour", 0.75, 220);
         activeCup.fill = Math.min(1, activeCup.fill + dt * 0.85);
         const h = activeCup.fill * 0.044;
-        activeCup.liqBody.visible = true; activeCup.liqBody.scale.y = Math.max(0.04, activeCup.fill); activeCup.liqBody.position.y = 0.644 + h * 0.5;
-        activeCup.meniscus.visible = true; activeCup.meniscus.position.y = 0.645 + h; activeCup.meniscus.scale.setScalar(0.68 + activeCup.fill * 0.34);
+        activeCup.liqBody.visible = true; activeCup.liqBody.scale.y = Math.max(0.04, activeCup.fill); activeCup.liqBody.position.y = TABLE_HEIGHT + 0.024 + h * 0.5;
+        activeCup.meniscus.visible = true; activeCup.meniscus.position.y = TABLE_HEIGHT + 0.025 + h; activeCup.meniscus.scale.setScalar(0.68 + activeCup.fill * 0.34);
         if (activeCup.fill >= 1) {
           activeCup.ring.visible = false;
           const cnt = props.cups.filter((c) => c.fill >= 1).length;
@@ -87,7 +88,7 @@ export class TeaPouringController {
       }
       props.coasterMat.opacity = props.cups.every((c) => c.fill >= 1) ? 0.65 + Math.sin(now * 6) * 0.3 : 0.22;
     } else {
-      this.restPos.set(hasFinishedTea ? 0.0 : props.teapot.position.x, 0.638, hasFinishedTea ? -0.67 : props.teapot.position.z);
+      this.restPos.set(hasFinishedTea ? 0.0 : props.teapot.position.x, TABLE_HEIGHT + 0.018, hasFinishedTea ? -0.67 : props.teapot.position.z);
       props.teapot.position.lerp(this.restPos, Math.min(1, dt * 10));
     }
     props.teapot.rotation.y += (targetYaw - props.teapot.rotation.y) * Math.min(1, dt * 10);

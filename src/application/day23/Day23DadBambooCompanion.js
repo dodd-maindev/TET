@@ -21,7 +21,7 @@ export class Day23DadBambooCompanion {
     this.scene = scene; this.playerCtrl = playerCtrl; this.dialogue = dialogue;
     this.wpIdx = 0; this.phase = "home_wait"; this.pondInviteActive = false; this.pondWalkMode = null; this.pondWpIdx = 0;
     this.carryHelper = new Day23BambooCarryHelper(scene, hud);
-    this.dad = new NpcCharacterAgent({ id: "d23-bo-companion", name: "Bố", role: "dad", propType: "tool", homePos: [-1.6, 0.06, -9.2], greetPos: [-1.6, 0.06, -9.2], optionalVrmUrl: "/models/npc_dad.vrm", scene });
+    this.dad = new NpcCharacterAgent({ id: "d23-bo-companion", name: "Bố", role: "dad", propType: "tool", homePos: [-1.6, 0.06, -9.2], greetPos: [-1.6, 0.06, -9.2], avatar: "cozy-family", scene });
     this.dad.group.visible = false; this.dad.state = "idle_happy"; this.dad.currentChoreAnim = "idle";
   }
 

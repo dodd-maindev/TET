@@ -28,7 +28,7 @@ export class NpcPropFactory {
     }
     if (type === "paper") {
       const page = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.18), lam(0xfef3c7));
-      page.rotation.x = 0.45; page.position.set(-0.08, 0.02, 0.10); g.add(page); return g;
+      page.rotation.x = -1.03; page.position.set(0.113, 0, 0); g.add(page); return g;
     }
     if (type === "betel") {
       const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.11, 5), lam(0x15803d)); leaf.rotation.x = Math.PI / 2; g.add(leaf);
@@ -44,7 +44,7 @@ export class NpcPropFactory {
       const b = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.30, 8), lam(0xca8a04)); b.position.y = -0.66; g.add(b); return g;
     }
     if (type === "cloth") {
-      const rag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.022, 0.14), lam(0x38bdf8)); rag.rotation.z = 0.2; g.add(rag); return g;
+      const rag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.14), lam(0x38bdf8)); rag.position.y = -0.029; g.add(rag); return g;
     }
     if (type === "tool") {
       const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.016, 0.11, 8), lam(0xdc2626)); grip.rotation.x = Math.PI / 2; g.add(grip);

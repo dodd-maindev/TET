@@ -19,7 +19,7 @@ export class Day23PhotoCaptureService {
   /** Spawns Bac Pho Nhay, attaches chest camera, tripod, easel, and binds escort controller. */
   constructor({ scene, env, playerCtrl, dialogue, hud, momCompanion = null, escortCtrl = null }) {
     Object.assign(this, { scene, env, playerCtrl, dialogue, hud, momCompanion, escortCtrl, isActive: false, waitingPostDialogue: false, departing: false, phase: "idle", timer: 0, flashT: 0, withMom: false, companionNpc: null, lastDataUrl: null, onCustomDone: null });
-    this.npc = new NpcCharacterAgent({ id: "d23-photographer", name: "Bác Phó Nháy", role: "dad", propType: "tool", homePos: [-34.42, 0.06, 5.92], greetPos: [-34.42, 0.06, 5.92], scene });
+    this.npc = new NpcCharacterAgent({ id: "d23-photographer", name: "Bác Phó Nháy", role: "dad", propType: "tool", homePos: [-34.42, 0.06, 5.92], greetPos: [-34.42, 0.06, 5.92], avatar: "cozy-family", cozyModel: "photographer", scene });
     this.npc.state = "idle_happy"; this.npc.currentChoreAnim = "idle"; Day23PhotographerPropsBuilder.attachPhotographerOutfit(this.npc);
     this.gear = Day23PhotographerPropsBuilder.createTripodAndEasel(); scene.add(this.gear.tripod, this.gear.easel);
     this.station = null; this.startPos = new THREE.Vector3(); this.poseVec = new THREE.Vector3(); this.compStart = new THREE.Vector3(); this.compPoseVec = new THREE.Vector3();

@@ -1,3 +1,4 @@
+import { sofaSpot } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
 import { Day23BedtimeCutsceneHelper } from "./Day23BedtimeCutsceneHelper.js";
@@ -15,13 +16,18 @@ export class Day23EveningSleepActivity {
   constructor() { this.mode = null; this.t = 0; this.didLie = false; this.activeFrames = []; }
 
   /** Routes player obstacle-free to right living-room sofa, frames family, and plays Grandpa's story. */
-  startGrandpaStory({ camera, playerCtrl, dialogue, hudBanner, onComplete }) {
+  startGrandpaStory({ camera, playerCtrl, indoorNpcs = [], dialogue, hudBanner, onComplete }) {
     if (this.mode) return;
     Object.assign(this, { mode: "story", camera, playerCtrl, dialogue, hud: hudBanner, onComplete, storyOpened: false });
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.cameraLockedByActivity = true;
-    playerCtrl.setPosture("sit", [1.68, 0, -0.60], -Math.PI / 2, [1.34, 2.02, -1.53, 0.33]);
+    const spot = sofaSpot({ id: "sofa-r" }, indoorNpcs, 0) || sofaSpot({ id: "sofa-l" }, indoorNpcs, 0);
+    if (spot) {
+      const right = spot.x > 0;
+      playerCtrl.setPosture("sit", spot.seat, right ? -Math.PI / 2 : Math.PI / 2,
+        right ? [1.34, 2.02, -1.53, 0.33] : [-2.02, -1.34, -1.53, 0.33]);
+    }
     hudBanner.show(i18n.pick("🍵 Đang ngồi xuống ghế salon nghe Ông kể chuyện…", "🍵 Sitting down on the sofa for Grandpa's tale…"), 20);
   }
 

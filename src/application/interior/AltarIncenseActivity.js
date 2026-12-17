@@ -3,6 +3,7 @@ import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilde
 import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
 
 const PALM_POS = new THREE.Vector3(), CENSER_POS = new THREE.Vector3(...ALTAR_COORDS.INCENSE_TOP);
 const FINGERS = ["Index", "Middle", "Ring", "Little"];
@@ -31,22 +32,82 @@ export class AltarIncenseActivity {
   /** Curls all fingers cleanly into a closed grip so the hand holds the incense naturally. */
   applyHandGrip(b, r, l) { for (const f of FINGERS) { b(`right${f}Proximal`, 0, 0, 1.25 * r); b(`right${f}Intermediate`, 0, 0, 1.15 * r); b(`left${f}Proximal`, 0, 0, -1.1 * l); b(`left${f}Intermediate`, 0, 0, -1.0 * l); } b("rightThumbProximal", 0, -0.55 * r, 0.45 * r); }
 
+  /** Finds any visible standing family member currently occupying the altar front zone. */
+  findAltarOccupant(playerCtrl) {
+    const npcs = playerCtrl?.interiorNavigation?.npcs || [];
+    return npcs.find((n) => n?.group?.visible && !n.isSeated && n.group.position.z < -3.45 && Math.abs(n.group.position.x) < 1.35) || null;
+  }
+
+  /** Returns polite permission and warm step-aside lines tailored to the occupant's family role. */
+  getYieldLines(npc) {
+    const role = npc?.role || "grandpa";
+    const askMap = {
+      grandpa: ["Ông ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.", "Grandpa, may I politely step in to light incense for our ancestors?"],
+      grandma: ["Bà ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.", "Grandma, may I politely step in to light incense for our ancestors?"],
+      dad: ["Bố ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.", "Dad, may I politely step in to light incense for our ancestors?"],
+      mom: ["Mẹ ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.", "Mom, may I politely step in to light incense for our ancestors?"],
+    };
+    const replyMap = {
+      grandpa: ["Ừ, cháu vào thắp hương đi, để ông nhường chỗ cho.", "Of course, go right ahead — let me step aside for you."],
+      grandma: ["Ừ, cháu vào thắp hương đi, để bà nhường chỗ cho.", "Of course, go right ahead — let me step aside for you."],
+      dad: ["Ừ, con vào thắp hương đi, để bố nhường chỗ cho.", "Sure, go right ahead — let me step aside for you."],
+      mom: ["Ừ, con vào thắp hương đi, để mẹ nhường chỗ cho.", "Sure, go right ahead — let me step aside for you."],
+    };
+    return { ask: i18n.pick(...(askMap[role] || askMap.grandpa)), reply: i18n.pick(...(replyMap[role] || replyMap.grandpa)) };
+  }
+
+  /** Advances the polite ask-and-wait sequence before walking up to the altar. */
+  updateWaitYield(dt) {
+    const npc = this.yieldNpc, vrm = this.playerCtrl.vrm, pos = vrm.scene.position;
+    if (!npc) { this.phase = "approach"; this.playerCtrl.animState?.playClip("Walk", false, 0.9); return; }
+    this.playerCtrl.turnToward(new THREE.Vector3(npc.group.position.x - pos.x, 0, npc.group.position.z - pos.z), 8, dt);
+    this.playerCtrl.animState?.update(dt, 0, false);
+    this.yieldElapsed += dt;
+    if (!this.yieldDispatched && this.yieldElapsed >= 1.2) {
+      this.yieldDispatched = true;
+      const sideX = npc.group.position.x >= 0 ? 1.85 : -1.85;
+      npc.currentChoreLabel = ""; npc.currentChoreAnim = "idle"; npc.setChoreProp("none");
+      npc.assignTask(sideX, -3.45, sideX > 0 ? -Math.PI / 2 : Math.PI / 2, false);
+      const { reply } = this.getYieldLines(npc);
+      this.setSub?.(reply);
+      this.hud?.show(i18n.pick(`🙏 Đợi ${npc.name || "người nhà"} bước ra nhường chỗ…`, `🙏 Waiting politely for ${npc.name || "family"} to step aside…`), 0);
+    }
+    const clearDist = Math.hypot(npc.group.position.x, npc.group.position.z - ALTAR_COORDS.BOW_STAND_Z);
+    if (this.yieldDispatched && (clearDist >= 1.35 || this.yieldElapsed >= 6.0)) {
+      this.yieldNpc = null; this.phase = "approach";
+      this.playerCtrl.animState?.playClip("Walk", false, 0.9);
+      this.hud?.show(i18n.pick("🙏 Đang tiến lại trước bàn thờ gia tiên…", "🙏 Approaching the ancestral altar…"), 0);
+    }
+  }
+
   /** Starts the altar incense ritual in either quest-report mode or universal ambient worship mode. */
   start({ interiorScene, playerCtrl, hudBanner, subtitleSetter, isQuestMode = true, onComplete }) {
     if (this.isActive) return;
-    this.isActive = true; this.isQuestMode = isQuestMode; this.phase = "approach"; this.elapsed = 0;
+    this.isActive = true; this.isQuestMode = isQuestMode; this.elapsed = 0;
     this.scene = interiorScene; this.playerCtrl = playerCtrl; this.hud = hudBanner; this.setSub = subtitleSetter; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
-    playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d"; playerCtrl.animState?.playClip("Walk", false, 0.9);
+    playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d";
+    ActivityReservationHelper.begin(playerCtrl, "altar_main", 0, ALTAR_COORDS.BOW_STAND_Z, 0.92, null, { autoStepAside: false });
+    const occupant = this.findAltarOccupant(playerCtrl);
+    if (occupant) {
+      this.phase = "wait_yield"; this.yieldNpc = occupant; this.yieldElapsed = 0; this.yieldDispatched = false;
+      playerCtrl.animState?.playClip("Idle", false, 1.0);
+      const { ask } = this.getYieldLines(occupant);
+      this.setSub?.(ask);
+      this.hud?.show(i18n.pick(`🙏 Xin phép ${occupant.name || "người nhà"} để vào thắp hương…`, `🙏 Asking ${occupant.name || "family"} politely to step in…`), 0);
+      return;
+    }
+    this.yieldNpc = null; this.phase = "approach"; playerCtrl.animState?.playClip("Walk", false, 0.9);
     this.hud?.show(i18n.pick("🙏 Đang tiến lại trước bàn thờ gia tiên…", "🙏 Approaching the ancestral altar…"), 0);
   }
 
-  /** Updates walk-up, 3 calm bows, and physically continuous FK hand-to-Bat-Huong planting. */
+  /** Updates wait-yield, walk-up, 3 calm bows, and physically continuous FK hand-to-Bat-Huong planting. */
   update(dt, camera) {
     if (!this.isActive) return;
     const vrm = this.playerCtrl.vrm, pos = vrm.scene.position, standZ = ALTAR_COORDS.BOW_STAND_Z;
     camera.position.lerp(new THREE.Vector3(-1.55, 1.88, -2.95), Math.min(1, dt * 3.2)); camera.lookAt(0, 1.44, -5.22);
+    if (this.phase === "wait_yield") { this.updateWaitYield(dt); return; }
     if (this.phase === "approach") {
       const dx = 0 - pos.x, dz = standZ - pos.z, dist = Math.hypot(dx, dz);
       if (dist > 0.06) { const s = Math.min(dist, 1.85 * dt); pos.x += (dx / dist) * s; pos.z += (dz / dist) * s; pos.y = 0; this.playerCtrl.turnToward(new THREE.Vector3(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.75, false); return; }
@@ -99,7 +160,7 @@ export class AltarIncenseActivity {
 
   /** Leaves the 3 lit incense sticks planted in Bat Huong, opens fingers, and completes the activity. */
   finish() {
-    this.isActive = false; this.applyHandGrip((n, x, y, z) => this.playerCtrl.vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z), 0, 0);
+    this.isActive = false; ActivityReservationHelper.end(this.playerCtrl); this.applyHandGrip((n, x, y, z) => this.playerCtrl.vrm.humanoid?.getNormalizedBoneNode(n)?.rotation.set(x, y, z), 0, 0);
     if (this.incenseBundle) { this.incenseBundle.position.copy(CENSER_POS); this.incenseBundle.rotation.set(0, 0, 0); this.lastPlantedBundle = this.incenseBundle; }
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
     this.setSub?.(""); this.hud?.hide(); this.playerCtrl.standUp(0, ALTAR_COORDS.BOW_STAND_Z); this.onComplete?.();

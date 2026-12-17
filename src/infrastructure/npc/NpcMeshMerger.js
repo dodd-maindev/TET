@@ -53,9 +53,9 @@ export class NpcMeshMerger {
   static getRoleGeometries(role, mats, bodyGeos, headGeos) {
     if (this._roleCache.has(role)) return this._roleCache.get(role);
     const isMale = role === "dad" || role === "grandpa" || role === "boatman";
-    const armLen = isMale ? 0.47 : 0.44, r = isMale ? 0.058 : 0.049, lowerLen = 0.37;
+    const r = isMale ? 0.075 : 0.067, lowerLen = 0.37;
     const bodyTrimParts = [
-      { geo: bodyGeos.pelvis, mat: isMale ? mats.pantsMat : mats.sleeveMat, pos: [0, 0.77, 0], scale: [1, 0.68, 0.7] },
+      { geo: bodyGeos.pelvis, mat: isMale ? mats.pantsMat : mats.sleeveMat, pos: [0, 0.775, 0], scale: [1, 1, 0.67] },
       { geo: bodyGeos.neck, mat: mats.skinMat, pos: [0, 1.35, 0] },
       ...(isMale
         ? [{ geo: bodyGeos.collar, mat: mats.collarMat, pos: [0, 1.332, 0] }, { geo: bodyGeos.belt, mat: mats.shoeMat, pos: [0, 0.82, 0], rot: [Math.PI / 2, 0, 0], scale: [1.04, 0.7, 1] }, { geo: bodyGeos.buckle, mat: mats.goldMat, pos: [0, 0.82, 0.112] }]
@@ -63,29 +63,82 @@ export class NpcMeshMerger {
     ];
     const armParts = [
       { geo: bodyGeos.shoulder, mat: mats.sleeveMat },
-      { geo: bodyGeos.sleeve, mat: mats.sleeveMat, pos: [0, -armLen * 0.44, 0] },
-      { geo: bodyGeos.cuff, mat: mats.goldMat, pos: [0, -armLen * 0.86, 0], rot: [Math.PI / 2, 0, 0] },
-      { geo: bodyGeos.hand, mat: mats.skinMat, pos: [0, -armLen * 0.96, 0], scale: [0.86, 1.16, 0.7] },
+      { geo: bodyGeos.sleeve, mat: mats.sleeveMat, pos: [0, -0.112, 0] },
+    ];
+    const forearmParts = [
+      { geo: bodyGeos.shoulder, mat: mats.sleeveMat, scale: [0.84, 0.84, 0.84] },
+      { geo: bodyGeos.forearm, mat: mats.sleeveMat, pos: [0, -0.095, 0] },
+      { geo: bodyGeos.cuff, mat: mats.goldMat, pos: [0, -0.18, 0], rot: [Math.PI / 2, 0, 0] },
+      { geo: bodyGeos.hand, mat: mats.skinMat, pos: [0, -0.225, 0], scale: [0.8, 1.45, 1] },
+      { geo: bodyGeos.hand, mat: mats.skinMat, pos: [0, -0.222, 0.031], scale: [0.48, 0.77, 0.48] },
     ];
     const lowerLegParts = [
       { geo: bodyGeos.knee, mat: mats.pantsMat },
       { geo: bodyGeos.shin, mat: mats.pantsMat, pos: [0, -lowerLen * 0.5, 0] },
-      { geo: bodyGeos.shoe, mat: mats.shoeMat, pos: [0, -lowerLen, r * 0.58], rot: [Math.PI / 2, 0, 0], scale: [1.05, 1, 0.72] },
+      { geo: bodyGeos.shoe, mat: mats.shoeMat, pos: [0, -0.355, r * 0.58], rot: [Math.PI / 2, 0, 0], scale: [1.52, 1, 0.91] },
     ];
-    const headParts = [
-      { geo: headGeos.skull, mat: mats.skinMat, scale: [isMale ? 0.92 : 0.88, isMale ? 1.04 : 1.01, isMale ? 0.94 : 0.9] },
-      ...[-1, 1].map((sx) => ({ geo: headGeos.ear, mat: mats.skinMat, pos: [sx * 0.118, -0.008, -0.006], scale: [0.5, 1.15, 0.8] })),
-      { geo: headGeos.crown, mat: mats.hairMat, pos: [0, 0.016, -0.008], scale: [0.95, 1.04, 0.99] },
-      { geo: headGeos.backHair, mat: mats.hairMat, pos: [0, 0, -0.01], rot: [0, Math.PI / 2, 0], scale: [0.96, 1.04, 0.99] },
-      ...[[-1, headGeos.waveL, 0.25], [1, headGeos.waveR, -0.18]].map(([sx, g, ry]) => ({ geo: g, mat: mats.hairMat, pos: [sx * 0.046, 0.086, 0.092], rot: [0.18, ry, sx * -0.22], scale: [1.25, 0.42, 0.55] })),
-      ...(!isMale
-        ? [...[-1, 1].map((sx) => ({ geo: headGeos.lock, mat: mats.hairMat, pos: [sx * 0.102, -0.008, 0.034], rot: [0, 0, sx * 0.18] })), ...[-1, 1].map((sx) => ({ geo: headGeos.earring, mat: mats.pearlMat, pos: [sx * 0.116, -0.034, -0.004] })), { geo: headGeos.bun, mat: mats.hairMat, pos: [0, -0.005, -0.142], scale: [1.06, 0.92, 0.86] }, { geo: headGeos.pin, mat: mats.pinMat, pos: [0, 0.012, -0.145], rot: [0, 0, 0.55] }]
-        : role !== "boatman"
-          ? [...[-0.038, 0.038].map((sx) => ({ geo: headGeos.rim, mat: mats.frameMat, pos: [sx, 0.004, 0.13] })), { geo: headGeos.bridge, mat: mats.frameMat, pos: [0, 0.008, 0.131] }]
-          : []),
-    ];
-    const cached = { bodyTrimGeo: this.mergeParts(bodyTrimParts), armGeo: this.mergeParts(armParts), lowerLegGeo: this.mergeParts(lowerLegParts), headGeo: this.mergeParts(headParts) };
+    const headParts = this.buildHair(role, mats, headGeos, isMale);
+    const cached = { bodyTrimGeo: this.mergeParts(bodyTrimParts), armGeo: this.mergeParts(armParts), forearmGeo: this.mergeParts(forearmParts), lowerLegGeo: this.mergeParts(lowerLegParts), headGeo: this.mergeParts(headParts) };
     this._roleCache.set(role, cached);
     return cached;
+  }
+  // Vary the cap boundary by longitude to keep the forehead open and wrap the nape.
+  static buildHair(role, mats, g, male) {
+    const elder = ["grandpa", "grandma", "boatman"].includes(role);
+    const cap = new THREE.SphereGeometry(1, 40, 14);
+    const { position, uv } = cap.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const a = uv.getX(i) * Math.PI * 2;
+      const front = Math.sin(a);
+      const edge = THREE.MathUtils.smoothstep(front, 0.33, 0.89);
+      const length = (male ? 2.04 : 2.28) - edge * (male ? 1.04 : 1.25);
+      // Tuck the final ring inside the head so the hairline has a closed edge.
+      const rim = uv.getY(i) < 0.01;
+      const t = (1 - uv.getY(i)) * (length - (elder ? 0.14 : 0)) * 1.0769;
+      const radius = rim ? 0.114 : 0.139 + 0.0016 * Math.cos(17 * a + t * 3) * Math.sin(t) * uv.getY(i);
+      position.setXYZ(i, -radius * Math.cos(a) * Math.sin(t), 0.145 * Math.cos(t),
+        radius * front * Math.sin(t) - 0.003);
+    }
+    cap.computeVertexNormals();
+    const parts = [{ geo: cap, mat: mats.hairMat }];
+    const curl = (pos, scale, angle, light = 1) => parts.push({
+      geo: g.tuft, pos, scale, rot: [0, 0, angle],
+      colorHex: mats.hairMat.color.clone().multiplyScalar(light).getHex(),
+    });
+    for (const side of [-1, 1]) {
+      parts.push({ geo: g.ear, mat: mats.skinMat, pos: [side * 0.126, -0.014, 0], scale: [0.65, 1, 0.76] });
+      if (!male) {
+        parts.push({ geo: g.earring, mat: mats.pearlMat, pos: [side * 0.135, -0.041, 0.009] });
+        curl([side * 0.115, 0.016, 0.05], [0.018, elder ? 0.05 : 0.078, 0.023], side * 0.16);
+      }
+      if (role === "grandpa") {
+        parts.push({ geo: g.rim, mat: mats.frameMat, pos: [side * 0.044, -0.008, 0.136], rot: [0, side * 0.2, 0] });
+        curl([side * 0.015, -0.046, 0.124], [0.023, 0.008, 0.008], -side * 0.29, 1.22);
+      }
+    }
+    if (role === "grandpa") parts.push({ geo: g.bridge, mat: mats.frameMat, pos: [0, -0.004, 0.144] });
+    if (!male) {
+      curl([0, elder ? 0.102 : 0.008, -0.114], [0.077, 0.074, 0.069], 0, 0.85);
+      for (let j = 0; j < 5; j++) {
+        const a = j * Math.PI * 0.4;
+        parts.push({ geo: g.earring, mat: mats.pearlMat, pos: [0.108 + 0.014 * Math.cos(a), 0.064 + 0.014 * Math.sin(a), 0.079] });
+      }
+      parts.push({ geo: g.earring, mat: mats.goldMat, pos: [0.108, 0.064, 0.086] });
+    }
+    if (role === "grandpa") {
+      curl([-0.041, 0.105, 0.067], [0.074, 0.021, 0.033], 0.29, 1.17);
+      curl([0.064, 0.094, 0.066], [0.052, 0.021, 0.031], -0.52);
+      return parts;
+    }
+    const y = elder ? 0.092 : 0.077;
+    curl([-0.044, y, 0.083], [0.084, 0.032, 0.033], 0.48);
+    curl([-0.029, y + 0.019, 0.073], [0.078, 0.031, 0.04], 0.34, 1.14);
+    curl([0.075, y, 0.074], [0.058, 0.03, 0.033], -0.72);
+    if (!elder) {
+      curl([-0.059, 0.065, 0.092], [0.073, 0.017, 0.019], 0.52, 1.22);
+      curl([0.078, 0.061, 0.085], [0.054, 0.018, 0.021], -0.78, 1.15);
+    }
+    if (role === "dad") curl([-0.007, 0.115, 0.052], [0.087, 0.041, 0.06], 0.21, 1.12);
+    return parts;
   }
 }

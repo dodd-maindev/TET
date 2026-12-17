@@ -1,3 +1,4 @@
+import { sofaSpot } from "../../domain/TeaRoom.js";
 import { Day22FamilyDialogue } from "../../domain/day22/Day22FamilyDialogue.js";
 import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
 import { Day22MiniGamePresenter } from "../../presentation/Day22MiniGamePresenter.js";
@@ -76,7 +77,9 @@ export class InteriorInteractionController {
     const altarQuestActive = this.hasEatenDinner && !this.hasLitIncense && portalId === "character-home";
     const tvOff = Boolean(roomRefs?.tvController?.isOff);
     const enLabels = { sink: "Wash hands at kitchen sink", dinner: "Sit for Tet reunion dinner", "tea-table": "Pour tea & gift Grandparents", "sofa-l": "Sit on living-room sofa", "sofa-r": "Sit on living-room sofa", wardrobe: "Open wardrobe & store clothes", bed: "Rest & sleep (End Day 22)", desk: "Sit at study desk", altar: altarQuestActive ? "Light incense to report home to ancestors" : "Light incense for ancestors", "tv-off": tvOff ? "Turn on living-room TV" : "Turn off living-room TV" };
-    for (const s of this.spots) {
+    for (const candidate of this.spots) {
+      const s = sofaSpot(candidate, indoorNpcs, playerPose.z);
+      if (!s) continue;
       if (s.type === "tea-gift" && !teaQuestActive) continue;
       if (s.type === "dinner" && this.hasEatenDinner && this.isTableCleared) continue;
       if (teaQuestActive && (s.id === "sofa-l" || s.id === "sofa-r")) continue;
@@ -135,10 +138,10 @@ export class InteriorInteractionController {
     if (spot.type === "stand") { playerCtrl.standUp(); return; }
     if (spot.type === "sit") { playerCtrl.setPosture("sit", spot.seat, spot.yaw, spot.box); return; }
     if (spot.type === "npc") {
-      spot.npc.setTalking(true);
+      spot.npc.beginConversation();
       if (spot.npc.hasSpecialHint && spot.npc.role === "grandma") {
         dialogue.startDialogue(Day22HiddenTasksDialogue.getGrandmaHeartLines(name), () => {
-          spot.npc.setTalking(false); spot.npc.setSpecialHint(false);
+          spot.npc.endConversation(); spot.npc.setSpecialHint(false);
           tetClockService.awardBonus("d22-grandma-heart", 1, "Ấm áp tình thân", "Warm check-in with Grandma");
         }); return;
       }
@@ -147,7 +150,7 @@ export class InteriorInteractionController {
         return;
       }
       const dMap = { mom: Day22FamilyDialogue.getMomDialogue(this.hasWashedHands, name), dad: Day22FamilyDialogue.getDadDialogue(name), grandma: Day22FamilyDialogue.getGrandmaDialogue(name) };
-      dialogue.startDialogue(dMap[spot.npc.role] || Day22FamilyDialogue.getGrandpaDialogue(name), () => spot.npc.setTalking(false)); return;
+      dialogue.startDialogue(dMap[spot.npc.role] || Day22FamilyDialogue.getGrandpaDialogue(name), () => spot.npc.endConversation()); return;
     }
     if (spot.type === "tv-off") {
       dialogue.setPrompt(null);

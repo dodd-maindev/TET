@@ -14,9 +14,9 @@ export class Day23MomMarketCompanion {
   /** Spawns outdoor Mom with woven basket and prepares Player's handheld 3D basket. */
   constructor(scene, playerCtrl, hud = null) {
     this.scene = scene; this.playerCtrl = playerCtrl; this.hud = hud; this.wpIdx = 0; this.phase = "idle"; this.walkHintOn = false; this.reportedBoughtAll = false; this._handPos = new THREE.Vector3();
-    this.mom = new NpcCharacterAgent({ id: "d23-mom-market", name: "Mẹ", role: "mom", propType: "none", homePos: [-0.35, 0.06, -8.9], greetPos: [-39.6, 0.08, 9.2], optionalVrmUrl: "/models/npc_mom.vrm", scene });
+    this.mom = new NpcCharacterAgent({ id: "d23-mom-market", name: "Mẹ", role: "mom", propType: "none", homePos: [-0.35, 0.06, -8.9], greetPos: [-39.6, 0.08, 9.2], avatar: "cozy-family", scene });
     this.mom.group.visible = false; this.mom.state = "idle_happy";
-    this.momBasket = MarketBasketPropBuilder.createBasket("rattan"); this.momBasket.position.set(0.038, -0.43, 0.02); this.momBasket.rotation.y = Math.PI / 2; this.mom.limbs?.leftArm?.add(this.momBasket);
+    this.momBasket = MarketBasketPropBuilder.createBasket("rattan"); this.momBasket.position.set(0.038, 0, -0.025); this.momBasket.rotation.y = Math.PI / 2; this.mom.limbs?.leftGrip?.add(this.momBasket);
     this.playerBasket = MarketBasketPropBuilder.createBasket("crimson"); this.playerBasket.visible = false; scene.add(this.playerBasket);
   }
   /** Positions indoor Mom or walks her out the front door on foot when heading to the Tet Market. */
@@ -74,7 +74,7 @@ export class Day23MomMarketCompanion {
     this.mom.elapsed += dt; this.mom.animateLimbs(false); this.keepBasketLevel();
   }
   /** Keeps Mom's left arm angled outward so her basket hangs clear of her Ao Dai. */
-  keepBasketLevel() { if (this.mom.limbs?.leftArm) { this.mom.limbs.leftArm.rotation.z = 0.22; this.momBasket.rotation.x = -this.mom.limbs.leftArm.rotation.x * 0.72; } }
+  keepBasketLevel() { if (this.mom.limbs?.leftArm) { this.mom.limbs.leftArm.rotation.z = 0.22; this.mom.familyRig?.sync(this.mom); this.momBasket.rotation.x = -this.mom.limbs.leftArm.rotation.x * 0.72; } }
   /** Shows or clears the non-interactive road walking reminder when accompanying Mom to the gate. */
   syncWalkHint(on) { if (on && !this.walkHintOn) { this.walkHintOn = true; this.hud?.show(i18n.pick("🚶 Đang cùng Mẹ xách làn tới Cổng Chợ Tết… Tới cổng rồi hãy nghe Mẹ dặn nhé!", "🚶 Walking with Mom to the Market Gate… Wait till the gate to talk!"), 10); } else if (!on && this.walkHintOn) { this.walkHintOn = false; this.hud?.hide(); } }
   /** Returns the prioritized [F] spot when Mom is near the Market Gate or waiting at the stall. */

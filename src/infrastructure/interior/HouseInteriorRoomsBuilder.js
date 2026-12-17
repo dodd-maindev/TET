@@ -28,7 +28,7 @@ export class HouseInteriorRoomsBuilder {
     const feastItems = VietnameseFeastFactory.populateTable(scene);
     for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.38]]) {
       const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), wood);
-      chair.position.set(cx, 0.23, cz); scene.add(chair);
+      chair.position.set(cx, 0.23, cz); chair.userData.solidCollider = true; chair.userData.seatCollider = true; scene.add(chair);
     }
 
     const kLamp = new THREE.PointLight(0xffcf86, 20, 14, 1.4);

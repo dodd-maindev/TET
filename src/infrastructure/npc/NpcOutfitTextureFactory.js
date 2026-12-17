@@ -28,9 +28,9 @@ export class NpcOutfitTextureFactory {
       for (let y = 0; y < 256; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke(); }
       // Crisp white inner shirt V-neck + festive crimson tie down front center (u=0.25 -> x=64 on Lathe)
       ctx.fillStyle = "#f8fafc";
-      ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(150, 0); ctx.lineTo(128, 72); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(106, 0); ctx.lineTo(150, 0); ctx.lineTo(128, 105); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#b91c1c";
-      ctx.beginPath(); ctx.moveTo(123, 18); ctx.lineTo(133, 18); ctx.lineTo(136, 62); ctx.lineTo(128, 70); ctx.lineTo(120, 62); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(123, 18); ctx.lineTo(133, 18); ctx.lineTo(134, 91); ctx.lineTo(128, 103); ctx.lineTo(122, 91); ctx.closePath(); ctx.fill();
     } else if (role === "grandpa") {
       ctx.fillStyle = "#9c4e24"; ctx.fillRect(0, 0, 256, 256);
       this.drawGoldMedallions(ctx, "#f5c563", 0.32);
@@ -42,13 +42,23 @@ export class NpcOutfitTextureFactory {
     } else if (role === "grandma") {
       ctx.fillStyle = "#7e339e"; ctx.fillRect(0, 0, 256, 256);
       this.drawGoldMedallions(ctx, "#f9d687", 0.34);
-      ctx.strokeStyle = "#f5c563"; ctx.lineWidth = 4;
+      ctx.strokeStyle = "#f5c563"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(128, 8); ctx.lineTo(164, 52); ctx.lineTo(164, 256); ctx.stroke();
     } else {
       // Mom's festive crimson-red Tet Ao Dai with golden apricot blossom brocade
       ctx.fillStyle = "#c4213e"; ctx.fillRect(0, 0, 256, 256);
-      this.drawGoldMedallions(ctx, "#fde047", 0.36);
-      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 4;
+      // Embroidered apricot sprig across the shoulder.
+      ctx.strokeStyle = "#efad68"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(72, 167); ctx.quadraticCurveTo(116, 121, 112, 37); ctx.stroke();
+      for (const [x, y, size] of [[90, 143, 9], [103, 107, 13], [114, 87, 6], [110, 58, 9], [98, 72, 5]]) {
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 0.4;
+          ctx.fillStyle = i % 2 ? "#ffbd91" : "#ffdfac";
+          ctx.beginPath(); ctx.arc(x + Math.cos(a) * size * 0.6, y + Math.sin(a) * size * 0.6, size * 0.43, 0, 2 * Math.PI); ctx.fill();
+        }
+        ctx.fillStyle = "#eb832c"; ctx.beginPath(); ctx.arc(x, y, size * 0.27, 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(128, 8); ctx.lineTo(164, 52); ctx.lineTo(164, 256); ctx.stroke();
     }
 

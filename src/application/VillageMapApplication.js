@@ -58,6 +58,7 @@ export class VillageMapApplication {
   async start(onProgress = null) {
     await GlbPropRegistryService.preloadAll();
     const scene = this.environment.scene, archFactory = new TraditionalArchitectureFactory();
+    scene.userData.isVillageScene = true;
     const yieldFrame = () => new Promise((r) => requestAnimationFrame(r));
     let petals = [], carpList = [], boat = null, twinkleMats = [];
     const stages = [

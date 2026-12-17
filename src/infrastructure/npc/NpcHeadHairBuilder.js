@@ -22,10 +22,9 @@ export class NpcHeadHairBuilder {
 
     const faceTextures = NpcFaceTextureFactory.createFaceTextures(isMale, isElder);
     const facePlate = new THREE.Mesh(headGeos.facePlate, faceTextures.smileMat);
-    facePlate.rotation.y = Math.PI / 2;
-    facePlate.scale.set(isMale ? 0.92 : 0.88, isMale ? 1.04 : 1.01, isMale ? 0.94 : 0.90);
+    head.scale.setScalar(1.11);
     head.add(facePlate);
 
-    return { head, facePlate, faceMaterials: { smile: faceTextures.smileMat, talk: faceTextures.talkMat }, faceMat: faceTextures.smileMat, faceTextures };
+    return { head, facePlate, faceMaterials: { smile: faceTextures.smileMat, talk: faceTextures.talkMat, blink: faceTextures.blinkMat }, faceMat: faceTextures.smileMat, faceTextures };
   }
 }

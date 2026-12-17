@@ -1,11 +1,17 @@
 /**
- * Enforces solid circle-based non-penetration between the player, family/village NPCs,
- * and dynamic/static circular props without shoving a stationary standing player.
+ * Delegates player-vs-NPC human separation to unified `WorldPhysicsWorld` when entity rigs are bound,
+ * while retaining circle-obstacle pushing for dynamic village gear props.
  */
 export class DynamicBodyCollisionResolver {
-  /** Resolves player & active NPC overlap; pushes moving NPCs aside when player stands still. */
-  static resolvePlayerAgainstNpcs(playerPos, playerVel, npcs, baseRadius = 0.72) {
+  /** Resolves player & active NPC overlap using WorldPhysicsWorld when bound, falling back cleanly if unbound. */
+  static resolvePlayerAgainstNpcs(playerPos, playerVel, npcs, baseRadius = 0.72, playerCtrl = null) {
     if (!playerPos || !npcs?.length) return;
+    const pw = playerCtrl?.collisionSystem?.physicsWorld;
+    if (pw && playerCtrl?.entity) {
+      for (const npc of npcs) if (npc?.entity) pw.registerEntity(npc.entity);
+      pw.resolveHumanSeparation(playerCtrl.entity, playerPos, playerVel, { baseRadius });
+      return;
+    }
     const playerStationary = !playerVel || Math.hypot(playerVel.x, playerVel.z) < 0.08;
     for (let pass = 0; pass < 2; pass++) {
       for (const npc of npcs) {
@@ -20,10 +26,7 @@ export class DynamicBodyCollisionResolver {
         const isDynamicWalker = !npc.isSeated && (npc.state === "walking_task" || npc.state === "greeting" || npc.id === "neighbor-22" || npc.id === "d23-mom-market" || npc.id === "d23-bo-companion" || npc.id?.startsWith("shop-"));
         if (playerStationary && isDynamicWalker) { pos.x = playerPos.x - ux * minDist; pos.z = playerPos.z - uz * minDist; continue; }
         playerPos.x = pos.x + ux * minDist; playerPos.z = pos.z + uz * minDist;
-        if (playerVel) {
-          const vn = playerVel.x * ux + playerVel.z * uz;
-          if (vn < 0) { playerVel.x -= ux * vn; playerVel.z -= uz * vn; }
-        }
+        if (playerVel) { const vn = playerVel.x * ux + playerVel.z * uz; if (vn < 0) { playerVel.x -= ux * vn; playerVel.z -= uz * vn; } }
       }
     }
   }

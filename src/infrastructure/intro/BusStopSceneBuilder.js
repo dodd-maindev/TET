@@ -17,20 +17,12 @@ export class BusStopSceneBuilder {
     const hemiLight = new THREE.HemisphereLight(0xffd2a6, 0x4a2c40, 1.25); scene.add(hemiLight);
     const sun = new THREE.DirectionalLight(0xffb470, 2.1); sun.position.set(-28, 22, -24); sun.castShadow = true; scene.add(sun);
 
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 380), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.9 }));
-    road.rotation.x = -Math.PI / 2; road.receiveShadow = true; scene.add(road);
-
-    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(380, 380), new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.92 }));
-    cityGround.rotation.x = -Math.PI / 2; cityGround.position.y = -0.02; scene.add(cityGround);
-
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 380), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.9 })); road.rotation.x = -Math.PI / 2; road.receiveShadow = true; scene.add(road);
+    const cityGround = new THREE.Mesh(new THREE.PlaneGeometry(380, 380), new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.92 })); cityGround.rotation.x = -Math.PI / 2; cityGround.position.y = -0.02; scene.add(cityGround);
     const paddyTex = CountrysideSceneryFactory.createRicePaddyTexture();
-    const paddyGround = new THREE.Mesh(new THREE.PlaneGeometry(380, 380), new THREE.MeshStandardMaterial({ map: paddyTex, roughness: 0.92 }));
-    paddyGround.rotation.x = -Math.PI / 2; paddyGround.position.y = -0.02; paddyGround.visible = false; scene.add(paddyGround);
-
-    const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.16, 380), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.88 }));
-    sidewalk.position.set(7.5, 0.08, 0); sidewalk.receiveShadow = true; scene.add(sidewalk);
-    const leftVerge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 380), new THREE.MeshStandardMaterial({ color: 0x6f7d47, roughness: 0.95 }));
-    leftVerge.position.set(-8.6, 0.06, 0); scene.add(leftVerge);
+    const paddyGround = new THREE.Mesh(new THREE.PlaneGeometry(380, 380), new THREE.MeshStandardMaterial({ map: paddyTex, roughness: 0.92 })); paddyGround.rotation.x = -Math.PI / 2; paddyGround.position.y = -0.02; paddyGround.visible = false; scene.add(paddyGround);
+    const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.16, 380), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.88 })); sidewalk.position.set(7.5, 0.08, 0); sidewalk.receiveShadow = true; scene.add(sidewalk);
+    const leftVerge = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 380), new THREE.MeshStandardMaterial({ color: 0x6f7d47, roughness: 0.95 })); leftVerge.position.set(-8.6, 0.06, 0); scene.add(leftVerge);
 
     const busStopGroup = CitySceneryFactory.createBusShelter(); busStopGroup.position.set(6.8, 0.16, 2.0); scene.add(busStopGroup);
     const { gate: arrivalGateGroup, gateLights } = this.createArrivalGate();

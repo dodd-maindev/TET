@@ -53,20 +53,12 @@ export class BusModelFactory {
     bus.add(this.createLedRouteSign());
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.74, 0.12), bodyMat);
     backWall.position.set(0, 1.63, -4.76); bus.add(backWall);
-    const step1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 1.45), darkMat);
-    step1.position.set(1.16, 0.34, 3.7); bus.add(step1);
-    const step2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 1.45), darkMat);
-    step2.position.set(1.06, 0.60, 3.7); bus.add(step2);
-
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 1.45), darkMat); step1.position.set(1.16, 0.34, 3.7); bus.add(step1);
+    const step2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 1.45), darkMat); step2.position.set(1.06, 0.60, 3.7); bus.add(step2);
     const headMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 1.8 });
-    for (const sx of [-0.95, 0.95]) {
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.08), headMat);
-      lamp.position.set(sx, 0.95, 4.84); bus.add(lamp);
-    }
-    const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 1.5), glassMat);
-    doorMesh.position.set(1.33, 1.9, 3.7); bus.add(doorMesh);
-    const cabinLight = new THREE.PointLight(0xffcf87, 3.8, 12);
-    cabinLight.position.set(0.2, 2.78, 0.4); bus.add(cabinLight);
+    for (const sx of [-0.95, 0.95]) { const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.08), headMat); lamp.position.set(sx, 0.95, 4.84); bus.add(lamp); }
+    const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 1.5), glassMat); doorMesh.position.set(1.33, 1.9, 3.7); bus.add(doorMesh);
+    const cabinLight = new THREE.PointLight(0xffcf87, 3.8, 12); cabinLight.position.set(0.2, 2.78, 0.4); bus.add(cabinLight);
 
     // Passenger seats resting cleanly ON the cabin floor (y = 0.88)
     const seatMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.78 });

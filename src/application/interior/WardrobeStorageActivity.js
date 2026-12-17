@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
+import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
 
 /**
  * Interactive 3D wardrobe storage activity: walk to wardrobe, open both doors, store folded clothes & close.
@@ -29,7 +30,7 @@ export class WardrobeStorageActivity {
     if (document.pointerLockElement) document.exitPointerLock?.();
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d";
-    playerCtrl.animState?.playClip("Walk", false, 0.9);
+    ActivityReservationHelper.begin(playerCtrl, "wardrobe_main", -9.48, 1.8, 0.85); playerCtrl.animState?.playClip("Walk", false, 0.9);
     this.hud.show("👔 Đang bước lại mở tủ quần áo…", 0);
   }
 
@@ -89,7 +90,7 @@ export class WardrobeStorageActivity {
 
   /** Closes doors cleanly, leaves clothes stored inside, and returns control to the player. */
   finish() {
-    this.isActive = false;
+    this.isActive = false; ActivityReservationHelper.end(this.playerCtrl);
     if (this.doors) { this.doors.leftDoor.rotation.y = 0; this.doors.rightDoor.rotation.y = 0; }
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
     this.setSub(""); this.hud.hide(); this.playerCtrl.standUp(-9.35, 1.8); this.onComplete?.();

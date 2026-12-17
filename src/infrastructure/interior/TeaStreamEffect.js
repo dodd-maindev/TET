@@ -1,3 +1,4 @@
+import { TABLE_HEIGHT } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 
 /**
@@ -51,7 +52,7 @@ export class TeaStreamEffect {
     if (!cup) { this.mesh.visible = false; return; }
     this.mesh.visible = true;
     spoutTip.getWorldPosition(this.s);
-    this.e.set(cup.x, 0.644 + cup.fill * 0.044, cup.z);
+    this.e.set(cup.x, TABLE_HEIGHT + 0.024 + cup.fill * 0.044, cup.z);
     this.c.set(
       THREE.MathUtils.lerp(this.s.x, this.e.x, 0.78),
       Math.max(this.s.y + 0.008, THREE.MathUtils.lerp(this.s.y, this.e.y, 0.18)),
@@ -84,13 +85,13 @@ export class TeaStreamEffect {
       if (c.ripple.visible) {
         const ph = (timeSec * 2.6) % 1;
         c.ripple.scale.setScalar(0.35 + ph * ((0.024 + c.fill * 0.012) / 0.032));
-        c.ripple.position.y = 0.646 + c.fill * 0.044; c.ripple.material.opacity = (1 - ph) * 0.55;
+        c.ripple.position.y = TABLE_HEIGHT + 0.026 + c.fill * 0.044; c.ripple.material.opacity = (1 - ph) * 0.55;
       }
       for (let i = 0; i < c.steams.length; i++) {
         const st = c.steams[i]; st.visible = c.fill > 0.35;
         if (!st.visible) continue;
         const p = (timeSec * 0.32 + i * 0.33 + c.x * 2) % 1, sc = 0.04 + p * 0.055;
-        st.position.set(c.x + Math.sin(timeSec * 1.4 + i * 2) * 0.012, 0.70 + p * 0.14, c.z + Math.cos(timeSec * 1.1 + i) * 0.01);
+        st.position.set(c.x + Math.sin(timeSec * 1.4 + i * 2) * 0.012, TABLE_HEIGHT + 0.08 + p * 0.14, c.z + Math.cos(timeSec * 1.1 + i) * 0.01);
         st.scale.set(sc, sc, 1); st.material.opacity = Math.sin(p * Math.PI) * 0.34 * Math.min(1, (c.fill - 0.35) / 0.45);
       }
     }

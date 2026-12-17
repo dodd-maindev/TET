@@ -1,3 +1,4 @@
+import { SOFA_HEIGHT, TABLE_HEIGHT } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 import { TeaGiftPropsFactory } from "../../infrastructure/interior/TeaGiftPropsFactory.js";
 import { TeaPouringController } from "./TeaPouringController.js";
@@ -28,10 +29,10 @@ export class TeaGiftActivity {
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
 
     const rightBusy = indoorNpcs.some((n) => Math.hypot(n.group.position.x - 1.56, n.group.position.z - 0.02) < 0.78);
-    playerCtrl.setPosture("sit", rightBusy ? [-1.56, 0, 0.02] : [1.56, 0, 0.02], rightBusy ? Math.PI / 2 : -Math.PI / 2, rightBusy ? [-2.02, -1.34, -1.53, 0.33] : [1.34, 2.02, -1.53, 0.33]);
+    playerCtrl.setPosture("sit", rightBusy ? [-1.56, 0, 0.02, SOFA_HEIGHT] : [1.56, 0, 0.02, SOFA_HEIGHT], rightBusy ? Math.PI / 2 : -Math.PI / 2, rightBusy ? [-2.02, -1.34, -1.53, 0.33] : [1.34, 2.02, -1.53, 0.33]);
     const isAtTeaSofa = (n) => n?.isSeated && Math.abs(n.group.position.x) > 1.0 && Math.abs(n.group.position.x) < 2.2 && n.group.position.z > -1.75 && n.group.position.z < 0.45;
-    if (indoorNpcs[1] && !isAtTeaSofa(indoorNpcs[1])) indoorNpcs[1].assignTask(1.52, -1.18, -Math.PI / 2, true, [[1.12, -2.15], [1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
-    if (indoorNpcs[2] && !isAtTeaSofa(indoorNpcs[2])) indoorNpcs[2].assignTask(-1.52, -1.18, Math.PI / 2, true, [[-1.12, -2.15], [-1.12, -1.18]], 0.56, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
+    if (indoorNpcs[1] && !isAtTeaSofa(indoorNpcs[1])) indoorNpcs[1].assignTask(1.52, -1.18, -Math.PI / 2, true, [[1.12, -2.15], [1.12, -1.18]], SOFA_HEIGHT, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
+    if (indoorNpcs[2] && !isAtTeaSofa(indoorNpcs[2])) indoorNpcs[2].assignTask(-1.52, -1.18, Math.PI / 2, true, [[-1.12, -2.15], [-1.12, -1.18]], SOFA_HEIGHT, { label: "đang uống trà cùng cả nhà", anim: "idle", prop: "none" });
 
     this.props = TeaGiftPropsFactory.build(interiorScene);
     this.hud.show(i18n.pick("🍵 Đang ngồi xuống bàn trà cùng Ông Bà…", "🍵 Sitting at the tea table with Grandpa & Grandma…"), 5);
@@ -117,8 +118,8 @@ export class TeaGiftActivity {
     this.pourCtrl.update(dt, p, this.hasFinishedTea, this.hud);
     p.grandpaGift.scale.setScalar(this.hoveredKey === "grandpa" ? 1.09 : 1.0);
     p.grandmaGift.scale.setScalar(this.hoveredKey === "grandma" ? 1.09 : 1.0);
-    if (this.givenGrandpa) p.grandpaGift.position.lerp(this.giftPos.set(-0.62, 0.70, -0.34), Math.min(1, dt * 3.4));
-    if (this.givenGrandma) p.grandmaGift.position.lerp(this.giftPos.set(0.62, 0.70, -0.34), Math.min(1, dt * 3.4));
+    if (this.givenGrandpa) p.grandpaGift.position.lerp(this.giftPos.set(-0.62, TABLE_HEIGHT + 0.08, -0.34), Math.min(1, dt * 3.4));
+    if (this.givenGrandma) p.grandmaGift.position.lerp(this.giftPos.set(0.62, TABLE_HEIGHT + 0.08, -0.34), Math.min(1, dt * 3.4));
     this.camPos.set(this.hasFinishedTea ? 0.08 : 0.04, this.hasFinishedTea ? 1.92 : 1.56, this.hasFinishedTea ? 1.72 : 0.88);
     camera.position.lerp(this.camPos, Math.min(1, dt * 3.5));
     camera.lookAt(0.0, this.hasFinishedTea ? 0.78 : 0.70, this.hasFinishedTea ? -0.58 : -0.67);

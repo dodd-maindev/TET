@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
+import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
 
 /**
  * Tactile 3D raycast hand-washing mini-game: click faucet to open tap, scrub cursor strictly inside the 3D sink basin, then click faucet to close.
@@ -21,6 +22,7 @@ export class SinkWashActivity {
     this.scene = interiorScene; this.playerCtrl = playerCtrl; this.hud = hudBanner; this.onComplete = onComplete;
     if (document.pointerLockElement) document.exitPointerLock?.();
     playerCtrl.velocity.set(0, 0, 0); playerCtrl.posture = "busy_3d";
+    ActivityReservationHelper.begin(playerCtrl, "sink_main", 9.95, -2.35, 0.85);
     playerCtrl.animState?.playClip("Walk", false, 0.9);
     this.hud.show(i18n.pick("💧 Đang bước lại gần bồn rửa tay…", "💧 Walking to the kitchen sink…"), 0);
 
@@ -135,7 +137,7 @@ export class SinkWashActivity {
 
   /** Cleans up 3D water/bubbles/ring, stops tap audio, and returns player control. */
   finish() {
-    this.isActive = false; window.removeEventListener("pointerdown", this.clickFn); window.removeEventListener("pointermove", this.moveFn);
+    this.isActive = false; ActivityReservationHelper.end(this.playerCtrl); window.removeEventListener("pointerdown", this.clickFn); window.removeEventListener("pointermove", this.moveFn);
     try { this.waterSrc?.stop(); this.audioCtx?.close(); } catch (_) {}
     if (this.fxGroup) this.scene.remove(this.fxGroup);
     this.hud.hide(); this.playerCtrl.standUp(9.65, -2.35); this.onComplete?.();
