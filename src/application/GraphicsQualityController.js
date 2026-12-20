@@ -1,3 +1,4 @@
+import { applyTextureAnisotropy } from "../infrastructure/TextureAnisotropy.js";
 import * as THREE from "three";
 import { GRAPHICS_MODES, GraphicsQualityConfig, getPresetConfig } from "../domain/GraphicsQualityConfig.js";
 
@@ -41,20 +42,27 @@ export class GraphicsQualityController {
   }
 
   /** Applies DPR, shadow map mode, post-processing, grass density, anisotropy, and culling distances. */
-  apply(mode = this.mode) {
+  apply(mode = this.mode, fallbackTier = null) {
     const env = this.env;
     if (!env?.renderer) return;
     const isMob = Boolean(env.isTouchMobile);
-    const tier = mode === "auto" ? GraphicsQualityConfig.detectRecommendedTier(env.renderer, isMob) : mode;
+    const tier = mode === "auto" ? fallbackTier ?? GraphicsQualityConfig.detectRecommendedTier(env.renderer, isMob) : mode;
     this.resolvedTier = tier;
     const cfg = getPresetConfig(tier, isMob);
+    if (mode === "auto" && !isMob) {
+      cfg.minDpr = tier === "high" ? 1 : tier === "medium" ? 0.8 : 0.68;
+      if (tier === "medium") Object.assign(cfg, { maxDpr: 1.2, shadowSize: 1024, shadowExt: 40,
+        grassDensity: 0.78, grassFade: [28, 42], glbCullScale: 0.88 });
+    }
+    if (env.postProcessor) env.postProcessor.reduceTier = mode === "auto" && !isMob && tier !== "low"
+      ? () => this.apply("auto", tier === "high" ? "medium" : "low") : null;
     this.cameraFar = cfg.cameraFar;
     this._applyLightingAndShadows(env, cfg);
-    env.postProcessor?.applyQuality?.({ maxDpr: cfg.maxDpr, minDpr: cfg.minDpr, postFx: cfg.postFx, adaptiveDpr: mode === "auto" });
+    env.postProcessor?.applyQuality?.({ maxDpr: cfg.maxDpr, minDpr: cfg.minDpr, postFx: cfg.postFx, adaptiveDpr: mode === "auto", preserveRatio: !!fallbackTier });
     env.postProcessor?.setAtmosphere?.(env.activePostMode || env.atmosphereMode || "day");
     this.animSystem?.grass?.setQuality?.(cfg.grassDensity, cfg.grassFade[0], cfg.grassFade[1]);
     this.animSystem?.glbCuller?.setDistanceScale?.(cfg.glbCullScale);
-    if (this.scene) this._applyTextureAnisotropy(this.scene, env.renderer, cfg.anisotropy);
+    if (this.scene) applyTextureAnisotropy(this.scene, env.renderer, cfg.anisotropy);
   }
 
   /** Updates directional sun shadow enablement, softness, frustum size, and IBL bounce multiplier. */
@@ -80,19 +88,9 @@ export class GraphicsQualityController {
       env.sunLight.shadow.map = null;
     }
     env._lastShadowX = Infinity;
+    const overview = Boolean(env.lastShadowOverview);
+    env.lastShadowOverview = null;
     env.renderer.shadowMap.needsUpdate = true;
-    env.updateShadowFocus(env.sunLight.target.position.x, env.sunLight.target.position.z, Boolean(env.lastShadowOverview));
-  }
-
-  /** Caps max texture anisotropy across loaded scene materials for crisp angled ground/wood textures. */
-  _applyTextureAnisotropy(scene, renderer, target) {
-    const aniso = Math.min(target, renderer.capabilities?.getMaxAnisotropy?.() || 1);
-    const seen = new Set();
-    scene.traverse((obj) => {
-      const m = obj.material;
-      if (!m || seen.has(m)) return;
-      seen.add(m);
-      if (m.map && m.map.anisotropy !== aniso) { m.map.anisotropy = aniso; m.map.needsUpdate = true; }
-    });
+    env.updateShadowFocus(env.sunLight.target.position.x, env.sunLight.target.position.z, overview);
   }
 }

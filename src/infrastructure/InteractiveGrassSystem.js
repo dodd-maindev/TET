@@ -1,13 +1,12 @@
+import { distributeInstances } from "./distributeInstances.js";
 import * as THREE from "three";
 import { MeadowBoundaryMask } from "./MeadowBoundaryMask.js";
 import { InteractiveGrassMaterialFactory } from "./InteractiveGrassMaterialFactory.js";
 import { MeadowGeometryFactory } from "./MeadowGeometryFactory.js";
 import { VillageOpenLawnGrassBuilder } from "./VillageOpenLawnGrassBuilder.js";
-
 const TURF_COLORS = [0x6b9440, 0x5c823a, 0x56803c, 0x628f3d];
 const FLOWER_COLORS = [[0xf472b6, 0xfacc15], [0xfef3c7, 0xfde047], [0xf8fafc, 0xe2e8f0], [0xfef08a, 0xffffff]];
 const MAX_ZONE_TURF = 5500, MAX_FLOWERS = 2600;
-
 /** Renders dense frustum-culled per-meadow 3D turf + wildflowers with snug footstep bending. */
 export class InteractiveGrassSystem {
   /** Builds 4 per-meadow InstancedMeshes for turf plus shared wildflowers inside all 4 curved zones. */
@@ -29,6 +28,7 @@ export class InteractiveGrassSystem {
     this.scatterMeadows(isMob ? 1.18 : 0.82);
     const open = VillageOpenLawnGrassBuilder.buildQuadrantTurf({ turfGeo, turfMat: turfBuilt.material, flowerMesh: this.flowerMesh, flowerStartIdx: this.flowerCount, maxFlowers: MAX_FLOWERS, step: isMob ? 1.22 : 0.84, receiveShadow: !isMob });
     this.turfMeshes.push(...open.meshes); this.zoneCounts.push(...open.counts); this.zoneBoxes.push(...open.boxes); this.flowerCount = open.flowerCount; this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
+    for (const mesh of [...this.turfMeshes, this.flowerMesh]) distributeInstances(mesh);
     scene.add(...this.turfMeshes, this.flowerMesh);
   }
   /** Adjusts active turf/wildflower instance counts and fade distances for quality presets. */
