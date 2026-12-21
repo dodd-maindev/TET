@@ -1,6 +1,8 @@
 import * as THREE from "three";
 
 const MODELS = {
+  bac_ca: {url:"/models/BacCaCozy.glb",scale:1.035},
+  lai_buon: {url:"/models/LaiBuonCozy.glb",scale:.985},
   mom: { url: "/models/MeCozy.glb", scale: 0.94 },
   dad: { url: "/models/DadCozy.glb", scale: 1.02 },
   grandma: { url: "/models/GrandmaCozy.glb", scale: 0.86 },
@@ -10,6 +12,8 @@ const MODELS = {
   bebi: { url: "/models/BeBiCozy.glb", scale: 0.72 },
   photographer: { url: "/models/PhotographerCozy.glb", scale: 0.98 },
   villager_woman: { url: "/models/VillagerWomanCozy.glb", scale: 0.92 },
+  ba_sau: { url: "/models/BaSauCozy.glb", scale: 0.9 },
+  chu_tu: { url: "/models/ChuTuCozy.glb", scale: 0.98 },
 };
 
 const PALETTES = {
@@ -18,7 +22,7 @@ const PALETTES = {
   "d23-bacnam": { silk: 0x1e40af, edge: 0x93c5fd, cream: 0x1e293b, linen: 0xf8fafc },
   "d23-chihoa": { silk: 0xd97706, edge: 0xfde68a, cream: 0xfffbeb, hat: true },
   "d23-babay": { silk: 0x7c2d12, edge: 0xfdba74, cream: 0x292524 },
-  "d23-cuthem": { silk: 0x581c87, edge: 0xd8b4fe, cream: 0x1c1917 },
+  "d23-cuthem": { hair: 0xbdb5ae, wave: 0xa69d96, light: 0xe5ddd3, silk: 0x581c87, edge: 0xd8b4fe, cream: 0x1c1917 },
   "d23-colan": { silk: 0xbe185d, edge: 0xf9a8d4, cream: 0xfef2f2 },
   "d23-chuhung": { silk: 0x15803d, edge: 0x86efac, cream: 0x334155 },
   "d23-ongbinh": { silk: 0x78350f, edge: 0xfcd34d, cream: 0x27272a },

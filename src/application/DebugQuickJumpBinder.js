@@ -1,7 +1,9 @@
+import { debugKitchen, debugGrave } from "./DebugKitchen.js";
 import { day23State } from "../domain/day23/Day23StateService.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
 import { DebugQuickJumpHelper } from "./DebugQuickJumpHelper.js";
 import { DebugIndoorJumpHelper } from "./DebugIndoorJumpHelper.js";
+import { jumpBanyan } from "./DebugBanyanJump.js";
 
 const DEBUG_BUTTONS = [
   ["debug-skip-village-button", "⚡ [DEBUG] Vào thẳng Cổng Làng"],
@@ -12,6 +14,11 @@ const DEBUG_BUTTONS = [
   ["debug-skip-bamboo-button", "🎍 [DEBUG] Vào thẳng Vườn Tre · Dựng Cây Nêu"],
   ["debug-skip-firework-button", "🎆 [DEBUG] Sân Đêm · Test 4 Pháo Hoa"],
   ["debug-skip-sleep23-button", "🌙 [DEBUG] Đi Ngủ Cuối Ngày 23"],
+  ["debug-kitchen","[DEBUG] 24 · Bếp nhà"], ["debug-boil","[DEBUG] 24 · Canh bánh"],
+  ["debug-grave","🕯️ [DEBUG] 24 · Ra thẳng Mộ (Thắp hương)"],
+  ["debug-day24","[DEBUG] Sáng 24 · Ngỗng Tướng Quân"],
+  ["debug-banyan-26", "[DEBUG] Gốc đa · Chuông Ngày 26"],
+  ["debug-banyan-29", "[DEBUG] Gốc đa · Hoàng hôn Ngày 29"],
 ];
 
 /**
@@ -50,6 +57,9 @@ export class DebugQuickJumpBinder {
     bind("debug-skip-bamboo-button", (c) => DebugQuickJumpHelper.jumpToBambooGrove(c));
     bind("debug-skip-firework-button", (c) => DebugQuickJumpHelper.jumpToFireworkTestYard(c));
     bind("debug-skip-sleep23-button", (c) => DebugIndoorJumpHelper.jumpToDay23Sleep(c));
+    bind("debug-kitchen", c=>debugKitchen(c,false)); bind("debug-boil", c=>debugKitchen(c,true)); bind("debug-grave", c=>debugGrave(c));
+    bind("debug-day24", c => DebugIndoorJumpHelper.jumpToDay24(c));
+    for (const day of [26, 29]) bind(`debug-banyan-${day}`, (c) => jumpBanyan(c, day));
   }
 
   /** Jumps past intro/flyover directly to the Village Gate or inside Character Home. */

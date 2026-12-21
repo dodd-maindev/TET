@@ -25,7 +25,7 @@ const SHOPPER_ROUTES = [
  */
 export class Day23MarketCrowdController {
   /** Spawns all 4 missing stall vendors and 6 basket-carrying strolling shoppers. */
-  constructor(scene) {
+  constructor(scene, env) {
     this.vendors = VENDORS.map((v) => {
       const npc = new NpcCharacterAgent({ id: v.id, name: v.name, role: v.role, cozyModel: v.cozyModel, avatar: "cozy-family", propType: v.propType, homePos: v.pos, greetPos: v.pos, scene });
       npc.group.rotation.y = v.yaw; npc.state = "busy"; npc.currentChoreAnim = v.anim; npc.group.visible = true;
@@ -49,6 +49,14 @@ export class Day23MarketCrowdController {
     this._allNpcs = [...this.vendors, ...this.shoppers.map((s) => s.npc)];
     this._obs = [null, ...this._allNpcs.map((n) => n.group.position)];
     this._crowdVisible = true;
+    // Compile one representative of each outfit before the player reaches the market.
+    if (env?.renderer?.compileAsync) {
+      const models = new Map(this._allNpcs.map(n => [n.cozyModel, n]));
+      for (const npc of models.values()) npc.modelReady?.then(() => {
+        const model = npc.familyRig?.model;
+        if (model) return env.renderer.compileAsync(model, env.camera, scene);
+      }).catch(error => console.warn("Crowd shader warmup failed", error));
+    }
   }
 
   /** Toggles market vendor & shopper visibility smoothly when entering or leaving market range. */

@@ -8,6 +8,7 @@ export class TetEntityLocaleHelper {
     "Chị Hoa": "Ms. Hoa", "Bà Bảy": "Mrs. Bay", "Cụ Thêm": "Grandma Them",
     "Bác Lái Đò": "Boatman", "Ông Đồ": "Calligrapher", "Bé Bi": "Little Bi",
     "Bác Hàng Xóm": "Neighbor Uncle", "Cô Chợ": "Market Vendor",
+    "Dẫn chuyện": "Narrator", "Bạn": "You", "Bác Cả": "Eldest Uncle",
   };
 
   static PORTAL_EN = {

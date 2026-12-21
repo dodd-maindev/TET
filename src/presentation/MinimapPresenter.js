@@ -30,6 +30,17 @@ export class MinimapPresenter {
     this.hoveredItem = null;
     this.selectedId = null;
     this.lastRenderTime = 0;
+    this._candidates = null;
+    this._isMobileTouch = null;
+  }
+
+  /** Builds and caches pin hit-test descriptors for the active UI language. */
+  rebuildCandidates() {
+    this._candidates = [
+      ...this.zones.map((z) => ({ id: z.id, title: i18n.isEn() ? (ZONE_EN[z.id] || z.title) : `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
+      ...this.homes.map((h) => ({ id: h.id, title: i18n.isEn() ? h.id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : h.title, x: h.x, z: h.z, home: h })),
+    ];
+    return this._candidates;
   }
 
   /** Registers mouse hover, click-to-fly, atmosphere toggle, and collapse listeners. */
@@ -47,7 +58,7 @@ export class MinimapPresenter {
       tetSfx.play("overview_whoosh"); this.application.focusOverview(); this.selectedId = null;
       this.overviewBtn.classList.add("active"); this.activeLabel.textContent = i18n.t("minimap.title");
     });
-    i18n.onChange(() => { if (!this.selectedId) this.activeLabel.textContent = i18n.t("minimap.title"); });
+    i18n.onChange(() => { this.rebuildCandidates(); if (!this.selectedId) this.activeLabel.textContent = i18n.t("minimap.title"); });
     this.atmosphereBtn.addEventListener("click", () => {
       tetSfx.play("day_night_chime"); const isNight = this.application.toggleAtmosphere();
       this.atmosphereBtn.classList.toggle("active", isNight); this.refreshBackdrop();
@@ -63,10 +74,7 @@ export class MinimapPresenter {
     if (!rect.width || !rect.height) return;
     const mx = ((event.clientX - rect.left) / rect.width) * this.canvas.width;
     const my = ((event.clientY - rect.top) / rect.height) * this.canvas.height;
-    const candidates = [
-      ...this.zones.map((z) => ({ id: z.id, title: i18n.isEn() ? (ZONE_EN[z.id] || z.title) : `${z.title} · ${z.subtitle}`, x: z.target[0], z: z.target[2], zone: z })),
-      ...this.homes.map((h) => ({ id: h.id, title: i18n.isEn() ? h.id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : h.title, x: h.x, z: h.z, home: h })),
-    ];
+    const candidates = this._candidates || this.rebuildCandidates();
     let hit = null, bestD = 16;
     for (const c of candidates) {
       const [px, py] = this.renderer.worldToCanvas(c.x, c.z);
@@ -102,7 +110,8 @@ export class MinimapPresenter {
   refreshBackdrop() { this.renderer.setBackdropCanvas(this.application.captureMinimapSnapshot()); }
   /** Re-renders the minimap at a smooth 20 FPS cadence (instant on hover) to save 2D canvas CPU. */
   updateCamera(cameraPos, cameraTarget, playerPose, questTarget) {
-    const now = performance.now(), minGap = document.body?.classList?.contains("is-mobile-touch") ? 100 : 50;
+    if (this._isMobileTouch === null) this._isMobileTouch = Boolean(document.body?.classList?.contains("is-mobile-touch"));
+    const now = performance.now(), minGap = this._isMobileTouch ? 100 : 50;
     if (!this.hoveredItem && now - this.lastRenderTime < minGap) return;
     this.lastRenderTime = now;
     this.renderer.render({

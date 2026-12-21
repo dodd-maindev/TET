@@ -1,8 +1,8 @@
+import { subtitle } from "../../domain/dialogue/scene.js";
 import * as THREE from "three";
 import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
 import { Day23BedtimePhotoBeatHelper } from "./Day23BedtimePhotoBeatHelper.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
-import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
 const _camGoal = new THREE.Vector3(), _lookGoal = new THREE.Vector3();
@@ -41,7 +41,7 @@ export class Day23BedtimeCutsceneHelper {
     if (post < 4.0) {
       if (post < 2.6) {
         VrmRitualPoseLibrary.applySeatedBedtimePose(vrm, "SEATED_LAP", "SEATED_LAP", 1, { headPitch: 0.14, headYaw: 0.34 });
-        act.hud.setSubtitle(i18n.pick("Những khung ảnh xếp ngay ngắn bên ánh đèn ngủ ấm áp… một ngày 23 thật trọn vẹn.", "The framed keepsakes sit neatly beside the warm bedside lamp… a truly full 23rd day."));
+        act.hud.setSubtitle(count?subtitle("23.sleep1"):"");
       } else {
         const lu = Math.sin(smooth((post - 2.6) / 1.4) * Math.PI);
         VrmRitualPoseLibrary.applySeatedBedtimePose(vrm, "SEATED_LAP", "LAMP_REACH", lu, { torsoYaw: 0.32 * lu, headPitch: 0.10, headYaw: 0.42 * lu });
@@ -56,7 +56,7 @@ export class Day23BedtimeCutsceneHelper {
       if (sleepT >= 1.25 && !act.didLie) {
         act.didLie = true; tetSfx.play("bed_rustle"); act.playerCtrl.setPosture("lie", [-7.1, 0.70, -2.46], 0);
         if (act.roomRefs?.quilt) { act.roomRefs.quilt.position.set(-7.1, 0.66, -2.96); act.roomRefs.quilt.scale.set(1.04, 2.28, 1.04); }
-        act.hud.setSubtitle(i18n.pick("Khép mắt lại với nụ cười hạnh phúc, hẹn nắng sớm 24 tảo mộ & gói bánh chưng…", "Drifting to sleep with a grateful smile, dreaming of tomorrow's Banh Chung…"));
+        act.hud.setSubtitle(subtitle("23.sleep2"));
       }
       if (act.didLie) { vrm?.expressionManager?.setValue("blink", Math.min(0.86, ((sleepT - 1.25) / 1.35) * 0.86)); vrm?.expressionManager?.setValue("happy", 0.45); }
       const crane = smooth((sleepT - 1.3) / 4.4);

@@ -1,88 +1,82 @@
-import * as THREE from "three";
+import * as T from "three";
+import { Craft, amber, rose, jade, blue, ivory } from "./CozyCraft.js";
+import { DinnerFeastConfig } from "../../domain/day22/DinnerFeastConfig.js";
+import { sideDish } from "./Day22SideDishFactory.js";
 
-/**
- * Builds detailed multi-part 3D Vietnamese Tet dishes (Thit kho trung, Nem ran, Canh mang, Banh chung).
- */
+function mainDish(id) {
+  const c = new Craft();
+  if (id==="soup") {
+    c.vessel(.175,.093).lathe(0xe69c46,[[0,.076],[.154,.076],[.154,.08],[0,.08]]);
+    for (let i=0;i<7;i++) {
+      const a=i*.898,x=.098*Math.sin(a),z=.098*Math.cos(a);
+      c.box(0xffdf91,x,.083,z,.055,.012,.021,.006,a)
+       .ring(0x578143,.082,.01,.003,x*.55,z*.55);
+    }
+    c.flower(0,.082,0,.032,0xea6a32);
+  } else if(id==="pork") {
+    c.vessel(.149,.078,0x974530,0x623129).lathe(0x963a17,[[0,.06],[.131,.06],[.13,.067],[0,.067]]);
+    for(const x of [-.055,.005,.065]) {
+      c.box(0xad4928,x,.079,-.045,.055,.038,.057,.008,x*2)
+       .box(0xf3b684,x,.097,-.045,.05,.01,.048,.005,x*2)
+       .box(0xa33f22,x,.103,-.045,.047,.007,.044,.004,x*2);
+    }
+    for(const x of [-.05,.05]) c.oval(ivory,x,.071,.044,.043,.025,.038).oval(0xfba62c,x,.091,.044,.024,.01,.022);
+    c.oval(jade,0,.097,.005,.033,.004,.012,.7);
+  } else if(id==="nem") {
+    c.vessel(.155,.035);
+    for(let i=0;i<9;i++){
+      const a=i*.699;
+      c.oval(i%2?0x7d9f47:0x94b858,.093*Math.cos(a),.028,-.093*Math.sin(a),.044,.012,.036,a);
+    }
+    for(let i=-2;i<=2;i++){
+      const x=i*.043;
+      c.add(new T.CylinderGeometry(.02,.02,.143,12).rotateX(Math.PI/2),i%2?0xe59a40:0xf2b251,x,.056,0)
+       .oval(0xffd589,x,.056,.072,.019,.019,.003).oval(0x9e5434,x,.056,.075,.012,.012,.002);
+      for(let j=0;j<4;j++) c.oval(0xc17930,x+.007*Math.sin(i+j),.075,.03*j-.043,.004,.002,.005);
+    }
+  } else if(id==="banh") {
+    c.vessel(.149,.034).box(0x537536,0,.049,0,.184,.068,.184,.016);
+    for(const v of [-.044,.044]) {
+      c.box(ivory,v,.084,0,.008,.004,.182).box(ivory,0,.087,v,.182,.004,.008);
+      for(const s of [-1,1]) c.box(ivory,v,.05,s*.092,.008,.064,.003).box(ivory,s*.092,.05,v,.003,.064,.008);
+    }
+    c.flower(0,.085,0,.026,rose);
+  } else return sideDish(id);
+  return c;
+}
+
+export function placeSetting(rice=true) {
+  const c=new Craft().vessel(.083,.071).ring(blue,.012,.049,.002);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    c.oval(jade,.067*Math.cos(a),.033,-.067*Math.sin(a),.003,.009,.005,a);
+  }
+  if(rice) {
+    c.oval(ivory,0,.059,0,.073,.024,.073);
+    for(let i=0;i<24;i++){
+      const a=i*2.4, r=.061*Math.sqrt(i/24);
+      c.oval(0xfffaf1,r*Math.cos(a),.082-.012*i/24,r*Math.sin(a),.008,.003,.004,a);
+    }
+  }
+  for (const x of [.111,.128]) {
+    c.add(new T.CylinderGeometry(.003,.005,.218,8).rotateX(Math.PI/2),0x6b3528,x,.005,0)
+     .box(amber,x,.005,-.078,.009,.009,.008);
+  }
+  return c;
+}
+
 export class VietnameseFeastFactory {
-  /** Populates the dining table at (6.6, 0.74, 1.6) with authentic 3D Vietnamese dishes and rice bowls. */
-  static populateTable(scene) {
-    const g = new THREE.Group();
-    g.position.set(7.7, 0.74, 1.8);
-    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
-    const blueRimMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3 });
-
-    // 1. Center: To Canh Mang Gio Heo (steaming bamboo shoot soup bowl)
-    const soupGroup = new THREE.Group();
-    soupGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.11, 0.10, 16), ceramicMat));
-    const soupRim = new THREE.Mesh(new THREE.TorusGeometry(0.188, 0.008, 6, 18), blueRimMat);
-    soupRim.rotation.x = Math.PI / 2; soupRim.position.y = 0.05; soupGroup.add(soupRim);
-    const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.01, 14), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.2 }));
-    broth.position.y = 0.04; soupGroup.add(broth);
-    for (const [mx, mz] of [[-0.05, 0.02], [0.06, -0.03], [0, 0.06], [-0.04, -0.05]]) {
-      const shoot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 0.022), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      shoot.position.set(mx, 0.048, mz); shoot.rotation.y = mx * 8; soupGroup.add(shoot);
-      const onion = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 6), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-      onion.position.set(-mx * 0.9, 0.05, -mz * 0.8); soupGroup.add(onion);
-    }
-    g.add(soupGroup);
-
-    // 2. Left (-0.38, -0.15): Noi Thit Kho Tau Trung Vit (claypot braised pork & halved eggs)
-    const porkGroup = new THREE.Group(); porkGroup.position.set(-0.38, 0, -0.15);
-    porkGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.135, 0.085, 14), new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.6 })));
-    const sauce = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.18 }));
-    sauce.position.y = 0.036; porkGroup.add(sauce);
-    for (const [px, pz] of [[-0.05, -0.03], [0.05, -0.02], [0, 0.05]]) {
-      const meat = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.036, 0.045), new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.35 }));
-      meat.position.set(px, 0.048, pz); meat.rotation.y = px * 5; porkGroup.add(meat);
-    }
-    for (const [ex, ez] of [[-0.04, 0.04], [0.05, 0.04]]) {
-      const white = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), ceramicMat); white.scale.y = 0.55; white.position.set(ex, 0.046, ez); porkGroup.add(white);
-      const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6), new THREE.MeshStandardMaterial({ color: 0xea580c })); yolk.position.set(ex, 0.056, ez); porkGroup.add(yolk);
-    }
-    g.add(porkGroup);
-
-    // 3. Front-Right (+0.38, -0.12): Dia Nem Ran Ha Noi + bat nuoc mam
-    const nemGroup = new THREE.Group(); nemGroup.position.set(0.38, 0, -0.12);
-    nemGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.12, 0.022, 14), ceramicMat));
-    const lettuce = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.008, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-    lettuce.position.y = 0.014; nemGroup.add(lettuce);
-    const rollMat = new THREE.MeshStandardMaterial({ color: 0xc27803, roughness: 0.55 });
-    for (let i = 0; i < 5; i += 1) {
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.11, 8), rollMat);
-      roll.rotation.set(Math.PI / 2, 0, (i - 2) * 0.22); roll.position.set((i - 2) * 0.036, 0.032 + (i % 2) * 0.012, 0);
-      nemGroup.add(roll);
-    }
-    const dipBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.032, 0.028, 10), ceramicMat);
-    dipBowl.position.set(-0.18, 0.014, 0.12); nemGroup.add(dipBowl);
-    const fishSauce = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.006, 8), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-    fishSauce.position.set(-0.18, 0.026, 0.12); nemGroup.add(fishSauce);
-    g.add(nemGroup);
-
-    // 4. Back-Right (+0.32, +0.25): Dia Banh Chung Boc La Buoc Lat Giang
-    const banhGroup = new THREE.Group(); banhGroup.position.set(0.32, 0, 0.25);
-    banhGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.02, 14), ceramicMat));
-    const cake = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.052, 0.21), new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.7 }));
-    cake.position.y = 0.036; banhGroup.add(cake);
-    const stringMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
-    for (const rotY of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
-      const str = new THREE.Mesh(new THREE.BoxGeometry(0.215, 0.056, 0.008), stringMat);
-      str.position.y = 0.036; str.rotation.y = rotY; banhGroup.add(str);
-    }
-    g.add(banhGroup);
-
-    // 5. Five porcelain rice bowls with fluffy white rice (each a clearable 3D group)
-    const riceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
-    const bowls = [];
-    for (const [bx, bz] of [[-0.62, 0.0], [0.62, 0.0], [-0.45, -0.45], [0.45, -0.45], [0, 0.48]]) {
-      const bg = new THREE.Group(); bg.position.set(bx, 0, bz);
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.045, 0.058, 12), ceramicMat);
-      bowl.position.y = 0.029; bg.add(bowl);
-      const rice = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 6), riceMat);
-      rice.scale.y = 0.45; rice.position.y = 0.052; bg.add(rice);
-      g.add(bg); bowls.push(bg);
-    }
-
+  static populateTable(scene,surface) {
+    const g=new T.Group();
+    g.position.set(7.7,.74,1.8);
     scene.add(g);
-    return [soupGroup, porkGroup, nemGroup, banhGroup, ...bowls];
+    const put=(c,{id,x,z})=>{
+      const mesh=c.build(id);
+      g.add(mesh);
+      return surface.place(mesh,x,z);
+    };
+    const dishes=DinnerFeastConfig.getDishes().map(d=>put(mainDish(d.id),d));
+    const settings=[...DinnerFeastConfig.getBowls(),{id:"player",x:7.7,z:2.29},{id:"extra",x:6.89,z:2.24}];
+    return [...dishes,...settings.map(b=>put(placeSetting(b.id!=="extra"),b))];
   }
 }

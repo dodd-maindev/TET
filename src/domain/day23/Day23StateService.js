@@ -1,3 +1,5 @@
+import { storyState } from "../StoryState.js";
+
 /**
  * Tracks all main-story and side-quest progression flags for Day 23 (Kitchen Gods Day).
  */
@@ -50,6 +52,8 @@ export class Day23StateService {
   /** Activates Day 23 gameplay mode and notifies quest/world observers. */
   activateDay23() {
     this.isDay23 = true;
+    storyState.day = 23;
+    storyState.chapter = 2;
     this.phase = "morning";
     this.emit();
   }

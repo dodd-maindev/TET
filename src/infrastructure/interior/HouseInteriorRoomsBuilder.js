@@ -1,3 +1,4 @@
+import { furniture } from "./CozyFurniture.js";
 import * as THREE from "three";
 import { InteriorTextureFactory } from "./InteriorTextureFactory.js";
 import { VietnameseFeastFactory } from "./VietnameseFeastFactory.js";
@@ -23,12 +24,10 @@ export class HouseInteriorRoomsBuilder {
     KitchenFurnishingFactory.build(scene, { wood, gold });
 
     // Spacious Family Tet dining table at (7.7, 0.37, 1.8) with 5 chairs around all sides
-    const dTable = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.74, 1.35), wood);
-    dTable.position.set(7.7, 0.37, 1.8); scene.add(dTable);
-    const feastItems = VietnameseFeastFactory.populateTable(scene);
+    const surface = furniture(scene,"dining-table",7.7,1.8,2.15,.74,1.35);
+    const feastItems = VietnameseFeastFactory.populateTable(scene, surface);
     for (const [cx, cz] of [[6.28, 1.80], [9.12, 1.80], [7.25, 0.78], [8.15, 0.78], [7.70, 3.38]]) {
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), wood);
-      chair.position.set(cx, 0.23, cz); chair.userData.solidCollider = true; chair.userData.seatCollider = true; scene.add(chair);
+      furniture(scene,"dining-stool",cx,cz,.48,.46,.48,true);
     }
 
     const kLamp = new THREE.PointLight(0xffcf86, 20, 14, 1.4);

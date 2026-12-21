@@ -1,5 +1,5 @@
+import { subtitle } from "../domain/dialogue/scene.js";
 import * as THREE from "three";
-import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 
 /**
  * Unhurried 16s grand cinematic tour weaving across every signature zone of Tet Village
@@ -52,10 +52,7 @@ export class VillageEntryFlyover {
       camera.position.copy(this.camPos); camera.lookAt(this.smoothLook);
     }
     this.presenter?.setCinematicMode(true);
-    this.presenter?.setSubtitle(i18n.pick(
-      "Đêm 22 Tháng Chạp… từ bến sông, ao cá chép đến những mái ngói quê đều ngập tràn hơi ấm đón xuân.",
-      "Night of the 22nd of Lunar December… from the river dock and carp pond to familiar village roofs, spring warmth fills the air."
-    ));
+    this.presenter?.setSubtitle(subtitle("22.lane1"));
   }
 
   /** Advances the serene 42s smootherstep tour across all village landmarks with damped non-dizzy look-at. */
@@ -65,20 +62,11 @@ export class VillageEntryFlyover {
     const raw = Math.min(1, this.elapsed / this.duration);
     const s = raw * raw * raw * (raw * (raw * 6 - 15) + 10);
     if (this.elapsed > 10.5 && this.elapsed < 21.5) {
-      this.presenter?.setSubtitle(i18n.pick(
-        "Con đường dẫn ra Chợ Tết đã giăng đầy đèn lồng đỏ, cúc mâm xôi và hương đào cuối năm…",
-        "The lane toward the Tet Market glows with red lanterns, golden marigolds, and winter peach blossoms…"
-      ));
+      this.presenter?.setSubtitle(subtitle("22.lane2"));
     } else if (this.elapsed >= 21.5 && this.elapsed < 32.5) {
-      this.presenter?.setSubtitle(i18n.pick(
-        "Kia rồi — mái nhà thân thương giữa làng, nơi ánh đèn vàng và mâm cơm nóng đang chờ con trở về.",
-        "There it is — our beloved family home at the heart of the village, where warm lights and dinner await."
-      ));
+      this.presenter?.setSubtitle(subtitle("22.lane3"));
     } else if (this.elapsed >= 32.5) {
-      this.presenter?.setSubtitle(i18n.pick(
-        "Cổng làng mở rộng phía trước… Chào mừng trở về nhà ăn Tết.",
-        "The village gate stands open ahead… Welcome home for Tet."
-      ));
+      this.presenter?.setSubtitle(subtitle("22.lane4"));
     }
     this.posCurve.getPoint(s, this.camPos);
     this.lookCurve.getPoint(s, this.lookPos);

@@ -86,7 +86,7 @@ export class PlayerCharacterController {
     const p = this.vrm.scene.position, startX = p.x, startZ = p.z;
     if (this.velocity.length() > 0.08) { if (this.isIndoor && this.interiorNavigation) this.interiorNavigation.movePlayer(p, this.velocity, dt); else p.addScaledVector(this.velocity, dt); if (!this.isIndoor) this.collisionSystem?.resolvePosition(p, 0.36); if (!jumpState.isJumping) this.turnToward(this.velocity, 10, dt); }
     if (!this.isIndoor) {
-      if (Math.hypot(p.x - this._gx, p.z - this._gz) > 0.12) { this._gx = p.x; this._gz = p.z; this._gy = this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0; }
+      const dx = p.x - this._gx, dz = p.z - this._gz; if (this._gy > 0.02 || dx * dx + dz * dz > 0.0144) { this._gx = p.x; this._gz = p.z; this._gy = this.collisionSystem ? this.collisionSystem.getGroundHeight(p.x, p.z) : 0; }
       p.y += (this._gy - p.y) * Math.min(1, dt * 18);
     }
     const speed = dt > 0 ? Math.min(this.velocity.length(), Math.hypot(p.x - startX, p.z - startZ) / dt) : 0;

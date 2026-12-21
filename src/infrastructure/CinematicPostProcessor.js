@@ -31,7 +31,7 @@ export class CinematicPostProcessor {
     const p = BLOOM_PRESETS[mode] || BLOOM_PRESETS.day;
     if (this.bloomPass) {
       this.bloomPass.strength = p.strength; this.bloomPass.radius = p.radius;
-      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = Boolean(this.enablePostFx && !this.isTouchHiDpi);
+      this.bloomPass.threshold = p.threshold; this.bloomPass.enabled = Boolean(this.enablePostFx && !this.isTouchHiDpi && !(mode === "day" && this.directDay));
     }
     if (this.gradePass) this.gradePass.uniforms.uVignette.value = p.vignette;
   }

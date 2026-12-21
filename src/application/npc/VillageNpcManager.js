@@ -1,3 +1,5 @@
+import { day24 } from "../../domain/day24/Day24.js";
+import { Day24Outdoor } from "../day24/Day24Outdoor.js";
 import { NpcCharacterAgent } from "./NpcCharacterAgent.js";
 import { NpcObstacleAvoidanceHelper } from "./NpcObstacleAvoidanceHelper.js";
 import { DynamicBodyCollisionResolver } from "../DynamicBodyCollisionResolver.js";
@@ -6,6 +8,8 @@ import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDia
 import { tetClockService } from "../TetClockAndFireworkService.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
+import { BaSauEncounter } from "./BaSauEncounter.js";
+import { BanyanSighting } from "./BanyanSighting.js";
 
 /**
  * Orchestrates Tet Village NPCs, outdoor courtyard seats, and interactive F-key actions.
@@ -22,6 +26,9 @@ export class VillageNpcManager {
       { x: -3.57, y: 0.1, z: -3.86, yaw: Math.PI / 2 + 0.04, label: "Ngồi đôn đá uống trà ngoài sân" },
     ];
     this.spawnParents();
+    this.baSau = new BaSauEncounter(scene, playerCtrl?.collisionSystem?.physicsWorld);
+    this.npcs.push(this.baSau.npc);
+    this.banyanSighting = new BanyanSighting(scene, playerCtrl?.collisionSystem);
     this.dialogue.onSpeakerChange((speaker) => {
       for (const n of this.npcs) n.setTalking(Boolean(speaker && n.name === speaker));
     });
@@ -29,6 +36,13 @@ export class VillageNpcManager {
     window.addEventListener("keydown", (e) => {
       if (document.activeElement?.tagName === "INPUT" || this.dialogue.isOpen || this.playerCtrl?.isIndoor) return;
       const k = e.key.toLowerCase();
+      const canInteract = this.playerCtrl?.posture === "stand" && !this.playerCtrl?.cameraLockedByActivity && !this.day23?.isBusy();
+      if (day24.active) {
+        if (k==="f" && !e.repeat && !this.playerCtrl.cameraLockedByActivity) this.day24?.action?.();
+        return;
+      }
+      if (canInteract && (k === "f" || k === "h") && !e.repeat &&
+          this.banyanSighting.interact(k, this.playerCtrl.getPlayerPose(), this.dialogue)) return;
       if (k === "q" && this.day23?.handleEscortKey()) return;
       if (k !== "f") return;
       if (this.day23?.handleInteract()) return;
@@ -77,7 +91,9 @@ export class VillageNpcManager {
   /** Updates outdoor NPCs, checks outdoor stone stools, and refreshes the [F] prompt. */
   update(dt, playerPose, isOverview = false) {
     if (!playerPose) return;
+    if(day24.active){this.day24 ??= new Day24Outdoor(this); this.day24.update(dt,playerPose); return;}
     if (this.day23 && day23State.isDay23) {
+      this.baSau.npc.group.visible = false;
       this.day23.update(dt, playerPose, isOverview);
       if (this.day23.isBusy()) { this.dialogue.setPrompt(null); return; }
     }
@@ -86,6 +102,7 @@ export class VillageNpcManager {
       this.dialogue.setPrompt(this.playerCtrl.posture === "busy_3d" ? null : i18n.pick("Đứng dậy (Nhấn F hoặc WASD)", "Stand up (Press F or WASD)"));
       return;
     }
+    this.banyanSighting.update(dt, playerPose, this.playerCtrl?.cameraRig?.camera, tetClockService.minutesOfDay, isOverview);
 
     this.updateNeighborStroll(dt, playerPose);
     let closest = null, bestDist = 4.6;
@@ -94,7 +111,9 @@ export class VillageNpcManager {
       if (npc !== this.neighbor) npc.update(dt, playerPose);
       else npc.elapsed += dt;
       if (npc.state === "walking_indoor" || npc.state === "indoor") continue;
-      const d = Math.hypot(playerPose.x - npc.group.position.x, playerPose.z - npc.group.position.z);
+      const dx = playerPose.x - npc.group.position.x, dz = playerPose.z - npc.group.position.z;
+      npc._playerDistSq = dx * dx + dz * dz;
+      const d = Math.hypot(dx, dz);
       if (d < bestDist) { bestDist = d; closest = npc; }
     }
     const p = this.playerCtrl?.vrm?.scene.position;
@@ -104,8 +123,12 @@ export class VillageNpcManager {
     }
     this.nearestNpc = closest;
     this.nearestSeat = null;
+    const banyanPrompt = isOverview ? null : this.banyanSighting.prompt(playerPose);
+    if (banyanPrompt) { this.dialogue.setPrompt(banyanPrompt.label, banyanPrompt.key); return; }
     if (closest) {
-      if (closest.id === "neighbor-22") {
+      if (closest === this.baSau.npc) {
+        this.dialogue.setPrompt(i18n.pick("Hỏi Bà Sáu đang dọn hàng", "Talk to Aunt Sáu as she packs up"));
+      } else if (closest.id === "neighbor-22") {
         this.dialogue.setPrompt(i18n.pick("Chào hỏi Bác Hàng Xóm", "Greet the Village Neighbor"));
       } else {
         this.dialogue.setPrompt(!this.hasCompletedReunion ? i18n.pick("Chào Bố Mẹ trở về nhà ăn Tết", "Greet parents on homecoming") : `${i18n.pick("Trò chuyện với", "Talk to")} ${closest.name}`);
@@ -121,6 +144,7 @@ export class VillageNpcManager {
 
   /** Starts either the roadside neighbor greeting, first homecoming reunion, or casual family chat. */
   startConversation(npc) {
+    if (npc === this.baSau.npc) { this.baSau.talk(this.dialogue); return; }
     if (npc.id === "neighbor-22") {
       const p = this.playerCtrl?.vrm?.scene;
       if (p) {

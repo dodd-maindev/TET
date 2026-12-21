@@ -3,6 +3,11 @@ import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
 
+const SINK_CAM_POS = new THREE.Vector3(8.10, 2.05, -0.85);
+const SINK_DIR = new THREE.Vector3();
+const SINK_HIT_PT = new THREE.Vector3();
+const disposeGroup = (group) => group?.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); });
+
 /**
  * Tactile 3D raycast hand-washing mini-game: click faucet to open tap, scrub cursor strictly inside the 3D sink basin, then click faucet to close.
  */
@@ -35,9 +40,8 @@ export class SinkWashActivity {
   hitBasin(e) {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.mouse, this.camera);
-    const pt = new THREE.Vector3();
-    if (!this.raycaster.ray.intersectPlane(this.sinkPlane, pt)) return false;
-    return Math.hypot(pt.x - 10.60, pt.z + 2.35) < 0.44;
+    if (!this.raycaster.ray.intersectPlane(this.sinkPlane, SINK_HIT_PT)) return false;
+    return Math.hypot(SINK_HIT_PT.x - 10.60, SINK_HIT_PT.z + 2.35) < 0.44;
   }
 
   /** Opens the faucet in phase 1 and closes the faucet in phase 3 when clicking the glowing 3D ring. */
@@ -106,13 +110,13 @@ export class SinkWashActivity {
   /** Walks player smoothly to sink, pulses the 3D hit-zone ring, and animates rising soap bubbles. */
   update(dt, camera) {
     if (!this.isActive) return;
-    camera.position.lerp(new THREE.Vector3(8.10, 2.05, -0.85), Math.min(1, dt * 4.5));
+    camera.position.lerp(SINK_CAM_POS, Math.min(1, dt * 4.5));
     camera.lookAt(10.30, 1.02, -2.35);
     if (this.phase === "approach") {
       const pos = this.playerCtrl.vrm.scene.position, dx = 9.95 - pos.x, dz = -2.35 - pos.z, dist = Math.hypot(dx, dz);
       if (dist > 0.06) {
         const step = Math.min(dist, 2.0 * dt); pos.x += (dx / dist) * step; pos.z += (dz / dist) * step; pos.y = 0;
-        this.playerCtrl.turnToward(new THREE.Vector3(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.9, false); return;
+        this.playerCtrl.turnToward(SINK_DIR.set(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.9, false); return;
       }
       const diff = Math.atan2(Math.sin(Math.PI / 2 - this.playerCtrl.vrm.scene.rotation.y), Math.cos(Math.PI / 2 - this.playerCtrl.vrm.scene.rotation.y));
       if (Math.abs(diff) > 0.08) { this.playerCtrl.vrm.scene.rotation.y += diff * Math.min(1, dt * 14); this.playerCtrl.animState?.update(dt, 0, false); return; }
@@ -139,7 +143,9 @@ export class SinkWashActivity {
   finish() {
     this.isActive = false; ActivityReservationHelper.end(this.playerCtrl); window.removeEventListener("pointerdown", this.clickFn); window.removeEventListener("pointermove", this.moveFn);
     try { this.waterSrc?.stop(); this.audioCtx?.close(); } catch (_) {}
-    if (this.fxGroup) this.scene.remove(this.fxGroup);
+    this.waterSrc = null; this.audioCtx = null;
+    if (this.fxGroup) { this.scene.remove(this.fxGroup); disposeGroup(this.fxGroup); this.fxGroup = null; }
+    this.bubbles = [];
     this.hud.hide(); this.playerCtrl.standUp(9.65, -2.35); this.onComplete?.();
   }
 }

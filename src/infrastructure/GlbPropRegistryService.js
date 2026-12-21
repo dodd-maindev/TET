@@ -7,7 +7,7 @@ import { GlbMaterialOptimizer } from "./GlbMaterialOptimizer.js";
 import { GlbTextureMemoryOptimizer } from "./GlbTextureMemoryOptimizer.js";
 import { ContactShadowFactory } from "./ContactShadowFactory.js";
 import { GlbCameraProfileBuilder } from "./GlbCameraProfileBuilder.js";
-
+import { registerDetail } from "./PropDetail.js";
 const DRACO_PATH = "/libs/draco/", BASIS_PATH = "/libs/basis/";
 
 /** Preloads, normalizes, and KTX2/Meshopt-decodes GLB props from public/models/props/manifest.json. */
@@ -32,7 +32,8 @@ export class GlbPropRegistryService {
         if (!cfg?.file) return;
         try {
           const targetFile = GlbTextureMemoryOptimizer.isTouchMobile() && cfg.mobileFile ? cfg.mobileFile : cfg.file;
-          const [gltf, lodGltf] = await Promise.all([loadFile(targetFile).catch(() => loadFile(cfg.file)), cfg.lodFile ? loadFile(cfg.lodFile).catch(() => null) : null]);
+          const lodFile = cfg.lodFile || (targetFile === cfg.file && cfg.mobileFile);
+          const [gltf, lodGltf] = await Promise.all([loadFile(targetFile).catch(() => loadFile(cfg.file)), lodFile ? loadFile(lodFile).catch(() => null) : null]);
           this._templates.set(key, this.normalizeTemplate(gltf.scene.clone(true), cfg, lodGltf?.scene?.clone(true) || null));
         } catch (err) { console.warn(`[GlbPropRegistryService] Failed to load ${cfg.file}:`, err); }
       }));
@@ -42,7 +43,7 @@ export class GlbPropRegistryService {
 
   /** Aligns optional LOD1 meshes to LOD0, optimizes materials, and adds canopy/trunk colliders. */
   static normalizeTemplate(root, cfg = {}, lodRoot = null) {
-    const { height = 1.0, yOffset = 0, scale = [1, 1, 1], rotY = 0, castShadow = true, receiveShadow, trunkRadius = 0, trunkOffset = [0, 0], canopyStart = 0.34, noCollide = false, keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, doubleSided = false, cullDist = 0, lodDist = 0, contactShadowRadius = 0 } = cfg;
+    const { height = 1.0, yOffset = 0, scale = [1, 1, 1], rotY = 0, castShadow = true, receiveShadow, trunkRadius = 0, trunkOffset = [0, 0], canopyStart = 0.34, noCollide = false, keepMetal = false, sunlitBounce = 0.09, liftDarkBark = true, nightGlow = 0, doubleSided = false, cullDist = 0, lodDist = Math.min(22, Math.max(5, height * 2.5)), contactShadowRadius = 0 } = cfg;
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root), size = new THREE.Vector3(), center = new THREE.Vector3();
     box.getSize(size); box.getCenter(center);
@@ -60,9 +61,8 @@ export class GlbPropRegistryService {
       const lm = lodMeshes[meshIdx++];
       if (lm?.geometry && lodDist > 0) {
         relM.multiplyMatrices(invO.copy(o.matrixWorld).invert(), lm.matrixWorld);
-        const lg = lm.geometry.clone().applyMatrix4(relM);
+        const lg = registerDetail(o.geometry, lm.geometry, relM, lodDist);
         if (!lg.attributes.normal) GlbMaterialOptimizer.computeSmoothNormalsByPosition(lg);
-        o.userData.lod1Geometry = lg; o.userData.lodDist = lodDist;
       }
       const effCast = Boolean(castShadow) && GlbTextureMemoryOptimizer.shouldCastShadow(cfg);
       o.castShadow = effCast; o.receiveShadow = shouldReceiveShadow; o.userData.noBatch = true;

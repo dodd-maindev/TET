@@ -1,3 +1,4 @@
+import {graveModel} from "./day24/GraveModel.js";
 import * as THREE from "three";
 import { WorldEnvironmentController } from "../infrastructure/WorldEnvironmentController.js";
 import { TraditionalArchitectureFactory } from "../infrastructure/TraditionalArchitectureFactory.js";
@@ -34,7 +35,6 @@ import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 import { GlbPropRegistryService } from "../infrastructure/GlbPropRegistryService.js";
 import { TetLanternLightEffectSystem } from "../infrastructure/TetLanternLightEffectSystem.js";
 import { GraphicsQualityController } from "./GraphicsQualityController.js";
-
 /** Coordinates the 3D Vietnamese Tet village map construction and render loop. */
 export class VillageMapApplication {
   /** Initializes the map application bound to a viewport container. */
@@ -56,7 +56,7 @@ export class VillageMapApplication {
   }
   /** Builds all terrain & 10 village zones across yielded animation frames so the loading spinner stays 60 FPS. */
   async start(onProgress = null) {
-    await GlbPropRegistryService.preloadAll();
+    await GlbPropRegistryService.preloadAll(this.environment.renderer);
     const scene = this.environment.scene, archFactory = new TraditionalArchitectureFactory();
     scene.userData.isVillageScene = true;
     const yieldFrame = () => new Promise((r) => requestAnimationFrame(r));
@@ -90,9 +90,12 @@ export class VillageMapApplication {
     this.animationSystem = new VillageAnimationSystem({ scene, carpList, boat, petals, swayTargets: this.swayTargets, twinkleMats });
     this.graphicsQuality?.attachVillageSystems(scene, this.animationSystem);
     this.playerController = new PlayerCharacterController(scene, this.environment, this.collisionSystem);
+    this.environment.viewPlayer = () => this.playerController?.vrm?.scene;
+    graveModel({scene,playerCtrl:this.playerController});
     this.playerController.cameraRig.outdoorCameraCollider = this.cameraCollider;
     this.questManager = new QuestManager(scene, new QuestPanelPresenter());
     this.npcManager = new VillageNpcManager(scene, new DialogueOverlayPresenter(), this.questManager, this.playerController);
+    this.npcManager.loadingScreen = this.loadingScreen;
     this.day23Coordinator = new Day23Coordinator({ environment: this.environment, playerController: this.playerController, dialogue: this.npcManager.dialogue, questManager: this.questManager });
     this.fireworkDirector = new FireworkShowDirector({ scene, playerController: this.playerController, collisionSystem: this.collisionSystem, particles: this.fireworkParticles, hud: this.npcManager.dialogue });
     this.npcManager.setDay23Coordinator(this.day23Coordinator);
@@ -106,7 +109,6 @@ export class VillageMapApplication {
     if (!this.playerReadyPromise && this.playerController) this.playerReadyPromise = this.playerController.initialize();
     return this.playerReadyPromise;
   }
-
   /** Smoothly flies the camera to focus on a selected village zone. */
   focusZone(zone) { this.playerController?.releaseCameraFollow(); this.environment.flyTo(zone.target, zone.cameraOffset); }
   /** Starts holding a handheld sparkler or lighting one of the ground firework tiers outdoors. */
@@ -146,11 +148,12 @@ export class VillageMapApplication {
   /** Updates the displayed player character name above the VRM avatar and in NPC dialogues. */
   setPlayerName(name) { this.playerName = name; this.playerController?.setPlayerName(name); this.npcManager?.setPlayerName(name); }
   /** Captures a real 3D top-down orthographic snapshot of the village for the minimap. */
-  captureMinimapSnapshot() { return MinimapSnapshotService.captureTopDownCanvas(this.environment.renderer, this.environment.scene, 84, 256); }
+  captureMinimapSnapshot() { return MinimapSnapshotService.captureTopDownCanvas(this.environment.renderer, this.environment.scene); }
   /** Registers a per-frame callback receiving live camera position and orbit target. */
   setCameraObserver(callback) { this.cameraObserver = callback; }
   /** Starts the sweeping 42s cinematic arrival flyover around Tet Village and renders the first aerial frame. */
   startEntryFlyover(presenter, onComplete) {
+    this.environment.wideView = true;
     this.entryFlyover.start({ playerCtrl: this.playerController, camera: this.environment.camera, presenter, onComplete });
     this.environment.renderScene(this.environment.scene, this.environment.camera, 0, false);
   }
@@ -161,6 +164,16 @@ export class VillageMapApplication {
     this.fpsMonitor?.recordFrame();
     const dt = Math.min(0.05, this.clock.getDelta());
     if (this.loadingScreen?.isVisible) return;
+    this.environment.wideView = Boolean(this.entryFlyover.isActive);
+    const task=this.playerController?.worldTask;
+    if(task){
+      this.questManager.beacon.ring.visible=this.questManager.beacon.dashes.visible=false;
+      task.update(dt);
+      this.syncAtmosphereToClock();
+      const inside=this.interiorController?.isInside();
+      this.environment.renderScene(inside?this.interiorController.interiorScene:this.environment.scene,this.environment.camera,dt,!!inside);
+      return;
+    }
     if (this.introController?.isActive) { this.introController.updateAndRender(dt); return; }
     if (this.entryFlyover.isActive) {
       this.animationSystem.update(dt); this.playerController?.animState?.mixer.update(dt); this.playerController?.vrm?.update(dt);
@@ -196,12 +209,24 @@ export class VillageMapApplication {
     }
     const cam = this.environment.camera, rig = this.playerController?.cameraRig;
     const isOverview = Boolean(this.entryFlyover.isActive || this.environment.controls.enabled || rig?.isHoldingOverview || (rig?.overviewBlend || 0) > 0.02);
-    const targetFar = (isOverview || this.fireworkDirector?.isActive) ? 460 : (this.graphicsQuality?.getCameraFar() || (this.environment.isTouchMobile ? 118 : 135));
-    if (cam.far !== targetFar) { cam.far = targetFar; cam.updateProjectionMatrix(); }
+    this.environment.wideView = Boolean(isOverview || this.fireworkDirector?.isActive);
+    const overviewBlend = this.environment.wideView ? (this.entryFlyover.isActive || this.environment.controls.enabled || this.fireworkDirector?.isActive ? 1 : (rig?.overviewBlend || 0)) : 0;
+    this.environment.overviewBlend = overviewBlend;
+    const baseFar = this.graphicsQuality?.getCameraFar() || (this.environment.isTouchMobile ? 118 : 135);
+    const targetFar = baseFar + (460 - baseFar) * overviewBlend;
+    if (Math.abs(cam.far - targetFar) > 0.5) { cam.far = targetFar; cam.updateProjectionMatrix(); }
     this.animationSystem.update(dt, playerPose, isOverview, this.npcManager?.npcs); this.npcManager?.update(dt, playerPose, isOverview);
     if (!this.fireworkDirector?.isActive) this.playerController?.syncCamera(dt);
     this.interiorController?.update(dt, playerPose); this.questManager?.update(dt, playerPose, false);
-    this.environment.updateShadowFocus(playerPose?.x || 0, playerPose?.z || 0, isOverview);
+    const pc = this.playerController, npcs = this.npcManager?.npcs, px = playerPose?.x || 0, pz = playerPose?.z || 0;
+    const shR2 = ((this.environment.shadowExtent || 34) + 6) ** 2;
+    let casterMoving = Boolean(pc && (pc.velocity?.lengthSq() > 0.004 || pc.posture !== "stand" || pc.animState?.isBowing?.() || pc.animState?.getJumpMotionState?.()?.isJumping));
+    if (!casterMoving && npcs) for (let i = 0; i < npcs.length; i += 1) {
+      const n = npcs[i]; if (!n?.group?.visible) continue;
+      if ((n.group.position.x - px) ** 2 + (n.group.position.z - pz) ** 2 <= shR2 && (n.isWalking || n.state === "walking_task" || n.state === "greeting" || n.isTalkingFlag)) { casterMoving = true; break; }
+    }
+    this._shadowMotionTail = casterMoving ? 0.65 : Math.max(0, (this._shadowMotionTail || 0) - dt);
+    this.environment.updateShadowFocus(px, pz, isOverview, this._shadowMotionTail > 0, dt);
     this.environment.updateAndRender(dt);
     this.cameraObserver?.(this.environment.camera.position, this.environment.controls.target, playerPose, this.questManager?.getActiveTarget());
   }

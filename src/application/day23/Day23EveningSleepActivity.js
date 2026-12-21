@@ -1,3 +1,5 @@
+import { subtitle } from "../../domain/dialogue/scene.js";
+import { day24 } from "../../domain/day24/Day24.js";
 import { sofaSpot } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 import { Day23StoryDialogues } from "../../domain/day23/Day23StoryDialogues.js";
@@ -47,7 +49,7 @@ export class Day23EveningSleepActivity {
     if (playerCtrl.nameplate) playerCtrl.nameplate.visible = false;
     playerCtrl.cameraLockedByActivity = true;
     playerCtrl.setPosture("sit", [-6.18, 0.14, -3.58], Math.PI * 0.58, [new THREE.Vector3(-5.72, 0, -3.42)]);
-    hudBanner.setSubtitle(i18n.pick("Bạn nhẹ nhàng ngồi xuống mép giường, mở những tấm ảnh kỷ niệm ngày 23…", "You sit softly on the bed edge, taking out today's treasured photos…"));
+    hudBanner.setSubtitle(subtitle(activeFrames.length?"23.sit1":"23.noPrint"));
     hudBanner.setCinematicMode(true);
   }
 
@@ -77,13 +79,13 @@ export class Day23EveningSleepActivity {
     this.hud.setFade(0); this.hud.setSubtitle(""); this.hud.hide(); this.hud.setCinematicMode(false);
     this.playerCtrl.vrm?.expressionManager?.setValue("happy", 0);
     if (this.playerCtrl.nameplate) this.playerCtrl.nameplate.visible = true;
-    await this.loadingScreen.runTransition(i18n.pick("✨ Hoàn thành Ngày 23 Tháng Chạp!", "✨ 23rd of Lunar December Completed!"), i18n.pick("Hẹn gặp lại vào Sáng 24 — Tảo mộ & Gói Bánh Chưng", "See you on the 24th — Tending Graves & Wrapping Banh Chung"), async () => {
+    await this.loadingScreen.runTransition(i18n.pick("✨ Hoàn thành Ngày 23 Tháng Chạp!", "✨ 23rd of Lunar December Completed!"), subtitle("23.morning"), async () => {
       if (this.roomRefs?.bedroomLight) this.roomRefs.bedroomLight.intensity = 14;
       if (this.roomRefs?.moonLight) this.roomRefs.moonLight.intensity = 0;
       if (this.roomRefs?.lampShade?.material) this.roomRefs.lampShade.material.emissiveIntensity = 0.95;
       if (this.roomRefs?.quilt) { this.roomRefs.quilt.position.set(-7.1, 0.65, -2.95); this.roomRefs.quilt.scale.set(1, 1, 1); }
       this.playerCtrl.standUp(-5.6, -2.5); this.playerCtrl.cameraLockedByActivity = false;
-      tetClockService.advanceTo(21 * 60 + 15); this.onComplete?.();
+      this.onComplete?.(); day24.begin(); tetClockService.startNewDay(450);
     });
   }
 }

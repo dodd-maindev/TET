@@ -5,6 +5,7 @@ import { tetSfx } from "../infrastructure/audio/TetSoundEffectService.js";
 
 const UPRIGHT_QUAT = new THREE.Quaternion();
 const BREATH_EULER = new THREE.Euler();
+const STEER_DIR = new THREE.Vector3();
 
 /**
  * Drives obstacle-safe walk-to-seat routing, upright Mixamo Sitting.fbx poses, and cozy bed sleep poses.
@@ -65,7 +66,7 @@ export class PlayerPostureHelper {
             if (result.arrived) ctrl.seatPlan.waypoints.shift();
           } else { pos.x += (dx / dist) * step; pos.z += (dz / dist) * step; }
           pos.y = ctrl.seatPlan.baseY;
-          ctrl.turnToward(new THREE.Vector3(sx, 0, sz), 14, dt); ctrl.animState?.update(dt, 2.0, false); return;
+          ctrl.turnToward(STEER_DIR.set(sx, 0, sz), 14, dt); ctrl.animState?.update(dt, 2.0, false); return;
         }
         ctrl.seatPlan.waypoints.shift(); if (ctrl.seatPlan.waypoints.length > 0) return;
       }

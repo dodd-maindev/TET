@@ -77,6 +77,8 @@ export class ScenePerformanceOptimizer {
 
   /** Freezes matrixAutoUpdate on all truly static objects so WebGL skips static matrix rebuilds per frame. */
   static freezeStaticMatrices(scene, dynamicNodes) {
+    // A dirty identity root forces every frozen child to recompute its world matrix.
+    if (scene.isScene) { scene.updateMatrix(); scene.matrixAutoUpdate = false; }
     scene.updateMatrixWorld(true);
     scene.traverse((o) => {
       if (dynamicNodes.has(o)) return;

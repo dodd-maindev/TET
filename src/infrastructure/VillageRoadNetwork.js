@@ -1,8 +1,10 @@
+import {cemeteryLane} from "../domain/day24/Cemetery.js";
 import * as THREE from "three";
 import { CurvedPathBuilder } from "./CurvedPathBuilder.js";
 import { FamilyHomeDefinition } from "../domain/FamilyHomeDefinition.js";
 
 const MAIN_AVENUES = [
+  { pts: cemeteryLane, fade: { fadeStart:true, fadeEnd:true } },
   { pts: [[-4.0, -148.0], [-4.0, -60.0], [-2.0, -46.0], [-0.8, -26.0], [-0.3, -11.5], [-0.3, -7.8]], fade: { fadeStart: true, fadeEnd: true } },
   { pts: [[-2.0, -46.0], [-14.0, -47.2], [-27.0, -46.2], [-34.5, -44.2]], fade: { fadeEnd: true } },
   { pts: [[-2.0, -46.0], [18.0, -48.5], [36.0, -56.0], [46.86, -58.09], [47.80, -55.50], [48.65, -53.20]], fade: { fadeEnd: true } },

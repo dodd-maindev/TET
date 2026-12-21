@@ -80,7 +80,10 @@ export class GarmentCloth {
   update(npc) {
     if (!this.flaps.length || npc.group?.visible === false) return;
     const dt = this.time == null ? STEP : Math.max(0, npc.elapsed - this.time); if (dt === 0) return;
-    const firstFrame = !this.flaps[0].ready, isSeated = Boolean(npc.isSeated), reset = dt > 0.25 || isSeated !== this.wasSeated;
+    const firstFrame = !this.flaps[0].ready, distSq = npc._playerDistSq;
+    if (!firstFrame && distSq > 256) { this.time = npc.elapsed; return; }
+    if (!firstFrame && distSq > 64 && dt < 1 / 30) return;
+    const isSeated = Boolean(npc.isSeated), reset = dt > 0.25 || isSeated !== this.wasSeated;
     this.wasSeated = isSeated; this.time = npc.elapsed; this.accumulator += Math.min(dt, 0.1);
     const scale = this.model.getWorldScale(this.tmp).y;
     this.model.updateWorldMatrix(true, true); this.inverse.copy(this.model.matrixWorld).invert();

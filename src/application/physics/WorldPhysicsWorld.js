@@ -1,3 +1,4 @@
+import {clampCountryside} from "../../domain/day24/Cemetery.js";
 import * as THREE from "three";
 import { CollisionSpatialGrid } from "../CollisionSpatialGrid.js";
 import { WaterCollisionHelper } from "../WaterCollisionHelper.js";
@@ -87,8 +88,7 @@ export class WorldPhysicsWorld {
     }
     if (applyBounds) {
       if (this.domain === "indoor") { position.x = Math.max(-10.85 + radius, Math.min(10.85 - radius, position.x)); position.z = Math.max(-6.1 + radius, Math.min(6.1 - radius, position.z)); return; }
-      position.x = Math.max(-85, Math.min(85, position.x)); position.z = Math.max(-72.5, Math.min(81, position.z));
-      if (position.z < -61.5) position.x = Math.max(-15.5, Math.min(7.5, position.x));
+      clampCountryside(position);
     }
   }
 

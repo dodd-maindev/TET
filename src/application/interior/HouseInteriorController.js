@@ -1,4 +1,7 @@
+import { day24 } from "../../domain/day24/Day24.js";
+import { Day24Home } from "../day24/Day24Home.js";
 import { InteriorNavigation } from "./InteriorNavigation.js";
+import { HomeWelcome } from "./HomeWelcome.js";
 import * as THREE from "three";
 import { HousePortalRegistry } from "../../domain/HousePortalRegistry.js";
 import { HouseInteriorSceneBuilder } from "../../infrastructure/interior/HouseInteriorSceneBuilder.js";
@@ -34,6 +37,7 @@ export class HouseInteriorController {
       if (document.activeElement?.tagName === "INPUT" || this.isTransitioning || this.npcManager?.dialogue?.isOpen || this.isWelcomeLock) return;
       const k = e.key.toLowerCase();
       if (k === "e") this.triggerActiveDoor();
+      if (k==="f" && day24.active && this.isInside() && this.activePortal.id==="character-home"){if(!e.repeat) this.laterHome?.action?.();return;}
       if (k === "f" && this.isInside()) this.interactions.interact({ interiorScene: this.interiorScene, camera: this.camera, playerCtrl: this.playerController, indoorNpcs: this.indoorNpcs, dialogue: this.npcManager.dialogue, questManager: this.questManager, loadingScreen: this.loadingScreen, villageMusic: this.villageMusic, roomRefs: this.roomRefs, portalId: this.activePortal?.id, onWakeDay23: this.onWakeDay23, onExitToYard: () => this.exitHouse() });
     });
   }
@@ -76,11 +80,17 @@ export class HouseInteriorController {
         const playerBusy = this.playerController.posture === "busy_3d";
         for (const npc of this.indoorNpcs) {
           const isWalker = npc.state === "walking_task" || npc.state === "greeting";
-          if (npc.group?.visible && npc.entity && (isWalker || playerBusy)) pw.resolveHumanSeparation(npc.entity, npc.group.position, null, { baseRadius: 0.66, onlyAgainstPlayer: true });
+          if (npc.group?.visible && npc.entity && playerBusy && !isWalker) {
+            pw.resolveHumanSeparation(npc.entity, npc.group.position, null, { onlyAgainstPlayer: true });
+          }
         }
       }
       clampRoomAndProps();
-      this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs, this.activePortal?.id);
+      this.homeWelcome?.update(dt);
+      if(day24.active && this.activePortal.id==="character-home"){
+        if(this.laterHome?.scene!==this.interiorScene) this.laterHome=new Day24Home(this);
+        this.laterHome.update(dt,playerPose);
+      } else this.interactions.update(dt, this.camera, playerPose, this.playerController, this.indoorNpcs, this.npcManager.dialogue, this.roomRefs, this.activePortal?.id);
       if (this.isWelcomeLock) this.npcManager.dialogue.setPrompt(null);
       this.isNearExitDoor = !this.npcManager?.dialogue?.isOpen && !this.isWelcomeLock && !this.interactions.isBusyWith3dActivity() && Math.hypot(playerPose.x, playerPose.z - 5.65) < 2.05;
       const pTitle = i18n.isEn() ? TetEntityLocaleHelper.localizePortalTitle(this.activePortal.id, this.activePortal.title) : this.activePortal.title;
@@ -172,7 +182,7 @@ export class HouseInteriorController {
       if (portal.id === "character-home") {
         this.indoorNpcs = HomeFamilySpawner.spawn(this.interiorScene);
         if (day23State.isDay23) this.refreshForDay23();
-        else this.questManager?.completeQuest("enter-home-22");
+        else if(!day24.active) this.questManager?.completeQuest("enter-home-22");
       }
       for (const npc of this.indoorNpcs) if (npc.entity) { npc.entity.domain = "indoor"; this.interiorCollision.physicsWorld.registerEntity(npc.entity); }
       this.navigation = new InteriorNavigation(this.interiorCollision, this.indoorNpcs, this.playerController);
@@ -194,12 +204,16 @@ export class HouseInteriorController {
       if (this.renderer.compileAsync) await this.renderer.compileAsync(this.interiorScene, this.camera);
       else this.renderer.compile(this.interiorScene, this.camera);
     });
-    if (portal.id === "character-home" && !this.hasPlayedHomeWelcome && !day23State.isDay23) {
+    if (portal.id === "character-home" && !this.hasPlayedHomeWelcome && !day23State.isDay23 && !day24.active) {
       this.hasPlayedHomeWelcome = true;
       tetClockService.completeCheckpoint("d22-home-ontime", 1, "Kịp bữa cơm tối", "Home in time for dinner");
       tetClockService.advanceTo(19 * 60 + 30);
       this.isWelcomeLock = true;
-      HomeFamilySpawner.playFirstWelcome(this.indoorNpcs, this.playerController.playerName, this.npcManager.dialogue, () => { this.isWelcomeLock = false; this.routines.enable(this.indoorNpcs); });
+      this.homeWelcome = new HomeWelcome(this.indoorNpcs, this.playerController, this.npcManager.dialogue, () => {
+        this.homeWelcome = null;
+        this.isWelcomeLock = false;
+        this.routines.enable(this.indoorNpcs);
+      });
     }
     this.isTransitioning = false;
   }
@@ -222,6 +236,7 @@ export class HouseInteriorController {
       this.playerController.interiorNavigation = null;
       this.interiorCollision?.physicsWorld?.clear();
       if (this.playerController.entity) { this.playerController.entity.domain = "outdoor"; this.playerController.entity.setBusy(false); this.playerController.collisionSystem?.physicsWorld?.registerEntity(this.playerController.entity); }
+      this.laterHome=null;
       this.playerController.isIndoor = false; this.activePortal = null; this.interiorScene = null; this.indoorNpcs = [];
       await this.loadingScreen.waitFrames(1);
       if (this.renderer.compileAsync) await this.renderer.compileAsync(this.villageScene, this.camera);

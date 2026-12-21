@@ -1,3 +1,4 @@
+import { CarpLiftGrip } from "./CarpLiftGrip.js";
 import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
@@ -64,18 +65,18 @@ export class TakeCarpFromAltarActivity {
         this.carpItem.mesh.visible = false; tetSfx.play("water_slosh");
         this.tempBasin = Day23AltarTrayBuilder.createCarpBasin();
         this.tempBasin.position.copy(this.basinPos); this.tempBasin.scale.setScalar(ALTAR_COORDS.TRAY_SCALE);
+        this.grip=new CarpLiftGrip();
         this.scene.add(this.tempBasin); this.phase = "lift"; this.t = 0;
       }
     } else if (this.phase === "lift") {
-      const u = smooth(this.t / 0.88);
+      const u = smooth(this.grip.update(dt,this.hud));
       this.applyArmPose(vrm, 1, u);
       if (this.tempBasin) {
         this.tempBasin.position.lerpVectors(this.basinPos, this.carryPos, u);
         this.tempBasin.position.y += Math.sin(u * Math.PI) * 0.14;
         this.tempBasin.scale.setScalar(lerp(ALTAR_COORDS.TRAY_SCALE, 1.45, u));
       }
-      this.hud?.show(i18n.pick("🐟 Đang nhẹ nhàng nhấc chậu cá chép đỏ xuống bưng bằng hai tay…", "🐟 Lifting the red carp basin gently into both hands…"), 55 + u * 45);
-      if (this.t >= 0.88) this.finish();
+      if (this.grip.progress===1) this.finish();
     }
     vrm.update(dt);
   }
@@ -83,6 +84,7 @@ export class TakeCarpFromAltarActivity {
   /** Completes the pickup seamlessly into PlayerCarryPropHelper with zero pop. */
   finish() {
     if (!this.isActive) return;
+    this.grip?.dispose();
     this.isActive = false; this.phase = "idle";
     if (this.tempBasin) { this.scene.remove(this.tempBasin); this.tempBasin = null; }
     day23State.carpPickedFromAltar = true;

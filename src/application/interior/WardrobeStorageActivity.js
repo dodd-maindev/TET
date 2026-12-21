@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
+const WARDROBE_CAM = new THREE.Vector3(-7.75, 1.88, 3.35), WARDROBE_DIR = new THREE.Vector3();
 
 /**
  * Interactive 3D wardrobe storage activity: walk to wardrobe, open both doors, store folded clothes & close.
@@ -41,18 +42,19 @@ export class WardrobeStorageActivity {
   update(dt, camera) {
     if (!this.isActive) return;
     const vrm = this.playerCtrl.vrm, pos = vrm.scene.position;
-    camera.position.lerp(new THREE.Vector3(-7.75, 1.88, 3.35), Math.min(1, dt * 3.5));
+    camera.position.lerp(WARDROBE_CAM, Math.min(1, dt * 3.5));
     camera.lookAt(-10.1, 1.28, 1.8);
 
     if (this.phase === "approach") {
       const dx = -9.48 - pos.x, dz = 1.8 - pos.z, dist = Math.hypot(dx, dz);
       if (dist > 0.06) {
         const step = Math.min(dist, 1.9 * dt); pos.x += (dx / dist) * step; pos.z += (dz / dist) * step; pos.y = 0;
-        this.playerCtrl.turnToward(new THREE.Vector3(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.8, false); return;
+        this.playerCtrl.turnToward(WARDROBE_DIR.set(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.8, false); return;
       }
       const diff = Math.atan2(Math.sin(-Math.PI / 2 - vrm.scene.rotation.y), Math.cos(-Math.PI / 2 - vrm.scene.rotation.y));
       if (Math.abs(diff) > 0.07) { vrm.scene.rotation.y += diff * Math.min(1, dt * 12); this.playerCtrl.animState?.update(dt, 0, false); return; }
       vrm.scene.rotation.set(0, -Math.PI / 2, 0); this.playerCtrl.animState?.playClip("Idle", false, 1.0); this.playerCtrl.animState?.mixer.update(0.2);
+      if (this.clothesMesh) { this.scene?.remove(this.clothesMesh); this.clothesMesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
       this.clothesMesh = this.createFoldedClothes(); this.clothesMesh.visible = false; this.scene.add(this.clothesMesh);
       this.playDoorWoodClick(320); this.phase = "animate"; this.elapsed = 0; return;
     }

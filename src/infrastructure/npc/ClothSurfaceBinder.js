@@ -20,9 +20,9 @@ export class ClothSurfaceBinder {
     }
   }
 
-  /** Binds every compact cloth vertex to a bilinear proxy cell and tangent-normal offset. */
+  /** Binds every compact cloth vertex & rest normal to a bilinear proxy cell and tangent-normal offset. */
   static bindMesh(entry, flaps) {
-    const n = entry.count, cell = new Uint8Array(n), uv = new Float32Array(n * 2), off = new Float32Array(n * 3);
+    const n = entry.count, cell = new Uint8Array(n), uv = new Float32Array(n * 2), off = new Float32Array(n * 3), normOff = new Float32Array(n * 3), rn = entry.restNormal;
     for (let i = 0; i < n; i++) {
       const f = flaps[entry.flapIds[i]], x = entry.rest[i * 3], y = entry.rest[i * 3 + 1], z = entry.rest[i * 3 + 2];
       const [u, v] = f.uvOf(x, y, z), fc = Math.min(COLS - 1.0001, u * (COLS - 1)), fr = Math.min(ROWS - 1.0001, v * (ROWS - 1));
@@ -36,8 +36,10 @@ export class ClothSurfaceBinder {
       const d = vx * ux + vy * uy + vz * uz; vx -= d * ux; vy -= d * uy; vz -= d * uz; const vl = 1 / (Math.hypot(vx, vy, vz) || 1); vx *= vl; vy *= vl; vz *= vl;
       const nx = vy * uz - vz * uy, ny = vz * ux - vx * uz, nz = vx * uy - vy * ux, dx = x - sx, dy = y - sy, dz = z - sz;
       off[i * 3] = dx * ux + dy * uy + dz * uz; off[i * 3 + 1] = dx * vx + dy * vy + dz * vz; off[i * 3 + 2] = dx * nx + dy * ny + dz * nz;
+      const rnx = rn[i * 3], rny = rn[i * 3 + 1], rnz = rn[i * 3 + 2];
+      normOff[i * 3] = rnx * ux + rny * uy + rnz * uz; normOff[i * 3 + 1] = rnx * vx + rny * vy + rnz * vz; normOff[i * 3 + 2] = rnx * nx + rny * ny + rnz * nz;
     }
-    entry.cell = cell; entry.uv = uv; entry.off = off;
+    entry.cell = cell; entry.uv = uv; entry.off = off; entry.normOff = normOff;
   }
 
   /** Updates compact cloth vertices in model-local space, preserving welded waist positions & normals. */
@@ -48,12 +50,14 @@ export class ClothSurfaceBinder {
       this.computeGridFrames(f.localPos, f.frameU, f.frameV, f.frameN);
     }
     for (let mi = 0; mi < meshes.length; mi++) {
-      const entry = meshes[mi], attr = entry.mesh.geometry.attributes.position, arr = attr.array;
-      const { cell, uv, off, flapIds, waistPin, rest, restNormal, count, isTrim } = entry, pad = isTrim ? 0.0035 : 0;
+      const entry = meshes[mi], attr = entry.mesh.geometry.attributes.position, arr = attr.array, normAttr = entry.mesh.geometry.attributes.normal, normArr = normAttr.array;
+      const { cell, uv, off, normOff, flapIds, waistPin, rest, restNormal, count, isTrim } = entry, pad = isTrim ? 0.0035 : 0;
       for (let i = 0; i < count; i++) {
         if (waistPin[i]) {
           vA.fromArray(rest, i * 3); if (hipsLocalDelta) vA.applyMatrix4(hipsLocalDelta);
-          arr[i * 3] = vA.x; arr[i * 3 + 1] = vA.y; arr[i * 3 + 2] = vA.z; continue;
+          arr[i * 3] = vA.x; arr[i * 3 + 1] = vA.y; arr[i * 3 + 2] = vA.z;
+          vA.fromArray(restNormal, i * 3); if (hipsLocalDelta) vA.transformDirection(hipsLocalDelta);
+          normArr[i * 3] = vA.x; normArr[i * 3 + 1] = vA.y; normArr[i * 3 + 2] = vA.z; continue;
         }
         const f = flaps[flapIds[i]], lp = f.localPos, fU = f.frameU, fV = f.frameV, zSign = flapIds[i] === 0 ? 1 : -1;
         const k00 = cell[i] * 3, k10 = k00 + 3, k01 = k00 + COLS * 3, k11 = k01 + 3;
@@ -66,6 +70,9 @@ export class ClothSurfaceBinder {
         let px = lp[k00] * w00 + lp[k10] * w10 + lp[k01] * w01 + lp[k11] * w11 + ux * oU + vx * oV + nx * oN;
         let py = lp[k00 + 1] * w00 + lp[k10 + 1] * w10 + lp[k01 + 1] * w01 + lp[k11 + 1] * w11 + uy * oU + vy * oV + ny * oN;
         let pz = lp[k00 + 2] * w00 + lp[k10 + 2] * w10 + lp[k01 + 2] * w01 + lp[k11 + 2] * w11 + uz * oU + vz * oV + nz * oN;
+        const nU = normOff[i * 3], nV = normOff[i * 3 + 1], nN = normOff[i * 3 + 2];
+        const rxn = ux * nU + vx * nV + nx * nN, ryn = uy * nU + vy * nV + ny * nN, rzn = uz * nU + vz * nV + nz * nN, rInv = 1 / (Math.hypot(rxn, ryn, rzn) || 1);
+        normArr[i * 3] = rxn * rInv; normArr[i * 3 + 1] = ryn * rInv; normArr[i * 3 + 2] = rzn * rInv;
         const legMask = Math.max(0, Math.min(1, Math.max((0.835 - py) / 0.085, isSeated && zSign > 0 ? (pz - 0.11) / 0.08 : 0)));
         if (localLegs && legMask > 0) for (let li = 0; li < localLegs.length; li++) {
           const c = localLegs[li], ax = c.b.x - c.a.x, ay = c.b.y - c.a.y, az = c.b.z - c.a.z, l2 = ax * ax + ay * ay + az * az;
@@ -86,13 +93,7 @@ export class ClothSurfaceBinder {
         }
         arr[i * 3] = px; arr[i * 3 + 1] = py; arr[i * 3 + 2] = pz;
       }
-      attr.needsUpdate = true; entry.mesh.geometry.computeVertexNormals();
-      const normAttr = entry.mesh.geometry.attributes.normal, normArr = normAttr.array;
-      for (let i = 0; i < count; i++) if (waistPin[i]) {
-        vA.fromArray(restNormal, i * 3); if (hipsLocalDelta) vA.transformDirection(hipsLocalDelta);
-        normArr[i * 3] = vA.x; normArr[i * 3 + 1] = vA.y; normArr[i * 3 + 2] = vA.z;
-      }
-      normAttr.needsUpdate = true;
+      attr.needsUpdate = true; normAttr.needsUpdate = true;
     }
   }
 }

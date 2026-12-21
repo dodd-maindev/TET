@@ -1,3 +1,4 @@
+import { GrassRange } from "./GrassRange.js";
 import { distributeInstances } from "./distributeInstances.js";
 import * as THREE from "three";
 import { MeadowBoundaryMask } from "./MeadowBoundaryMask.js";
@@ -28,14 +29,14 @@ export class InteractiveGrassSystem {
     this.scatterMeadows(isMob ? 1.18 : 0.82);
     const open = VillageOpenLawnGrassBuilder.buildQuadrantTurf({ turfGeo, turfMat: turfBuilt.material, flowerMesh: this.flowerMesh, flowerStartIdx: this.flowerCount, maxFlowers: MAX_FLOWERS, step: isMob ? 1.22 : 0.84, receiveShadow: !isMob });
     this.turfMeshes.push(...open.meshes); this.zoneCounts.push(...open.counts); this.zoneBoxes.push(...open.boxes); this.flowerCount = open.flowerCount; this.fullZoneCounts = [...this.zoneCounts]; this.fullFlowerCount = this.flowerCount;
-    for (const mesh of [...this.turfMeshes, this.flowerMesh]) distributeInstances(mesh);
+    for (const mesh of [...this.turfMeshes, this.flowerMesh]) { distributeInstances(mesh); mesh.userData.skipInstanceFilter = true; }
+    this.range = new GrassRange([...this.turfMeshes, this.flowerMesh]);
     scene.add(...this.turfMeshes, this.flowerMesh);
   }
   /** Adjusts active turf/wildflower instance counts and fade distances for quality presets. */
   setQuality(density = 1.0, fadeStart = 34, fadeEnd = 50) {
     const d = Math.max(0.2, Math.min(1, density));
-    for (let z = 0; z < this.turfMeshes.length; z += 1) this.turfMeshes[z].count = Math.round((this.fullZoneCounts?.[z] || 0) * d);
-    this.flowerMesh.count = Math.round((this.fullFlowerCount || 0) * d); this.fadeRange = [fadeStart, fadeEnd];
+    this.range.density = d; this.fadeRange = [fadeStart, fadeEnd];
   }
   /** Populates stratified jittered grid tufts per zone with exact bounding spheres & wildflower clusters. */
   scatterMeadows(step) {
@@ -76,8 +77,7 @@ export class InteractiveGrassSystem {
     const fs = isOverview ? 115.0 : this.fadeRange[0], fe = isOverview ? 155.0 : this.fadeRange[1];
     this.turfUni.uFadeStart.value = fs; this.flowerUni.uFadeStart.value = fs;
     this.turfUni.uFadeEnd.value = fe; this.flowerUni.uFadeEnd.value = fe;
-    for (let z = 0; z < this.turfMeshes.length; z += 1) this.turfMeshes[z].visible = isOverview || !playerPose || !this.zoneBoxes[z] || this.zoneBoxes[z].distanceToPoint(this._p3.set(playerPose.x, 0.2, playerPose.z)) <= fe + 2;
-    this.flowerMesh.visible = this.turfMeshes.some((m) => m.visible);
+    this.range.update(playerPose, fe, isOverview);
     for (let i = 4; i < 16; i += 1) if (this.trails[i].w > 0) this.trails[i].w = Math.max(0, this.trails[i].w - dt * 0.75);
     if (!playerPose) { for (let i = 0; i < 4; i += 1) this.trails[i].w = 0; return; }
     this.turfUni.uPlayerPos.value.set(playerPose.x, playerPose.z); this.flowerUni.uPlayerPos.value.copy(this.turfUni.uPlayerPos.value);

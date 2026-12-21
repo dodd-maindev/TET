@@ -1,3 +1,4 @@
+import { readDialogue } from "../../domain/dialogue/scene.js";
 import * as THREE from "three";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { OngDoRiddleCatalog } from "../../domain/day23/OngDoRiddleCatalog.js";
@@ -18,6 +19,7 @@ export class OngDoCalligraphyActivity {
   startQuiz({ scene, camera, playerCtrl, ongDoNpc, dialogue, hudBanner }) {
     if (this.isActive || !ongDoNpc) return;
     Object.assign(this, { scene, camera, playerCtrl, ongDoNpc, dialogue, hud: hudBanner, chosenWord: null });
+    const [correct]=readDialogue("23.correct");
     const name = playerCtrl?.playerName || "con", riddles = OngDoRiddleCatalog.getRiddles(name);
     playerCtrl?.animState?.triggerBow(); ongDoNpc.setTalking(true);
     const askRiddle = (idx) => {
@@ -33,8 +35,8 @@ export class OngDoCalligraphyActivity {
         speaker: "Ông Đồ", text: r.text, enText: r.enText,
         choices: r.options.map((opt) => ({
           label: opt.vi, enLabel: opt.en, replySpeaker: "Ông Đồ",
-          replyText: opt.ok ? `Chuẩn xác! (${idx + 1}/3)` : r.hintVi,
-          enReplyText: opt.ok ? `Spot on! (${idx + 1}/3)` : r.hintEn,
+          replyText: opt.ok ? correct.text : r.hintVi,
+          enReplyText: opt.ok ? correct.enText : r.hintEn,
           onSelect: () => { passed = opt.ok; tetSfx.play(opt.ok ? "ui_choice" : "ui_click"); },
         })),
       }], () => askRiddle(passed ? idx + 1 : idx));
@@ -81,11 +83,7 @@ export class OngDoCalligraphyActivity {
     this.ongDoNpc.setSpecialHint(false); this.ongDoNpc.setTalking(true);
     tetSfx.play("quest_done");
     tetClockService.awardBonus("d23-calligraphy", 1, "Giải đố xin Hoành Phi Ông Đồ", "Earned Ong Do's Red Hoanh Phi");
-    this.dialogue.startDialogue([{
-      speaker: "Ông Đồ",
-      text: `Xong rồi! Tấm Hoành Phi đỏ chữ "${this.word}" nét son rực rỡ đây — cháu mang về treo trang trọng ở gian giữa phòng khách đón Tết nhé!`,
-      enText: `Finished! Here is your crimson-and-gold "${this.word}" Hoanh Phi plaque—carry it home to hang proudly in your living room!`,
-    }], () => {
+    this.dialogue.startDialogue(readDialogue("23.scroll",{word:this.word}), () => {
       this.ongDoNpc.setTalking(false); this.playerCtrl.standUp();
       this.playerCtrl.cameraLockedByActivity = false;
       this.playerCtrl.cameraRig.allowPointerLock = true; this.playerCtrl.cameraRig.requestLock();

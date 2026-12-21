@@ -76,7 +76,7 @@ export class Day23VillageNpcsAndSpots {
       !day23State.shrineSwept && { type: "shrine", x: 50.6, z: -47.8, r: 4.2, label: i18n.pick("Quét sạch lá đa sân Miếu Làng", "Sweep fallen banyan leaves at Shrine") },
       !day23State.pinwheelPicked && { type: "pinwheel-cry", x: -20.5, z: -20.5, r: 3.1, label: i18n.pick(day23State.pinwheelQuestStarted ? "Hỏi lại Bé Bi về chiếc chong chóng" : "Hỏi thăm Bé Bi đang đứng khóc", day23State.pinwheelQuestStarted ? "Ask Little Bi about the pinwheel" : "Comfort crying Little Bi") },
       day23State.pinwheelQuestStarted && !day23State.pinwheelPicked && { type: "pinwheel-pick", x: pSpot.x, z: pSpot.z, r: 3.0, label: i18n.pick("Nhặt chiếc chong chóng tre của Bé Bi", "Pick up Little Bi's bamboo pinwheel") },
-      day23State.pinwheelPicked && !day23State.pinwheelReturned && { type: "pinwheel-give", x: -20.5, z: -20.5, r: 2.9, label: i18n.pick("Trả chong chóng tre cho Bé Bi", "Return bamboo pinwheel to Little Bi") },
+      day23State.pinwheelPicked && !day23State.pinwheelReturned && { type: "pinwheel-give", x: -20.5, z: -20.5, r: 2.9, label: i18n.pick("Quay thử chong chóng rồi trả Bé Bi", "Test the pinwheel and give it back to Bi") },
       { type: "boatman", x: npcs.laiDo.group.position.x, z: npcs.laiDo.group.position.z, r: 3.1, label: boatLabel },
       day23State.boatCleanupAccepted && !day23State.riverCleaned && day23State.litterCleaned < 6 && { type: "boat-cleanup", x: 41.8, z: 56.4, r: 3.6, label: i18n.pick("🚣 Lên đò cùng Bác Lái Đò vớt rác trên sông", "🚣 Step onto sampan boat to clean river litter") },
     ].filter(Boolean);

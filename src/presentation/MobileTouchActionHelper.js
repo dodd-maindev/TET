@@ -41,7 +41,8 @@ export class MobileTouchActionHelper {
       if (now - lastFire < 220) return;
       lastFire = now;
       const badge = promptEl.querySelector(".interact-key")?.textContent?.trim()?.toLowerCase();
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: badge === "q" ? "q" : "f", bubbles: true }));
+      const key = badge === "h" ? "h" : badge === "q" ? "q" : "f";
+      window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
     };
     promptEl.addEventListener("touchstart", triggerPrompt, { passive: false });
     promptEl.addEventListener("click", triggerPrompt);

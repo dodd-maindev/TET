@@ -35,7 +35,7 @@ export class Day23Coordinator {
     if (this.initialized) return; this.initialized = true;
     this.marketProps = Day23MarketPropsFactory.build(this.scene); this.villageProps = Day23VillagePropsFactory.build(this.scene);
     this.npcs = Day23VillageNpcsAndSpots.spawnAll(this.scene);
-    this.marketCrowd = new Day23MarketCrowdController(this.scene);
+    this.marketCrowd = new Day23MarketCrowdController(this.scene, this.env);
     this.momCompanion = new Day23MomMarketCompanion(this.scene, this.playerCtrl, this.hud);
     this.dadCompanion = new Day23DadBambooCompanion(this.scene, this.playerCtrl, this.dialogue, this.hud);
     this.photoEscort = new Day23PhotoEscortController({ getFamilyNpcs: () => [this.momCompanion?.mom, this.dadCompanion?.dad], playerCtrl: this.playerCtrl, dialogue: this.dialogue, hud: this.hud, momCompanion: this.momCompanion });
@@ -66,6 +66,7 @@ export class Day23Coordinator {
     const pauseMom = Boolean(this.photoEscort.isPausedForNpc(this.momCompanion.mom) || this.photoService?.isPausingMom());
     const pauseDad = Boolean(this.photoEscort.isPausedForNpc(this.dadCompanion.dad) || this.familyGathering?.isControllingDad() || this.isBusy());
     this.photoService.stationLocked = Boolean(this.familyGathering?.ownsPhotographer());
+    for (const npc of this.detailNpcs ??= [...this.marketCrowd._allNpcs, ...Object.values(this.npcs)]) npc?.familyRig?.updateDetail?.(this.env.camera.position, npc);
     this.marketCrowd.update(dt, playerPose, this.playerCtrl, isOverview);
     this.momCompanion.update(dt, playerPose, this.isBusy() && !this.marketAct.isActive, pauseMom);
     this.dadCompanion.update(dt, playerPose, pauseDad);

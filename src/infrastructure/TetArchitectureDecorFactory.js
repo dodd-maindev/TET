@@ -1,5 +1,5 @@
 import * as THREE from "three";
-
+import { StaticMeshBatcher } from "./StaticMeshBatcher.js";
 const MAT_CACHE = new Map();
 const RED_MAT = new THREE.MeshLambertMaterial({ color: 0xb91c1c, side: THREE.DoubleSide });
 const GOLD_MAT = new THREE.MeshLambertMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
@@ -64,7 +64,7 @@ export class TetArchitectureDecorFactory {
       const m = new THREE.Mesh(tubeGeo, i % 3 === 0 ? GOLD_MAT : RED_MAT), side = i % 2 === 0 ? -1 : 1;
       m.position.set(side * 0.055, -0.24 - i * 0.085, (i % 3 - 1) * 0.02); m.rotation.z = side * 0.48; g.add(m);
     }
-    if (swayTargets) swayTargets.push(g);
+    if (swayTargets) { StaticMeshBatcher.batchStaticMeshes(g); swayTargets.push(g); }
     return g;
   }
 

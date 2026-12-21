@@ -1,3 +1,4 @@
+import { advanceClearing } from "./advanceClearing.js";
 import * as THREE from "three";
 import { Day22HiddenTasksDialogue } from "../../domain/day22/Day22HiddenTasksDialogue.js";
 import { tetClockService } from "../TetClockAndFireworkService.js";
@@ -16,10 +17,10 @@ export class ClearTableActivity {
     this.sinkLocal = new THREE.Vector3(2.85, 0.32, -4.15);
     this.gliding = []; this.hovered = null;
   }
-
   /** Starts the 3D table-clearing activity for all remaining visible dishes on the dining table. */
   start({ camera, playerCtrl, momNpc, feastItems, dialogue, hudBanner, onComplete }) {
     if (this.isActive) return;
+    this.surface = feastItems?.[0]?.userData.entity?.parentEntity?.meshRoot.userData.surface;
     this.items = (feastItems || []).filter((it) => it.visible && !it.userData.cleared);
     if (!this.items.length) { onComplete?.(); return; }
     this.isActive = true; this.isFinishing = false; this.total = this.items.length; this.cleared = 0;
@@ -33,7 +34,6 @@ export class ClearTableActivity {
     this.moveFn = (e) => this.handleMove(e); this.downFn = (e) => this.handleDown(e);
     window.addEventListener("pointermove", this.moveFn); window.addEventListener("pointerdown", this.downFn);
   }
-
   /** Raycasts pointer against remaining uncleared 3D dishes & bowls on the dining table. */
   pickDish(e) {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
@@ -46,23 +46,22 @@ export class ClearTableActivity {
     }
     return best;
   }
-
   /** Highlights the dish currently under the cursor. */
   handleMove(e) {
     if (!this.isActive || this.isFinishing) return;
     const hit = this.pickDish(e);
-    if (this.hovered && this.hovered !== hit) this.hovered.scale.setScalar(1);
+    if (this.hovered && this.hovered !== hit) this.surface.slide(this.hovered,this.hovered.position,1,1);
     this.hovered = hit;
-    if (this.hovered) this.hovered.scale.setScalar(1.14);
+    if (this.hovered) this.surface.slide(this.hovered,this.hovered.position,1.055,1);
   }
-
   /** Lifts and glides the clicked dish toward the kitchen sink, completing when all dishes are cleared. */
   handleDown(e) {
-    if (!this.isActive || this.isFinishing) return;
+    if (!this.isActive || this.isFinishing || this.gliding.length) return;
     const hit = this.pickDish(e);
     if (!hit) return;
     tetSfx.play("dish_clink");
-    hit.userData.cleared = true; hit.scale.setScalar(1);
+    this.surface.slide(hit,hit.position,1,1);
+    hit.userData.cleared = true;
     if (this.hovered === hit) this.hovered = null;
     this.gliding.push({ obj: hit, t: 0, start: hit.position.clone() });
     this.cleared += 1;
@@ -74,7 +73,6 @@ export class ClearTableActivity {
       this.hud.show(i18n.pick(`🍽️ Đang phụ Mẹ dọn bát đĩa ra chậu rửa… (${this.cleared}/${this.total})`, `🍽️ Clearing dishes with Mom… (${this.cleared}/${this.total})`), (this.cleared / this.total) * 100);
     }
   }
-
   /** Plays Mom's heartfelt thank-you dialogue, awards +1 Firework Point, and returns control. */
   completeWithThanks() {
     this.momNpc?.setSpecialHint(false);
@@ -85,19 +83,12 @@ export class ClearTableActivity {
       this.finish();
     });
   }
-
   /** Animates gliding dishes arcing cleanly toward the sink and frames the dining table. */
   update(dt, camera) {
     if (!this.isActive) return;
-    for (const g of this.gliding) {
-      g.t = Math.min(1, g.t + dt * 2.4);
-      g.obj.position.lerpVectors(g.start, this.sinkLocal, g.t);
-      g.obj.position.y += Math.sin(g.t * Math.PI) * 0.35;
-      if (g.t >= 1) g.obj.visible = false;
-    }
+    advanceClearing(this,dt);
     camera.position.lerp(this.camGoal, Math.min(1, dt * 4.2)); camera.lookAt(7.70, 0.80, 1.75);
   }
-
   /** Cleans up pointer listeners and restores player control. */
   finish() {
     if (!this.isActive) return;

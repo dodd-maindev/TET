@@ -1,3 +1,4 @@
+import {cemeteryGuide} from "../domain/day24/Cemetery.js";
 import { QuestDefinition } from "../domain/QuestDefinition.js";
 import { day23State } from "../domain/day23/Day23StateService.js";
 import { QuestWaypointBeacon } from "../infrastructure/QuestWaypointBeacon.js";
@@ -27,7 +28,7 @@ export class QuestManager {
 
   /** Returns the active quest's world { x, z } waypoint target for minimap guidance. */
   getActiveTarget() {
-    return this.getActiveQuest()?.target || null;
+    return this.beacon.target;
   }
 
   /** Updates HUD (main chapter + sub-quest checklist) and 3D beacon to match active quest. */
@@ -49,13 +50,18 @@ export class QuestManager {
 
   /** Animates the ground dashed trail, updates distance HUD, and checks proximity-based quest completion. */
   update(dt, playerPose, isIndoor = false) {
-    this.beacon.update(dt, isIndoor ? null : playerPose);
     const active = this.getActiveQuest();
+    if(active && playerPose && !isIndoor){
+      const goal=cemeteryGuide(active.id,playerPose,active.target);
+      if(goal!==this.beacon.target)this.beacon.setTarget(goal);
+    }
+    this.beacon.update(dt, isIndoor ? null : playerPose);
     if (!active || !playerPose) { this.presenter.setDistance(null, isIndoor); return; }
     if (isIndoor) { this.presenter.setDistance(0, true); return; }
 
     const dist = Math.hypot(playerPose.x - active.target.x, playerPose.z - active.target.z);
-    this.presenter.setDistance(dist, false);
+    const waypoint=this.getActiveTarget();
+    this.presenter.setDistance(waypoint?Math.hypot(playerPose.x-waypoint.x,playerPose.z-waypoint.z):null,false);
     if (active.autoCompleteRadius > 0 && dist <= active.autoCompleteRadius) {
       this.completeQuest(active.id);
     }

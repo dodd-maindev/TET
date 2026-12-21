@@ -30,7 +30,7 @@ export class TetWaterShaderFactory {
       uBoxSize: { value: shoreField.boxSize }, uShoreMax: { value: shoreField.maxDistance },
       uMaxDepth: { value: maxDepth }, uRampWidth: { value: rampWidth }, uSurfaceY: { value: surfaceY }, uFlowDir: { value: new THREE.Vector2(...flowDir).normalize() },
       uRipples: { value: ripples?.slots || Array.from({ length: RIPPLE_SLOTS }, () => new THREE.Vector4(0, 0, -100, 0)) },
-      uFogColor: { value: new THREE.Color(p.fog) }, uFogDensity: { value: p.fogD }, uNightMix: { value: p.night },
+      uFogColor: { value: new THREE.Color(p.fog) }, uFogDensity: { value: p.fogD }, uFogNear: { value: 56 }, uFogFar: { value: 135 }, uNightMix: { value: p.night },
     };
   }
 

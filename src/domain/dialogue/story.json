@@ -1,0 +1,2203 @@
+{
+  "22 · Chuyến xe và đường làng": {
+    "22.bus": [
+      {
+        "start": 1,
+        "end": 9,
+        "speaker": "Dẫn chuyện",
+        "text": "Thế là hết một năm đi làm xa… cuối cùng cũng đến chiều 22 tháng Chạp để về nhà.",
+        "enText": "At last, a whole year working away is behind me… it's finally the afternoon of the 22nd."
+      },
+      {
+        "start": 11,
+        "end": 18.5,
+        "speaker": "Dẫn chuyện",
+        "text": "Bến xe chiều cuối năm chật kín người. Ai cũng tay xách nách mang.",
+        "enText": "The bus station is packed with people carrying bags and parcels."
+      },
+      {
+        "start": 20,
+        "end": 23.2,
+        "speaker": "Bác Tài",
+        "text": "Bác Tài: \"Lên nhanh cháu ơi! Về quê ăn Tết à?\"",
+        "enText": "Driver: \"Hop on quick! Heading home for Tet?\""
+      },
+      {
+        "start": 23.4,
+        "end": 26.2,
+        "speaker": "Bạn",
+        "text": "Bạn: \"Vâng ạ! Cháu về kịp tối nay ăn cơm với gia đình bác ạ.\"",
+        "enText": "You: \"Yes sir! Just trying to make it home for dinner tonight.\""
+      },
+      {
+        "start": 26.5,
+        "end": 30.8,
+        "speaker": "Bác Tài",
+        "text": "Bác Tài: \"Ừ, chuyến muộn ai cũng ngóng nhà cả! Cháu ra hàng ghế cuối cạnh cửa sổ ngồi cho thoáng.\"",
+        "enText": "Driver: \"Right, everyone's rushing home! Grab that open window seat in the back.\""
+      },
+      {
+        "start": 32,
+        "end": 39,
+        "speaker": "Dẫn chuyện",
+        "text": "Xách túi đi dọc lối xe quen thuộc, ngồi tựa lưng vào ghế cạnh khung cửa sổ…",
+        "enText": "Walking down the familiar aisle, settling into the window seat…"
+      },
+      {
+        "start": 41.5,
+        "end": 48.5,
+        "speaker": "Dẫn chuyện",
+        "text": "Đeo tai nghe lên, bật bản nhạc vẫn hay nghe mỗi dịp cuối năm.",
+        "enText": "Putting on my earphones, playing that familiar year-end tune."
+      },
+      {
+        "start": 49.5,
+        "end": 58,
+        "speaker": "Dẫn chuyện",
+        "text": "\"Đi Để Trở Về\" — nghe câu hát quen mà tự nhiên thấy nhẹ hẳn người.",
+        "enText": "\"Đi Để Trở Về\" — just hearing the melody makes everything feel lighter."
+      },
+      {
+        "start": 59.5,
+        "end": 67,
+        "speaker": "Dẫn chuyện",
+        "text": "Nhắm mắt nghỉ một lát cho đỡ say xe… chút nữa thôi là về tới đầu làng rồi.",
+        "enText": "Closing my eyes for a bit… just a little longer until we reach the village gate."
+      },
+      {
+        "start": 71.5,
+        "end": 84,
+        "speaker": "Dẫn chuyện",
+        "text": "Nhà cao tầng khuất dần sau lưng, ngoài kia chỉ còn đồng ruộng với trời chuyển sẩm tối.",
+        "enText": "City towers fade behind us, giving way to open rice paddies under a deepening dusk sky."
+      },
+      {
+        "start": 89,
+        "end": 104,
+        "speaker": "Dẫn chuyện",
+        "text": "Nắng chiều tắt hẳn sau rặng núi, dọc đường quê bắt đầu lên đèn vàng ấm áp…",
+        "enText": "Evening light fades behind the hills as warm village lamps begin to glow along the road…"
+      },
+      {
+        "start": 110,
+        "end": 126,
+        "speaker": "Dẫn chuyện",
+        "text": "Càng gần về nhà càng thấy nôn nao… giờ này chắc cả nhà đang đợi mâm cơm nóng rồi.",
+        "enText": "The closer we get to home, the warmer my heart feels… dinner must be waiting by now."
+      },
+      {
+        "start": 131,
+        "end": 137,
+        "speaker": "Bác Tài",
+        "text": "Bác Tài: \"Tới cổng làng rồi đấy cháu ơi! Của cháu hết 80 nghìn, nhớ kiểm tra lại đồ nhé!\"",
+        "enText": "Driver: \"Here's your village gate! That's 80k VND—don't forget your bags!\""
+      },
+      {
+        "start": 137.3,
+        "end": 143.8,
+        "speaker": "Bạn",
+        "text": "Bạn: \"Dạ cháu gửi bác tiền xe ạ! Cháu cảm ơn bác, chúc bác với gia đình ăn Tết vui vẻ!\"",
+        "enText": "You: \"Here's the fare, sir! Thank you so much—wishing you and your family a happy Tet!\""
+      },
+      {
+        "start": 144.5,
+        "end": 153.5,
+        "speaker": "Dẫn chuyện",
+        "text": "Xuống xe rồi… gió đồng se lạnh quen thuộc. Mình đã về tới nhà.",
+        "enText": "Stepping off into the crisp country night air… I'm finally home."
+      }
+    ],
+    "22.lane1": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Đêm 22 Tháng Chạp… từ bến sông, ao cá chép đến những mái ngói quê đều ngập tràn hơi ấm đón xuân.",
+        "enText": "Night of the 22nd of Lunar December… from the river dock and carp pond to familiar village roofs, spring warmth fills the air."
+      }
+    ],
+    "22.lane2": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Con đường dẫn ra Chợ Tết đã giăng đầy đèn lồng đỏ, cúc mâm xôi và hương đào cuối năm…",
+        "enText": "The lane toward the Tet Market glows with red lanterns, golden marigolds, and winter peach blossoms…"
+      }
+    ],
+    "22.lane3": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Kia rồi — mái nhà thân thương giữa làng, nơi ánh đèn vàng và mâm cơm nóng đang chờ con trở về.",
+        "enText": "There it is — our beloved family home at the heart of the village, where warm lights and dinner await."
+      }
+    ],
+    "22.lane4": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cổng làng mở rộng phía trước… Chào mừng trở về nhà ăn Tết.",
+        "enText": "The village gate stands open ahead… Welcome home for Tet."
+      }
+    ]
+  },
+  "22 · Từ cổng làng về nhà": {
+    "22.neighbor": [
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Ơ, {player} mới về đấy à? Lúc qua gốc đa cháu có thấy gì không?",
+        "enText": "{player}, you’re back! Did you see anything by the banyan tree?",
+        "when": "Tùy chọn · Gặp bác hàng xóm trên đường về"
+      },
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Dạo này người ta đồn ở đấy có ma. Chập tối bác nghe choang một cái, chạy ra chỉ thấy cái bát trên phiến đá.",
+        "enText": "People say it’s haunted. I heard a crash at dusk, but all I found was a bowl on the stone.",
+        "choices": [
+          {
+            "label": "Cái bát của ai thế bác?",
+            "enLabel": "Whose bowl was it?",
+            "replySpeaker": "Bác Hàng Xóm",
+            "replyText": "Bác cũng chịu. Bà Sáu vừa dọn hàng bên ấy, cháu thử hỏi bà xem.",
+            "enReplyText": "No idea. Mrs Sáu was packing up nearby. Try asking her."
+          },
+          {
+            "label": "Cháu chào bác ạ, cháu vội về ăn cơm tối với nhà đã!",
+            "enLabel": "Hello neighbor, I'm hurrying home for dinner!",
+            "replySpeaker": "Bác Hàng Xóm",
+            "replyText": "Ừ về ăn cơm đi cháu, mai rảnh sang bác uống nước chè nhé!",
+            "enReplyText": "Go enjoy dinner with your folks—drop by for tea tomorrow!"
+          }
+        ]
+      }
+    ],
+    "22.bowl": [
+      {
+        "speaker": "Bạn",
+        "text": "Bát chè vẫn còn ấm. Bên cạnh có ba đồng lẻ.",
+        "enText": "The chè is still warm. Three coins lie beside the bowl.",
+        "when": "Xem bát chè ở gốc đa"
+      }
+    ],
+    "22.toy": [
+      {
+        "speaker": "Bạn",
+        "text": "Chong chóng mới gấp từ tờ lịch cũ. Ngày 22 được khoanh đỏ.",
+        "enText": "A new pinwheel folded from an old calendar page. The 22nd is circled in red.",
+        "when": "Xem chong chóng"
+      }
+    ],
+    "22.sau": [
+      {
+        "speaker": "Bà Sáu",
+        "text": "Bà dọn hàng rồi cháu ạ. Nãy còn đúng ba bát, có ông khách lạ ăn hết mà chẳng nói câu nào.",
+        "enText": "I'm packing up, dear. There were three bowls left, and a stranger ate all three without saying a word.",
+        "when": "Hỏi Bà Sáu khi bà đang dọn hàng"
+      },
+      {
+        "speaker": "Bà Sáu",
+        "text": "Ông ấy vừa đi. Còn cái bát ngoài phiến đá, bà chưa kịp ra lấy.",
+        "enText": "He just left. I haven't had time to fetch the bowl from the stone."
+      }
+    ],
+    "22.gate": [
+      {
+        "speaker": "Mẹ",
+        "text": "Ơ kìa… {player}! Về tới cổng rồi đấy à! Ông ơi ra xem, cháu nó vừa về tới nơi này!",
+        "enText": "You’re home, {player}! Grandpa, look who’s here!",
+        "when": "Gặp bố mẹ ngoài sân lần đầu"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Haha, vừa nghe tiếng xe ngoài đầu làng bố đã đoán kiểu gì cũng là con! Đi đường xa có tắc đường mệt lắm không {player}?",
+        "choices": [
+          {
+            "label": "Con về tới nhà rồi Bố Mẹ ơi! Nhớ nhà quá đi mất!",
+            "replySpeaker": "Mẹ",
+            "replyText": "Cái đứa này, đi làm cả năm nhìn gầy đi hẳn! Vào nhà rửa mặt mũi chân tay đi rồi ăn cơm cho nóng, mẹ nấu sẵn canh măng với thịt kho rồi.",
+            "enLabel": "I missed you both!",
+            "enReplyText": "We missed you too. Wash up and come in for soup and braised pork."
+          },
+          {
+            "label": "Con không mệt đâu ạ, để con phụ Bố Mẹ dọn sân một tay!",
+            "replySpeaker": "Bố",
+            "replyText": "Thôi cứ cất đồ nghỉ cho đỡ mệt đã con! Tối nay cả nhà ăn cơm nóng, còn việc sắm Tết để mai 23 hẵng hay.",
+            "enLabel": "I can help tidy the yard.",
+            "enReplyText": "Rest up first. We’ll do the shopping tomorrow."
+          }
+        ],
+        "enText": "How was the trip, {player}? Was there much traffic?"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Về kịp tối 22 là quý lắm rồi. Sáng mai 23 làm lễ tiễn Ông Công Ông Táo đấy nhé!",
+        "enText": "Just in time. Tomorrow we see off the Kitchen Gods."
+      },
+      {
+        "speaker": "Bố",
+        "text": "Vào nhà chào ông bà trước đi {player}, xong ăn cơm tối cho nóng kẻo nguội hết canh!",
+        "enText": "Go say hello to your grandparents before dinner gets cold."
+      }
+    ],
+    "22.gateDad": [
+      {
+        "speaker": "Bố",
+        "text": "Cây đào đầu ngõ năm nay nụ nhiều lắm {player} ạ, đúng dịp Tết là nở rộ. Con vào nhà với ông bà đi nhé!",
+        "enText": "The peach tree is full of buds. Go on in and see your grandparents.",
+        "when": "Hỏi lại Bố ngoài sân"
+      }
+    ],
+    "22.gateMom": [
+      {
+        "speaker": "Mẹ",
+        "text": "Đói bụng thì vào bàn uống nước ăn tạm miếng chè lam với mứt gừng đi {player}, mẹ bày sẵn ở nhà rồi đấy!",
+        "enText": "There’s ginger candy on the table if you’re hungry.",
+        "when": "Hỏi lại Mẹ ngoài sân"
+      }
+    ],
+    "22.welcome": [
+      {
+        "speaker": "Bà",
+        "text": "Ơ kìa… {player}! Về tới nhà rồi đấy à! Cả nhà chờ cháu từ chiều đến giờ.",
+        "enText": "Oh, {player}! You're home! We've all been waiting for you since this afternoon.",
+        "when": "Vào nhà lần đầu"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Ui giờ mới thấy mặt! Đi xe có mệt lắm không con? Mẹ vừa bắc nồi canh măng xuống, nóng hổi luôn đấy!",
+        "enText": "There you are! Was the bus ride tiring? I just took the bamboo shoot soup off the stove!"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Để bố cầm đồ cho. Con vào chào ông bà đi.",
+        "enText": "Let me take your things. Go say hello to your grandparents."
+      },
+      {
+        "speaker": "Bà",
+        "text": "Lại gần đây bà xem nào… sao năm nay trông hơi gầy đi thế hả cháu?",
+        "enText": "Come closer… you look a little thinner this year!"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Cháu vẫn khỏe re mà bà!",
+        "enText": "I'm doing great, Grandma!"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Năm nay cháu được nghỉ mấy hôm? Có ở chơi với ông lâu không?",
+        "enText": "How long can you stay with us this year?"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Cháu ở ăn Tết với ông bà mà. Ông chưa gì đã lo cháu đi rồi!",
+        "enText": "I’m here for Tết, Grandpa. Already worried I’m leaving?"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Thôi, để cháu nó vào rửa tay đã. Con ra bồn bên bếp nhé, mẹ xới cơm cho.",
+        "enText": "Let’s give you a minute to wash up. The sink’s in the kitchen. I’ll dish up the rice."
+      }
+    ]
+  },
+  "22 · Trước bữa cơm": {
+    "22.beforeWash": [
+      {
+        "speaker": "Mẹ",
+        "text": "Rửa tay ở bồn bên góc bếp đi rồi vào ăn cơm {player} ơi, nguội hết thức ăn bây giờ!",
+        "enText": "Go wash up at the kitchen sink and come eat, {player}, before everything gets cold!",
+        "when": "Hỏi Mẹ trước khi rửa tay"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Dạ vâng, con đi rửa tay ngay đây mẹ!",
+        "enText": "Coming right away, Mom!"
+      }
+    ],
+    "22.wash": [
+      {
+        "speaker": "Mẹ",
+        "text": "Rửa tay ở bồn rửa bên góc bếp rồi mới vào ăn cơm con nhé!",
+        "enText": "Please wash your hands at the kitchen sink before sitting down for dinner!",
+        "when": "Định ăn khi chưa rửa tay"
+      }
+    ],
+    "22.afterWash": [
+      {
+        "speaker": "Mẹ",
+        "text": "Rửa tay rồi à? Lại đây ăn cơm đi con, canh còn nóng đấy.",
+        "enText": "Washed your hands? Come sit down while the rice is hot.",
+        "when": "Đã rửa tay, chưa ăn"
+      }
+    ],
+    "22.dad": [
+      {
+        "speaker": "Bố",
+        "text": "Cả nhà ngóng {player} từ chiều! Ngồi ăn cơm đi con, mai cúng Ông Táo xong chiều hai bố con mình ra vườn chặt tre dựng Cây Nêu nhé.",
+        "enText": "We've waited for you all afternoon, {player}! Eat up—tomorrow afternoon after the Kitchen Gods ritual, let's cut bamboo for our Cay Neu!",
+        "choices": [
+          {
+            "label": "Hỏi Bố dạo này ở quê chuẩn bị Tết tới đâu rồi",
+            "enLabel": "Ask Dad how village Tet prep is going",
+            "replySpeaker": "Bố",
+            "replyText": "Cũng tươm tất rồi con ạ, ngoài ngõ treo đèn lồng đỏ hết cả rồi, chỉ thiếu người về ăn cơm thôi.",
+            "enReplyText": "Coming along nicely—the lanes are all hung with red lanterns, we were just waiting for you."
+          },
+          {
+            "label": "Khoe với Bố trên xe về ngắm đồng lúa chiều thích lắm",
+            "enLabel": "Mention how peaceful the rice fields looked",
+            "replySpeaker": "Bố",
+            "replyText": "Ừ, cứ nhìn thấy đồng lúa quê mình là biết sắp Tết thật rồi đấy!",
+            "enReplyText": "Indeed—seeing the village paddies always means Tet is truly here!"
+          }
+        ]
+      }
+    ],
+    "22.grandma": [
+      {
+        "speaker": "Bà",
+        "text": "Tối nay {player} ăn cố vào ba bốn bát cho bõ công mẹ nấu cả chiều nhé!",
+        "enText": "Eat a few extra bowls tonight, {player}—your mom cooked all afternoon!"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Cháu đói từ lúc còn ngồi trên xe cơ, bà ạ!",
+        "enText": "Count on it, Grandma—I've been hungry since the bus ride!"
+      }
+    ],
+    "22.grandpa": [
+      {
+        "speaker": "Ông",
+        "text": "Ngồi xuống đây với ông chút nào {player}. Lát ăn cơm xong ra bàn trà ông cháu mình nói chuyện tiếp.",
+        "enText": "Come sit a moment, {player}. After dinner, let's chat over tea at the living-room table.",
+        "choices": [
+          {
+            "label": "Dạ vâng, lát nữa cháu pha ấm trà sen mời Ông Bà nhé",
+            "enLabel": "Sure Grandpa, I'll pour lotus tea for you both later",
+            "replySpeaker": "Ông",
+            "replyText": "Ừ, quý quá! Đi đâu thì đi, tối 22 cứ về ăn cơm với gia đình là vui nhất rồi.",
+            "enReplyText": "Wonderful! Being home together on the 22nd is the greatest joy."
+          },
+          {
+            "label": "Cháu có mua hai hộp quà Tết biếu Ông Bà nữa đấy ạ!",
+            "enLabel": "I brought two Tet gift boxes for you and Grandma!",
+            "replySpeaker": "Ông",
+            "replyText": "Haha, vẽ chuyện thế! Ăn cơm xong ra bàn trà rồi khui quà sau nhé.",
+            "enReplyText": "Haha, you shouldn't have! Let's eat first and open them over tea!"
+          }
+        ]
+      }
+    ],
+    "22.wait": [
+      {
+        "speaker": "Mẹ",
+        "text": "Đợi cả nhà vào đủ rồi mình ngồi lại nhé.",
+        "enText": "Let's wait for everyone and try sitting down again.",
+        "when": "Chưa đủ người vào mâm"
+      }
+    ]
+  },
+  "22 · Mâm cơm và chiếc bát trống": {
+    "22.serveGrandpa": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Ông cười hiền: \"Ừ ông cảm ơn, ngon lắm cháu ạ!\"",
+        "enText": "Grandpa smiles: \"Thanks, dear—it's so tender!\""
+      }
+    ],
+    "22.serveGrandma": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Bà gật gù: \"Khéo quá, cháu cũng tự gắp ăn thật nhiều vào nhé!\"",
+        "enText": "Grandma nods: \"Eat plenty yourself too, dear!\""
+      }
+    ],
+    "22.serveDad": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Bố cười bảo: \"Cảm ơn con! Ăn no đi mai còn dậy sớm đi chợ với mẹ.\"",
+        "enText": "Dad grins: \"Thanks! Eat up for tomorrow's morning market.\""
+      }
+    ],
+    "22.serveMom": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Mẹ mỉm cười: \"Cả năm chỉ mong bữa cơm đủ mặt thế này thôi con ạ.\"",
+        "enText": "Mom smiles: \"A full family table is all I wished for all year.\""
+      }
+    ],
+    "22.dinner": [
+      {
+        "speaker": "{player}",
+        "text": "Sáu bộ bát đũa…",
+        "enText": "Six place settings…",
+        "choices": [
+          {
+            "label": "Sao có thêm một bộ ạ?",
+            "enLabel": "Who's the extra bowl for?",
+            "replySpeaker": "Bà",
+            "replyText": "À, bà bày nhầm.",
+            "enReplyText": "Oh, Grandma set one too many."
+          },
+          {
+            "label": "Lặng lẽ quan sát",
+            "enLabel": "Watch quietly",
+            "replySpeaker": "Bạn",
+            "replyText": "Bà gắp một miếng thức ăn vào bát trống.",
+            "enReplyText": "Grandma places a bite of food in the empty bowl."
+          }
+        ]
+      },
+      {
+        "speaker": "Bố",
+        "text": "Công việc của con dạo này sao rồi?",
+        "enText": "How's work these days?",
+        "choices": [
+          {
+            "label": "Dạ ổn ạ",
+            "enLabel": "It's going fine.",
+            "replySpeaker": "Bố",
+            "replyText": "Ừ. Về nhà rồi thì cứ nghỉ ngơi con nhé.",
+            "enReplyText": "Good. You're home now, so get some rest.",
+            "action": "hide"
+          },
+          {
+            "label": "Cũng bận lắm ạ",
+            "enLabel": "I've been pretty busy.",
+            "replySpeaker": "Bố",
+            "replyText": "Tết nhất rồi, ăn thêm đi con.",
+            "enReplyText": "It's Tet. Have another helping.",
+            "action": "hide"
+          },
+          {
+            "label": "Bố ơi, con có chuyện muốn nói…",
+            "enLabel": "There's something I want to tell you.",
+            "replySpeaker": "Mẹ",
+            "replyText": "Ăn cơm đã! Chuyện gì để sau.",
+            "enReplyText": "Eat first! It can wait.",
+            "action": "speak"
+          }
+        ]
+      }
+    ]
+  },
+  "22 · Dọn mâm và hỏi chuyện": {
+    "22.grandmaHeart": [
+      {
+        "speaker": "Bà",
+        "text": "{player} à, ngồi xuống đây bà hỏi tí… trên phố ăn uống có đều bữa không đấy cháu?",
+        "enText": "{player}, sit beside Grandma a second… have you been eating regular meals in the city?",
+        "choices": [
+          {
+            "label": "Cháu ăn uống đầy đủ lắm ạ! Trời lạnh thế này lưng Bà có đỡ đau không ạ?",
+            "enLabel": "I've been eating well! With this cold weather, how is your back feeling?",
+            "replySpeaker": "Bà",
+            "replyText": "Nghe cháu hỏi là bà thấy ấm cả người rồi. Có cháu về ăn Tết, bà tự nhiên thấy khỏe hẳn ra!",
+            "enReplyText": "Hearing you ask warms me right up. Having you home for Tet already makes me feel better!"
+          }
+        ],
+        "when": "Tùy chọn · Bà muốn hỏi chuyện riêng"
+      }
+    ],
+    "22.clearTable": [
+      {
+        "speaker": "Mẹ",
+        "text": "Ấy, {player} bê hộ mẹ chồng bát ra rửa đấy à? Đi xe mệt rồi để mẹ tự rửa cho!",
+        "enText": "Oh, {player}, carrying the dishes to the sink? You had a long ride—let Mom wash them!",
+        "choices": [
+          {
+            "label": "Thôi để con rửa phụ Mẹ một tay, hai mẹ con làm loáng cái là xong!",
+            "enLabel": "Let me help you rinse and stack—we'll finish in no time!",
+            "replySpeaker": "Mẹ",
+            "replyText": "Cái đứa này lúc nào cũng chu đáo! Nào hai mẹ con làm nhanh rồi lên uống trà với ông bà.",
+            "enReplyText": "Always so helpful! Let's tidy up quick and join Grandpa & Grandma for tea."
+          }
+        ],
+        "when": "Tùy chọn · Giúp Mẹ dọn bát"
+      }
+    ],
+    "22.dishesDone": [
+      {
+        "speaker": "Mẹ",
+        "text": "Sạch bong rồi đấy! Cảm ơn {player} nhé, ra phòng khách pha ấm trà mời ông bà đi con.",
+        "enText": "All spotless now! Thanks, {player}—head to the living room and pour tea for Grandpa & Grandma.",
+        "when": "Rửa bát xong"
+      }
+    ],
+    "22.afterDinner.grandpa": [
+      {
+        "speaker": "Ông",
+        "text": "Lát nữa rót cho ông nửa chén trà thôi nhé. Uống nhiều tối ông lại mất ngủ.",
+        "enText": "Just half a cup for me later. Tea keeps me up.",
+        "when": "Sau bữa cơm, chưa uống trà · Ông"
+      }
+    ],
+    "22.afterDinner.grandma": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu ăn có no không? Nãy bà thấy cháu cứ nhìn cái bát bên cạnh mãi.",
+        "enText": "Did you have enough? I saw you looking at that empty bowl.",
+        "when": "Sau bữa cơm, chưa uống trà · Bà"
+      }
+    ],
+    "22.afterDinner.dad": [
+      {
+        "speaker": "Bố",
+        "text": "Cái ấm ở bàn ngoài đấy con. Để bố lấy thêm nước nóng.",
+        "enText": "The teapot’s on the table. I’ll fetch more hot water.",
+        "when": "Sau bữa cơm, chưa uống trà · Bố"
+      }
+    ],
+    "22.afterDinner.mom": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con ra ngồi với ông bà đi. Đừng để hai ông bà đợi lâu nhé.",
+        "enText": "Go sit with your grandparents. Don’t keep them waiting.",
+        "when": "Sau bữa cơm, chưa uống trà · Mẹ"
+      }
+    ]
+  },
+  "22 · Trà, quà, thắp hương và đi ngủ": {
+    "22.tea": [
+      {
+        "speaker": "{player}",
+        "text": "Ông bà uống chén trà nóng cho ấm người ạ. Đêm ngoài hiên bắt đầu trở gió lạnh rồi.",
+        "enText": "Here's hot tea for you both. The night air outside is getting chilly."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Chà, trà sen thơm thế! Cả năm ông chỉ mong tới tối 22 ngồi nhâm nhi chén trà thế này với con cháu.",
+        "enText": "Ah, fragrant lotus tea! I wait all year for this quiet evening with family."
+      },
+      {
+        "speaker": "Bà",
+        "text": "Uống từ từ kẻo bỏng lưỡi nhé cháu. Mà lúc nãy vào nhà bà thấy cháu xách theo hai hộp quà đỏ, tặng ai thế?",
+        "enText": "Sip slowly, dear, it's hot. I noticed you carrying two red gift boxes earlier—who are they for?"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Bí mật ạ. Để cháu lấy ra cho ông bà xem.",
+        "enText": "It’s a surprise. Let me show you."
+      }
+    ],
+    "22.giftGrandpa": [
+      {
+        "speaker": "{player}",
+        "text": "Cháu biếu Ông hộp trà Shan Tuyết với chiếc áo len dày để sáng sớm Ông ra sân uống trà đỡ lạnh.",
+        "enText": "For you, Grandpa—Shan Tuyet tea and a warm wool sweater for your chilly mornings outside.",
+        "when": "Chọn biếu Ông"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Úi giời ơi, {player} khéo thế! Nhớ cả loại trà ông thích cơ à! Mai ông pha ấm mới mời mấy ông hàng xóm sang uống cùng.",
+        "enText": "My goodness, {player}—you even remembered my favorite tea! I'll brew a fresh pot for the neighbors tomorrow.",
+        "choices": [
+          {
+            "label": "Dặn Ông nhớ mặc ấm mỗi sáng ra sân",
+            "enLabel": "Remind Grandpa to bundle up every morning",
+            "replySpeaker": "Ông",
+            "replyText": "Ừ ông nhớ rồi! Có áo len cháu mua thì gió mùa Đông Bắc chẳng ăn thua gì.",
+            "enReplyText": "I will! With this thick sweater, the cold winter wind won't touch me."
+          },
+          {
+            "label": "Hôm nào ông pha cho cháu uống thử với nhé.",
+            "enLabel": "Will you brew some for me one day?",
+            "replySpeaker": "Ông",
+            "replyText": "Ừ, để ông lấy bộ ấm nhỏ ra. Trà này phải pha từng ít một.",
+            "enReplyText": "Of course. I’ll get the little pot. You brew this tea in small batches."
+          }
+        ]
+      }
+    ],
+    "22.giftGrandma": [
+      {
+        "speaker": "{player}",
+        "text": "Cháu biếu bà cái khăn lụa với ít mứt sen. Bà thử quàng xem có thích không ạ?",
+        "enText": "A silk scarf and candied lotus seeds for you, Grandma. Try it on!",
+        "when": "Chọn biếu Bà"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Ôi {player} khéo chọn màu khăn thế! Để mùng Một đi lễ chùa bà quàng với áo dài thì đẹp phải biết...",
+        "enText": "Oh {player}, what a lovely color! It'll go beautifully with my Ao Dai at the temple on New Year's Day..."
+      },
+      {
+        "speaker": "Bà",
+        "text": "Thôi cảm ơn cháu nhiều, nhưng năm sau đừng tốn tiền nữa nhé, cháu về nhà bình an với ông bà là quý nhất rồi.",
+        "enText": "Thank you, dear—next year don't spend so much, just coming home safely is plenty."
+      }
+    ],
+    "22.incense": [
+      {
+        "speaker": "Ông",
+        "text": "Cháu về là ông bà vui rồi. Lần sau đừng bày vẽ thế nhé.",
+        "enText": "Having you home is enough for us. No need for gifts next time.",
+        "when": "Đã biếu đủ hai phần quà"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Uống nốt chén trà đi rồi ra bàn thờ thắp nén hương báo cáo các cụ là cháu đã về ăn Tết nhé!",
+        "enText": "Finish your tea, then light incense at the ancestral altar to let our ancestors know you're home!"
+      }
+    ],
+    "22.altar.grandpa": [
+      {
+        "speaker": "Ông",
+        "text": "Cháu thắp cho các cụ nén hương rồi hẵng đi ngủ nhé.",
+        "enText": "Light some incense for our ancestors before bed.",
+        "when": "Sau khi biếu quà, chưa thắp hương · Ông"
+      }
+    ],
+    "22.altar.grandma": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu thắp cho các cụ nén hương rồi hẵng đi ngủ nhé.",
+        "enText": "Light some incense for our ancestors before bed.",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bà"
+      }
+    ],
+    "22.altar.dad": [
+      {
+        "speaker": "Bố",
+        "text": "Con thắp cho các cụ nén hương rồi hẵng đi ngủ nhé.",
+        "enText": "Light some incense for our ancestors before bed.",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bố"
+      }
+    ],
+    "22.altar.mom": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con thắp cho các cụ nén hương rồi hẵng đi ngủ nhé.",
+        "enText": "Light some incense for our ancestors before bed.",
+        "when": "Sau khi biếu quà, chưa thắp hương · Mẹ"
+      }
+    ],
+    "22.beforeSleep": [
+      {
+        "speaker": "Ông",
+        "text": "Cháu ra bàn thờ gian giữa thắp nén hương báo cáo tổ tiên rồi hẵng lên ngủ nhé!",
+        "enText": "Please light incense at the ancestral altar in the living room before heading to bed!",
+        "when": "Định đi ngủ khi chưa thắp hương"
+      }
+    ],
+    "22.rest.grandpa": [
+      {
+        "speaker": "Ông",
+        "text": "Cháu đi đường cả ngày rồi, ngủ sớm đi nhé.",
+        "enText": "You’ve been travelling all day. Get some rest.",
+        "when": "Sau khi thắp hương · Ông"
+      }
+    ],
+    "22.rest.grandma": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu đi đường cả ngày rồi, ngủ sớm đi nhé.",
+        "enText": "You’ve been travelling all day. Get some rest.",
+        "when": "Sau khi thắp hương · Bà"
+      }
+    ],
+    "22.rest.dad": [
+      {
+        "speaker": "Bố",
+        "text": "Con đi đường cả ngày rồi, ngủ sớm đi nhé.",
+        "enText": "You’ve been travelling all day. Get some rest.",
+        "when": "Sau khi thắp hương · Bố"
+      }
+    ],
+    "22.rest.mom": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con đi đường cả ngày rồi, ngủ sớm đi nhé.",
+        "enText": "You’ve been travelling all day. Get some rest.",
+        "when": "Sau khi thắp hương · Mẹ"
+      }
+    ]
+  },
+  "22 · Trong phòng ngủ": {
+    "22.room1": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Sau bữa cơm đoàn viên, cậu mang vali về phòng mở tủ gỗ cất gọn hành lý…",
+        "enText": "After the reunion dinner, you bring your suitcase to the bedroom and open the wooden wardrobe…"
+      }
+    ],
+    "22.room2": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cất gọn hành lý vào tủ, cả một năm bôn ba dường như cũng vừa khép lại.",
+        "enText": "Putting the suitcase away feels like closing the chapter on a long, busy year."
+      }
+    ],
+    "22.room3": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cậu ngồi xuống bàn học quen thuộc, đặt điện thoại úp mặt xuống bàn…",
+        "enText": "Sitting at your familiar study desk, setting your phone face-down…"
+      }
+    ],
+    "22.room4": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Thôi, chuyện trên phố để mai tính.",
+        "enText": "Whatever happens back in the city can wait."
+      }
+    ],
+    "22.room5": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cậu đứng dậy, thong thả bước ra cạnh khung cửa sổ…",
+        "enText": "Standing up calmly, strolling over to the bedroom window…"
+      }
+    ],
+    "22.room6": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Ngoài hiên gió cuối năm se lạnh…",
+        "enText": "A cool year-end breeze stirs outside the window…"
+      }
+    ],
+    "22.room7": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Ở thành phố lâu quá, suýt quên mất cảm giác đêm quê bình yên đến nhường này.",
+        "enText": "After so long in the city, I almost forgot how peaceful a countryside night feels."
+      }
+    ],
+    "22.sleep1": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cậu khẽ quay bước trở lại phía đầu giường…",
+        "enText": "Turning gently back toward the bedside…"
+      }
+    ],
+    "22.sleep2": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Ánh mắt chợt dừng lại nơi tấm ảnh gia đình đặt đầu giường…",
+        "enText": "Your eyes come to rest on the framed family photo on the nightstand…"
+      }
+    ],
+    "22.sleep3": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Tấm ảnh này chụp từ bao giờ nhỉ? Lâu lắm rồi cả nhà chưa chụp chung.",
+        "enText": "When did we take this? It’s been ages since we had a family photo."
+      }
+    ],
+    "22.sleep4": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "\"Cuối cùng cũng được về nhà rồi...\"",
+        "enText": "\"I'm finally home...\""
+      }
+    ],
+    "22.sleep5": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Cậu tắt đèn đầu giường, ngồi nhẹ xuống mép đệm rồi ngả lưng vào chăn ấm…",
+        "enText": "Switching off the bedside lamp, resting softly on the edge of the bed and tucking into the warm duvet…"
+      }
+    ],
+    "22.sleep6": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "✨ Ngày 22 Tháng Chạp — Hoàn thành",
+        "enText": "✨ 22nd of Lunar December — Completed"
+      }
+    ]
+  },
+  "23 · Ăn sáng và đi chợ": {
+    "23.breakfast": [
+      {
+        "speaker": "Mẹ",
+        "text": "Ăn xôi xong rồi thì lấy hộ mẹ cái làn nhé. Hai mẹ con mình đi chợ.",
+        "enText": "Now you’ve finished breakfast, grab the basket. Let’s go to the market."
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Gà mẹ luộc từ sáng rồi. Còn cá chép, mũ áo với hoa thì ra chợ mua.",
+        "enText": "The chicken’s cooked. We still need carp, paper robes and flowers."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Nhớ chọn đúng 3 con cá chép đỏ khỏe, bộ 3 mũ áo hia (2 ông cánh chuồn, 1 bà không cánh) với bó hoa cúc tươi đấy cháu.",
+        "enText": "Remember: 3 lively red carp, 3 crown-robe sets (2 winged lords, 1 wingless lady), and fresh yellow chrysanthemums."
+      },
+      {
+        "speaker": "Bố",
+        "text": "Trưa hóa vàng thả cá xong, chiều con sang vườn tre nhà mình với bố chặt cây tre thẳng về dựng Cây Nêu nhé!",
+        "enText": "After releasing the carp at noon, let's walk to our family bamboo grove this afternoon to raise the Cay Neu!"
+      }
+    ],
+    "23.leave": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con lấy làn đi, mẹ ra sân đợi. Mình đi sớm còn chọn được cá khỏe.",
+        "enText": "Grab the basket. I’ll wait outside. Let’s get there early to pick the liveliest carp."
+      }
+    ],
+    "23.market": [
+      {
+        "speaker": "Mẹ",
+        "text": "Đông quá. Hay hai mẹ con mình chia nhau ra mua cho nhanh nhé?",
+        "enText": "It’s crowded. Shall we split up and get everything quicker?",
+        "when": "Lần đầu gặp Mẹ ở cổng chợ"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Mẹ đưa con ba trăm nghìn nhé. Mua ba con cá chép đỏ chỗ cô Tư, bộ mũ áo hai ông một bà chỗ bác Năm. Nhớ ghé chị Hoa lấy bó cúc vàng nữa.",
+        "enText": "Here’s 300,000 đồng. Get three red carp from Aunt Tư, two men’s sets of paper robes and one woman’s from Uncle Năm, and yellow chrysanthemums from Hoa."
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Tiền thừa con cứ giữ lấy. Mẹ sang hàng bà Bảy mua lá dong, nếp với đỗ để mai gói bánh.",
+        "enText": "Keep the change. I’ll get leaves, rice and beans from Mrs Bảy for tomorrow’s cakes."
+      }
+    ],
+    "23.shopping": [
+      {
+        "speaker": "Mẹ",
+        "text": "Mẹ đang lựa lá dong. Con xem còn thiếu gì thì mua nốt nhé.",
+        "enText": "I’m picking out leaves. Check what’s left on our list.",
+        "when": "Chưa mua đủ lễ"
+      }
+    ],
+    "23.bought": [
+      {
+        "speaker": "Mẹ",
+        "text": "Đủ cả rồi à? Mẹ cũng lấy được lá dong, nếp với đỗ rồi. Về thôi con.",
+        "enText": "Got everything? I’ve got the leaves, sticky rice and beans. Let’s go home.",
+        "when": "Mua đủ cá, mũ áo và hoa"
+      }
+    ],
+    "23.betel": [
+      {
+        "speaker": "Cụ Thêm",
+        "text": "Ôi chào {player}, lâu lắm mới thấy cháu về! Trầu cụ têm sẵn rồi, cháu nhớ cách cụ xếp cau với trầu không? Xếp một cơi về biếu bà nhé, ba chục nghìn thôi.",
+        "enText": "Hello {player}! Remember how I arrange betel and areca? Make a tray for Grandma. Just 30,000₫."
+      }
+    ],
+    "23.giveBetel": [
+      {
+        "speaker": "Bà",
+        "text": "Ôi chao, {player} còn nhớ mua riêng cho bà cơi trầu têm cánh phượng hàng cụ Thêm cơ à? Trầu cụ ấy têm khéo lắm, để bà bày ra đĩa bàn trà ăn Tết!",
+        "enText": "Oh my, {player}, you bought Grandma Them's folded betel just for me? Let me set it right on the tea table!"
+      }
+    ]
+  },
+  "23 · Bé Bi và chiếc chong chóng": {
+    "23.lost": [
+      {
+        "speaker": "Bé Bi",
+        "text": "Chong chóng của em… Gió cuốn đi mất rồi. Ông mới làm cho em sáng nay đấy.",
+        "enText": "My pinwheel blew away… Grandpa only made it this morning.",
+        "when": "Lần đầu gặp Bé Bi"
+      },
+      {
+        "speaker": "{player}",
+        "text": "Bi nhớ nó bay về phía nào không? Để tìm giúp em nhé.",
+        "enText": "Which way did it go, Bi? I’ll help you look."
+      }
+    ],
+    "23.search": [
+      {
+        "speaker": "Bé Bi",
+        "text": "Nó bay ra đường làng ấy. Cái có sáu cánh đủ màu, dễ thấy lắm!",
+        "enText": "It blew towards the lane. It has six colourful blades!",
+        "when": "Đang tìm chong chóng"
+      }
+    ],
+    "23.returnToy": [
+      {
+        "speaker": "Bé Bi",
+        "text": "Đúng nó rồi! May quá, vẫn quay được này! Em cảm ơn nhé!",
+        "enText": "That’s mine! Look, it still spins! Thank you!",
+        "when": "Trả chong chóng"
+      }
+    ]
+  },
+  "23 · Xin chữ ông Đồ": {
+    "23.riddles": [
+      {
+        "speaker": "Ông Đồ",
+        "text": "Cháu điền nốt giúp ông câu này nhé. “Thịt mỡ, dưa hành, câu đối đỏ. Cây nêu, tràng pháo…” Còn thiếu bánh gì nhỉ?",
+        "enText": "Finish this Tết couplet. Pork, pickled onions, red scrolls, bamboo poles, firecrackers… Which cake comes next?",
+        "hintVi": "Nghĩ lại xem nào! Chiếc bánh gói lá dong đậu xanh thịt mỡ hình vuông xanh mướt ngày Tết ấy!",
+        "hintEn": "Not quite! Think of the square leaf-wrapped sticky rice cake cooked every Lunar New Year!",
+        "options": [
+          {
+            "vi": "Bánh chưng xanh",
+            "en": "Square Green Banh Chung",
+            "ok": true
+          },
+          {
+            "vi": "Bánh trôi nước",
+            "en": "Floating Sweet Rice Balls",
+            "ok": false
+          },
+          {
+            "vi": "Bánh trung thu",
+            "en": "Mid-Autumn Mooncake",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "speaker": "Ông Đồ",
+        "text": "Hôm nay nhà mình tiễn ông Táo. Cháu có biết ông Táo cưỡi con gì về trời không?",
+        "enText": "What does the Kitchen God ride to heaven today?",
+        "hintVi": "Gợi ý nhé: Loài cá màu đỏ au óng ánh gắn với tích vượt vũ môn hóa rồng ấy!",
+        "hintEn": "Hint: Which shimmering red fish leaps the Dragon Gate in Vietnamese folklore?",
+        "options": [
+          {
+            "vi": "Cá rô đồng",
+            "en": "Field Climbing Perch",
+            "ok": false
+          },
+          {
+            "vi": "Cá chép đỏ",
+            "en": "Red Carp",
+            "ok": true
+          },
+          {
+            "vi": "Cá quả nướng",
+            "en": "Grilled Snakehead Fish",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "speaker": "Ông Đồ",
+        "text": "Câu cuối nhé. Tết đến, người ta dựng một cây tre cao trước sân, trên ngọn có treo khánh. Gọi là cây gì?",
+        "enText": "Last one. What do we call the tall bamboo pole with chimes we put up for Tết?",
+        "hintVi": "Sắp đúng rồi! Cây làm từ thân tre bánh tẻ dựng trước sân chiều 23 ấy cháu!",
+        "hintEn": "Almost! Think of the tall bamboo Tet pole erected in the courtyard on the 23rd!",
+        "options": [
+          {
+            "vi": "Cây Xoan trước ngõ",
+            "en": "Chinaberry Alley Tree",
+            "ok": false
+          },
+          {
+            "vi": "Cây Đa đầu làng",
+            "en": "Village Gate Banyan Tree",
+            "ok": false
+          },
+          {
+            "vi": "Cây Nêu ngày Tết",
+            "en": "Tet Bamboo Cay Neu Pole",
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "23.correct": [
+      {
+        "speaker": "Ông Đồ",
+        "text": "Ừ, đúng rồi!",
+        "enText": "That’s right!"
+      }
+    ],
+    "23.word": [
+      {
+        "speaker": "Ông Đồ",
+        "text": "Giỏi lắm. Giờ cháu muốn ông viết tặng chữ gì nào?",
+        "enText": "Well done. Which word would you like me to write for you?",
+        "choices": [
+          {
+            "label": "Xin chữ AN (Bình An)",
+            "enLabel": "Ask for AN (Peace & Serenity)",
+            "replySpeaker": "Ông Đồ",
+            "replyText": "Hay lắm! Xem ta chấm mực son thảo chữ BÌNH AN gửi cháu mang về treo nhà nhé!",
+            "enReplyText": "Wonderful! Watch as I brush 'AN · Peace' onto crimson lacquer for your home!",
+            "action": "AN"
+          },
+          {
+            "label": "Xin chữ HIẾU (Hiếu Thảo)",
+            "enLabel": "Ask for HIEU (Filial Piety)",
+            "replySpeaker": "Ông Đồ",
+            "replyText": "Quý lắm! Người con trọng đạo hiếu thì nhà cửa êm ấm — đây chữ HIẾU ta tặng cháu!",
+            "enReplyText": "Noble choice! Watch as I brush 'HIEU · Filial Piety' onto your crimson plaque!",
+            "action": "HIEU"
+          },
+          {
+            "label": "Xin chữ LỘC (Phúc Lộc)",
+            "enLabel": "Ask for LOC (Spring Prosperity)",
+            "replySpeaker": "Ông Đồ",
+            "replyText": "Tuyệt vời! Nét son chữ PHÚC LỘC rực rỡ gửi cháu mang về treo gian giữa đón năm mới!",
+            "enReplyText": "Marvelous! Watch as I brush 'LOC · Prosperity' onto the crimson lacquer plaque!",
+            "action": "LOC"
+          }
+        ]
+      }
+    ],
+    "23.scroll": [
+      {
+        "speaker": "Ông Đồ",
+        "text": "Chữ {word} của cháu đây. Đợi mực se lại rồi hãy mang về nhé.",
+        "enText": "Here’s your {word}. Let the ink dry before you take it home."
+      }
+    ]
+  },
+  "23 · Chụp ảnh dọc đường": {
+    "23.photo": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "{light} ở {spotVi} đẹp đấy. Cháu chụp một mình hay rủ thêm người nhà?",
+        "enText": "{lightEn} at {spotEn} looks lovely. Just you, or a family portrait?",
+        "choices": [
+          {
+            "label": "📸 Chụp riêng một mình",
+            "enLabel": "📸 Solo portrait",
+            "replySpeaker": "Bác Phó Nháy",
+            "replyText": "Nhất trí! Cháu bước lên thảm đỏ đứng tạo dáng đi, bác bấm máy ngay cho!",
+            "enReplyText": "Great! Step onto the red carpet and strike a pose!",
+            "action": "solo"
+          },
+          {
+            "label": "👨‍👩‍👧 Chụp chung với người thân",
+            "enLabel": "👨‍👩‍👧 Photo with family",
+            "replySpeaker": "Bác Phó Nháy",
+            "replyText": "Chụp cùng người thân là chuẩn nhất rồi! Cháu chạy ra rủ người thân dắt nhau lên thảm đỏ bác chụp giúp cho.",
+            "enReplyText": "Even better! Go invite your relative to walk over to the red carpet together!",
+            "action": "family"
+          }
+        ],
+        "when": "Hỏi chụp ảnh · Ánh sáng thay đổi theo giờ"
+      }
+    ],
+    "23.escort": [
+      {
+        "speaker": "{player}",
+        "text": "{npc} ơi, ra chụp với {self} một kiểu ảnh nhé?",
+        "enText": "{npc}, will you come take a photo with me?"
+      },
+      {
+        "speaker": "{npc}",
+        "text": "Ừ, đi thôi. Máy ảnh ở đâu thế?",
+        "enText": "Of course. Where’s the photographer?"
+      }
+    ],
+    "23.printMom": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Ảnh hai mẹ con {player} lên màu đẹp lắm! Máy bác có in ảnh giấy bỏ phong bì luôn tại chỗ (20 nghìn một tấm), hai mẹ con có muốn in cầm về không?",
+        "enText": "Look how nice you two came out, {player}! My instant printer can print a glossy copy in an envelope right now (20k VND)—want one to carry home?",
+        "choices": [
+          {
+            "label": "Có ạ! Gửi bác 20 nghìn in giúp hai mẹ con một tấm nhé!",
+            "enLabel": "Yes please! Print one in an envelope for 20k!",
+            "replySpeaker": "Mẹ",
+            "replyText": "Quý quá bác ạ! Đây gửi bác 20 nghìn, {player} bỏ phong bì ảnh vào làn cẩn thận rồi tối về lồng khung để đầu giường!",
+            "enReplyText": "Lovely! Here's 20k—tuck the photo envelope safely in your basket, {player}, and we'll frame it tonight!",
+            "action": true
+          },
+          {
+            "label": "Thôi ạ, cháu lưu trong Album xem trên điện thoại được rồi!",
+            "enLabel": "No thanks, saving it in the Album is enough!",
+            "replySpeaker": "Mẹ",
+            "replyText": "Ừ thế cũng gọn! Thôi hai mẹ con mình đi sắm nốt lễ rồi về.",
+            "enReplyText": "Keeping the digital copy is great too! Let's finish our shopping.",
+            "action": false
+          }
+        ],
+        "when": "Ảnh cùng Mẹ"
+      }
+    ],
+    "23.printDad": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Ảnh hai bố con {player} lên màu đẹp lắm! Máy bác có in ảnh giấy bỏ phong bì luôn tại chỗ (20 nghìn một tấm), hai bố con có muốn in cầm về không?",
+        "enText": "Look how nice you two came out, {player}! My instant printer can print a glossy copy in an envelope right now (20k VND)—want one to carry home?",
+        "choices": [
+          {
+            "label": "Có ạ! Gửi bác 20 nghìn in giúp hai bố con một tấm nhé!",
+            "enLabel": "Yes please! Print one in an envelope for 20k!",
+            "replySpeaker": "Bố",
+            "replyText": "Được đấy bác ạ! Đây gửi bác 20 nghìn, {player} cất phong bì ảnh vào túi áo cẩn thận rồi tối về lồng vào khung trên bàn học nhé!",
+            "enReplyText": "Great idea! Here's 20k—keep that photo envelope safe in your pocket, {player}, and frame it on your desk tonight!",
+            "action": true
+          },
+          {
+            "label": "Thôi ạ, cháu lưu trong Album xem trên điện thoại được rồi!",
+            "enLabel": "No thanks, saving it in the Album is enough!",
+            "replySpeaker": "Bố",
+            "replyText": "Ừ thế cũng tiện rồi! Thôi hai bố con mình sang vườn tre chặt cây nêu kẻo muộn.",
+            "enReplyText": "Keeping it in the Album is great too! Now let's head to our bamboo grove!",
+            "action": false
+          }
+        ],
+        "when": "Ảnh cùng Bố"
+      }
+    ],
+    "23.album": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Ảnh nét lắm {player} ạ, bác gửi bản mềm vào Album rồi! Lát bác dọn máy sang điểm khác, rảnh lại ghé chụp tiếp nhé.",
+        "enText": "Crisp shot, {player}—saved to your Album! Come find me at my next spot later today."
+      }
+    ],
+    "23.albumFull": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Cháu chụp được cả bộ rồi đấy. Nhớ gửi cho ông bà xem với nhé.",
+        "enText": "Quite a collection! Remember to show your grandparents.",
+        "when": "Đã chụp từ ba ảnh"
+      }
+    ]
+  },
+  "23 · Lễ ông Táo, thả cá và giúp bác lái đò": {
+    "23.wish": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con ước điều gì cho nhà mình năm tới? Nói mẹ nghe với.",
+        "enText": "What do you wish for our family next year? Tell me.",
+        "choices": [
+          {
+            "label": "Cầu Ông Bà luôn khỏe mạnh, sống lâu sum vầy bên con cháu",
+            "enLabel": "Wish Grandpa & Grandma good health and many years together",
+            "replySpeaker": "Mẹ",
+            "replyText": "Phải đấy con ạ, năm mới chỉ mong ông bà khỏe mạnh đi lại vui vẻ thế này là phúc lớn lắm rồi. Giờ con ra sân hóa vàng nhé!",
+            "enReplyText": "Amen to that—having your grandparents healthy is the biggest blessing. Now step outside to burn the paper offerings!",
+            "action": "wish_health"
+          },
+          {
+            "label": "Cầu Bố Mẹ năm mới bình an, đỡ vất vả lo toan",
+            "enLabel": "Wish Mom & Dad a peaceful year with fewer worries",
+            "replySpeaker": "Mẹ",
+            "replyText": "Nghe con nói mà bố mẹ thấy nhẹ cả người! Thôi tuần hương sắp tàn rồi, con mang bộ mũ áo hia ra chậu ngoài sân hóa cho kịp giờ trưa.",
+            "enReplyText": "Hearing you say that eases every worry! The incense is nearly done—bring the paper robes to the courtyard brazier now.",
+            "action": "wish_peace"
+          },
+          {
+            "label": "Cầu cả nhà lúc nào cũng thuận hòa, bữa cơm luôn ấm tiếng cười",
+            "enLabel": "Wish our whole family harmony and warm meals together",
+            "replySpeaker": "Mẹ",
+            "replyText": "Đúng ý mẹ nhất đấy! Cả nhà cứ thương yêu nhau là Tết tròn đầy rồi. Giờ ra góc sân hóa vàng xong rồi mang cá ra sông thả con nhé.",
+            "enReplyText": "That means everything to me! Now burn the paper robes in the yard first, then bring the carp to the river.",
+            "action": "wish_harmony"
+          }
+        ]
+      }
+    ],
+    "23.boatEarly": [
+      {
+        "speaker": "Bác Lái Đò",
+        "text": "Chào {player}! Đò bác neo sẵn bên cầu gỗ đây, lát thả cá Ông Táo xong rảnh ghé bác nói chuyện sông nước nhé.",
+        "enText": "Morning {player}! My boat is moored by the pier—stop by for a chat once you release your carp!",
+        "when": "Chưa thả cá"
+      }
+    ],
+    "23.boat": [
+      {
+        "speaker": "Bác Lái Đò",
+        "text": "Cháu nhìn đám túi nilon với chai nhựa mắc ở bờ kia kìa. Đi một vòng đò vớt giúp bác nhé?",
+        "enText": "See the plastic caught along the bank? Could you help me collect it by boat?",
+        "choices": [
+          {
+            "label": "🚣 Dạ vâng! Cháu ngồi mũi đò vớt rác cùng Bác ạ",
+            "enLabel": "🚣 Count me in! I'll scoop from the bow",
+            "replySpeaker": "Bác Lái Đò",
+            "replyText": "Thế thì quý quá! Để bác cầm lái chèo, cháu ngồi đầu mũi vớt mấy bọc nilon trôi hộ bác nhé. Ra cầu gỗ lên thuyền nào!",
+            "enReplyText": "Bless you! I'll row at the stern while you sit at the bow and scoop the litter—head to the pier!",
+            "action": true
+          },
+          {
+            "label": "Để lát cháu làm nốt việc nhà rồi quay lại giúp Bác nhé",
+            "enLabel": "I'll come back once chores are done",
+            "replySpeaker": "Bác Lái Đò",
+            "replyText": "Ừ cứ thong thả làm việc nhà đi, lúc nào xong ra đây bác vẫn đợi.",
+            "enReplyText": "Take your time—my boat is waiting whenever you're ready.",
+            "action": false
+          }
+        ],
+        "when": "Đã thả cá, chưa dọn hết rác"
+      }
+    ],
+    "23.riverClean": [
+      {
+        "speaker": "Bác Lái Đò",
+        "text": "Cảm ơn {player} nhé! Lượn có một vòng mà khúc sông lại sạch bong trong vắt rồi — mát lòng mát dạ quá!",
+        "enText": "Thank you, {player}! One quick loop and the river shines spotless again!",
+        "when": "Đã dọn xong"
+      }
+    ]
+  },
+  "23 · Đi chặt tre cùng Bố": {
+    "23.grove": [
+      {
+        "speaker": "Bố",
+        "text": "Về rồi à con? Đi với bố ra vườn tre đầu xóm, mình chọn một cây thật thẳng về dựng nêu.",
+        "enText": "Back already? Come pick a straight bamboo pole with me for the courtyard."
+      },
+      {
+        "speaker": "{player}",
+        "text": "Vâng ạ, bố dẫn đường đi, con đi ngay đây!",
+        "enText": "Sure, Dad—lead the way!"
+      }
+    ],
+    "23.pond": [
+      {
+        "speaker": "Bố",
+        "text": "Bác thợ ảnh ở ngay bên cầu kìa. Hay hai bố con mình chụp một kiểu rồi hẵng đi chặt tre?",
+        "enText": "The photographer’s by the bridge. Want a picture together before we cut bamboo?",
+        "choices": [
+          {
+            "label": "Dạ vâng! Ra Ao Cá chụp với Bố một kiểu luôn ạ",
+            "enLabel": "Yes Dad! Let's take one by the Carp Pond!",
+            "replySpeaker": "Bố",
+            "replyText": "Ừ thích quá! Ra cầu đứng vào thảm đỏ cùng bố nào!",
+            "enReplyText": "Sounds good! Let's walk onto the red carpet on the bridge!",
+            "action": true
+          },
+          {
+            "label": "Thôi sang vườn tre chặt tre trước kẻo muộn ạ Bố",
+            "enLabel": "Let's head straight to the Bamboo Grove first",
+            "replySpeaker": "Bố",
+            "replyText": "Cũng được con ạ, thế đi thẳng sang vườn tre kẻo tối mất!",
+            "enReplyText": "Fair enough—let's get our bamboo before it gets dark!",
+            "action": false
+          }
+        ]
+      }
+    ],
+    "23.bridge": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Bố cháu đợi trên cầu kìa. Cháu đứng cạnh bố để bác chụp cho hai bố con nhé.",
+        "enText": "Your dad’s on the bridge. Stand next to him for a picture."
+      }
+    ],
+    "23.bamboo": [
+      {
+        "speaker": "Bố",
+        "text": "Khéo chọn đấy {player}! Cây tre bánh tẻ vườn nhà này dóng đều, thân thẳng tắp lại còn nguyên chùm lá xanh trên ngọn — dựng Cây Nêu là đẹp nhất.",
+        "enText": "Great eye, {player}! This prime bamboo from our grove is straight with a full green crown—ideal for our Cay Neu."
+      },
+      {
+        "speaker": "Bố",
+        "text": "Nào con đứng sau lưng bố đỡ hộ đầu ngọn lên vai để hai bố con khiêng về sân dựng kẻo tối!",
+        "enText": "Step behind me and lift the tip onto your shoulder so we can carry it home together before dusk!"
+      }
+    ],
+    "23.carry": [
+      {
+        "speaker": "Bố",
+        "text": "Mỏi vai à con? Bố đỡ cho. Mình đi chậm thôi, cho đều chân.",
+        "enText": "Shoulder aching? I’ll take some of the weight. Let’s go slowly, in step.",
+        "choices": [
+          {
+            "label": "Dạ vâng, con đi ngay đây ạ Bố!",
+            "enLabel": "Coming right away, Dad!",
+            "replySpeaker": "Bố",
+            "replyText": "Ừ cố tý nữa về tới sân rồi!",
+            "enReplyText": "Good, almost back home now!"
+          }
+        ]
+      }
+    ]
+  },
+  "23 · Dựng nêu và chụp ảnh cả nhà": {
+    "23.invite": [
+      {
+        "speaker": "Bố",
+        "text": "Cây nêu lên rồi! Con gọi ông bà với mẹ ra chụp chung một tấm, kẻo tắt nắng.",
+        "enText": "The pole’s up! Get everyone out here for a photo while there’s still light."
+      },
+      {
+        "speaker": "{player}",
+        "text": "Dạ vâng, để con chạy vào gọi Ông, Bà với Mẹ ra ngay ạ!",
+        "enText": "Right away, Dad—I'll call everyone outside!"
+      }
+    ],
+    "23.call": [
+      {
+        "speaker": "{player}",
+        "text": "Ông bà ơi, mẹ ơi! Ra sân chụp ảnh với bố con mình nào!",
+        "enText": "Grandma, Grandpa, Mum! Come outside for a photo!"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Đợi mẹ lau tay cái đã. Ông bà cứ ra trước đi ạ.",
+        "enText": "Let me dry my hands. You go ahead."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Chụp xong tấm ảnh, cả nhà quây quần ra bàn đá uống chén trà nóng rồi ông kể cho nghe Sự Tích Cây Nêu!",
+        "enText": "After the photo, let's sit around the granite tea table so I can tell the Legend of the Cay Neu!"
+      }
+    ],
+    "23.familyPrint": [
+      {
+        "speaker": "Bác Phó Nháy",
+        "text": "Tấm này cả năm người đều cười đẹp này. Bác in cho một tấm nhé? Hai chục nghìn thôi.",
+        "enText": "All five of you are smiling! Want a print? It’s 20,000 đồng.",
+        "choices": [
+          {
+            "label": "Dạ có ạ! Gửi Bác 20 nghìn in giúp cháu tấm ảnh gia đình nhé!",
+            "enLabel": "Yes please! Here's 20k—print our family photo!",
+            "replySpeaker": "Bác Phó Nháy",
+            "replyText": "Của cháu đây, cầm phong bì kẻo nhàu nhé — tối về đặt vào khung gỗ trên bàn là đẹp hết ý! Cháu vào bàn đá với ông bà đi.",
+            "enReplyText": "Here's your photo envelope—pop it into your desk frame tonight! Go sit with your family now.",
+            "action": true
+          },
+          {
+            "label": "Thôi cháu lưu trong Album điện thoại cũng tiện rồi ạ!",
+            "enLabel": "Saving it in the Album is plenty for me!",
+            "replySpeaker": "Bác Phó Nháy",
+            "replyText": "Ừ bác cất vào Album Tết của cháu rồi đấy! Vào uống trà với gia đình đi nhé.",
+            "enReplyText": "Saved cleanly to your Tet Album! Go enjoy tea with your family.",
+            "action": false
+          }
+        ]
+      }
+    ],
+    "23.familyPhoto": [
+      {
+        "speaker": "Bố",
+        "text": "Ảnh cả nhà bên Cây Nêu đẹp quá {player} ơi! Vào bàn đá uống nước nghe ông kể chuyện thôi.",
+        "enText": "What a great Cay Neu shot, {player}! Let's join Grandpa at the stone table."
+      }
+    ]
+  },
+  "23 · Chuyện kể cuối ngày": {
+    "23.legend": [
+      {
+        "speaker": "Ông",
+        "text": "Gió chiều thổi nghe tiếng khánh đất trên Cây Nêu leng keng vui tai quá {player} nhỉ! Ngồi uống chén trà nóng, ông kể cho nghe Sự Tích Cây Nêu Ngày Tết nhé.",
+        "enText": "Hear that terracotta chime ringing on our Cay Neu in the evening breeze, {player}? Sip some hot tea and listen to how the Tet Cay Neu began."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Chuyện kể ngày xưa Quỷ chiếm sạch ruộng đất, bắt loài Người làm thuê rồi ra lệ oái oăm: 'Ăn ngọn cho gốc'. Đến vụ lúa, Quỷ gặt hết bông thóc vàng, để lại cho Người toàn gốc rạ.",
+        "enText": "Long ago, Demons seized all farmland and forced humans into a cruel rule: 'We take the top, you keep the roots.' At harvest, Demons took all rice grain and left bare stubble."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Thấy thế, Phật mới mách Người chuyển sang trồng khoai lang. Quỷ quen giữ lệ cũ 'ăn ngọn cho gốc' nên chỉ ôm về mớ dây lá, còn Người gánh khoai củ đầy ăm ắp!",
+        "enText": "Seeing that, Buddha told humans to grow sweet potatoes instead. Bound by their own 'top-for-us' rule, Demons took bitter vines while humans hauled baskets of tubers!"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Quỷ tức quá đổi sang 'ăn gốc cho ngọn' thì Người lại trồng lúa; Quỷ cay cú đòi 'ăn cả gốc lẫn ngọn' thì Phật cho giống cây ngô trổ bắp giữa thân, Người vẫn thu từng cót ngô vàng.",
+        "enText": "Furious, Demons switched to 'roots for us,' so humans planted rice; when Demons demanded 'both roots and tops,' corn yielded golden ears right along the middle of the stalk."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Quỷ giận dữ đòi thu hết ruộng. Phật bảo Người xin mua một khoảnh nhỏ đúng bằng bóng chiếc áo cà sa treo trên ngọn tre. Tưởng chẳng đáng gì, Quỷ gật đầu ký luôn.",
+        "enText": "Outsmarted, Demons demanded every field back. Buddha told humans to buy just one tiny plot beneath the shadow of a robe hung atop bamboo. Thinking it trivial, Demons agreed."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Ai ngờ trồng cây tre xuống, Phật tung áo cà sa bay rộng rồi làm phép cho tre vươn cao vút. Bóng áo che phủ kín cả mặt đất, đẩy lũ Quỷ chạy dạt ra tận Biển Đông!",
+        "enText": "Once planted, the bamboo shot skyward and the robe's shadow covered the whole land, driving the Demons all the way out to the Eastern Sea!"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Sau Quỷ kéo bầy ác thú quay lại phá, ném hoa quả, cơm nắm trứng luộc vào ta. Người nhặt làm lương ăn rồi dùng tỏi giã, vôi bột với lá dứa đánh đuổi chúng chạy biệt.",
+        "enText": "When Demons counterattacked, humans used crushed garlic, white lime, and pandan leaves to scatter them for good."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Trước lúc rút đi, Quỷ khóc lóc xin Phật mỗi năm dịp Tết cho về đất liền hai ba ngày thăm mộ tổ tiên. Phật thương tình mới gật đầu cho phép.",
+        "enText": "Before retreating, weeping Demons begged Buddha for two or three days each Lunar New Year to visit ancestral graves, and Buddha mercifully agreed."
+      },
+      {
+        "speaker": "Ông",
+        "text": "Bởi vậy cứ 23 tháng Chạp, nhà nhà dựng Cây Nêu treo khánh đất, phướn đỏ, cành đa lá dứa và rắc vòng vôi mũi tên hướng Đông giữ bình an. Ca dao vẫn truyền: 'Cành đa lá dứa treo cao / Vôi bột rắc ngõ chớ trêu mọi nhà.'",
+        "enText": "Ever since the 23rd, families raise a Cay Neu with chimes, banners, pandan leaves, and white lime arrows pointing East to keep homes peaceful."
+      }
+    ],
+    "23.wish_health": [
+      {
+        "speaker": "Bà",
+        "text": "Lúc trưa nghe cháu cầu cho ông bà khỏe mạnh, bà vui lắm.",
+        "enText": "Hearing you wish us good health made my day.",
+        "when": "Đã cầu sức khỏe cho ông bà"
+      }
+    ],
+    "23.wish_peace": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu mong bố mẹ bớt vất vả, mai nhớ dậy phụ mẹ gói bánh nhé.",
+        "enText": "You wished your parents less work. Give Mum a hand tomorrow, won’t you?",
+        "when": "Đã cầu bình an cho bố mẹ"
+      }
+    ],
+    "23.wish_harmony": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu ước cả nhà lúc nào cũng đông vui thế này, bà cũng chỉ mong có thế.",
+        "enText": "A house full of laughter, just like you wished. That’s my wish too.",
+        "when": "Đã cầu gia đình hòa thuận"
+      }
+    ],
+    "23.noWish": [
+      {
+        "speaker": "Bà",
+        "text": "Lâu lắm nhà mình mới ngồi đông đủ thế này.",
+        "enText": "It’s been ages since we all sat together.",
+        "when": "Không có dữ liệu điều ước"
+      }
+    ],
+    "23.goodNight": [
+      {
+        "speaker": "Bà",
+        "text": "Mai đi tảo mộ, cháu ghé xem nhà chú Tư hộ bà nhé. Lâu rồi bà chẳng thấy chú gọi về.",
+        "enText": "Check on Uncle Tư’s house on your way to the graves tomorrow, will you? He hasn’t called in a while.",
+        "when": "Sau lời đáp của Bà về điều ước"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Con cứ đi trước. Bố còn phải buộc lại cái chổi tre cho ông, xong bố ra ngay.",
+        "enText": "You go ahead. I’ll come as soon as I’ve fixed Grandpa’s bamboo broom."
+      },
+      {
+        "speaker": "{player}",
+        "text": "Vâng ạ. Mai cháu qua từ sớm.",
+        "enText": "I will. I’ll go first thing."
+      }
+    ]
+  },
+  "23 · Xem ảnh trước khi ngủ": {
+    "23.sit1": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Trước khi ngủ, mình muốn ngắm lại ảnh chụp hôm nay.",
+        "enText": "One last look at today’s photos before bed."
+      }
+    ],
+    "23.frame.mom": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Tấm ảnh đi Chợ Tết cùng Mẹ sáng nay… nụ cười Mẹ lúc nào cũng dịu hiền ấm áp.",
+        "enText": "That Tet Market photo with Mom this morning… her gentle smile always warms my heart."
+      }
+    ],
+    "23.frame.dad": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Bức ảnh hai bố con bên Ao Cá chiều 23… cả năm bận rộn, chỉ mong phút giây yên bình này.",
+        "enText": "Our photo together by the Carp Pond… all year long, nothing beats a peaceful moment with Dad."
+      }
+    ],
+    "23.frame.family": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Lúc chụp cứ tưởng ông nhắm mắt. Hóa ra ông cười tít cả mắt.",
+        "enText": "I thought Grandpa blinked. Turns out he was grinning."
+      }
+    ],
+    "23.sleep1": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Để ảnh cạnh đèn ngủ thế này, sáng mở mắt ra là thấy ngay.",
+        "enText": "Here by the lamp, the first thing I’ll see in the morning.",
+        "when": "Có ảnh giấy"
+      }
+    ],
+    "23.noPrint": [
+      {
+        "speaker": "Bạn",
+        "text": "Ngày mai còn bao nhiêu việc. Thôi, ngủ đã.",
+        "enText": "A busy day tomorrow. Time for bed.",
+        "when": "Không có ảnh giấy"
+      }
+    ],
+    "23.sleep2": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Mai ghé nhà chú Tư, đi tảo mộ với bố rồi về gói bánh với mẹ. Phải dậy sớm thôi.",
+        "enText": "Uncle Tư’s yard, then the family grave with Dad, then home to wrap cakes with Mum. I’d better get up early."
+      }
+    ],
+    "23.morning": [
+      {
+        "speaker": "Dẫn chuyện",
+        "text": "Sáng 24 · Ghé nhà chú Tư rồi đi tảo mộ với Bố",
+        "enText": "Morning of the 24th · Uncle Tư’s yard and a visit to the family grave"
+      }
+    ]
+  },
+  "24 · Bà và sân nhà chú Tư": {
+    "24.clue": [
+      {
+        "speaker": "Bà",
+        "text": "Hôm qua thả cá, cháu có nghe ông khấn gì không?",
+        "enText": "Did you hear Grandpa’s prayer when we released the carp?",
+        "when": "Chưa có manh mối C03, chưa nghe chuyện ngoài hiên"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Ông khấn gì hả bà?",
+        "enText": "What did he say?"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Ông nhờ ông Táo nhắn với chú Tư là ông vẫn chưa nuốt trôi được. Bà cứ tưởng ông quên chuyện ấy rồi.",
+        "enText": "He asked the Kitchen God to tell your uncle he still can’t get past it. I thought he’d let it go."
+      }
+    ],
+    "24.grain": [
+      {
+        "speaker": "Bà",
+        "text": "Sang nhà chú Tư thì cầm theo nắm thóc nhé. Con ngỗng ấy hay đuổi người lắm.",
+        "enText": "Take some grain to Uncle Tư’s. That goose chases everyone.",
+        "when": "Đã có C03, chưa gặp bác hàng xóm"
+      }
+    ],
+    "24.goose": [
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Tướng Quân! Về trông cổng đi!",
+        "enText": "General! Leave the kid alone!",
+        "when": "Không bị mất dép"
+      }
+    ],
+    "24.slipper": [
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Ối, Tướng Quân! Nhả dép của nó ra!",
+        "enText": "General! Leave the kid alone!",
+        "when": "Bị ngỗng giật dép"
+      }
+    ],
+    "24.peek": [
+      {
+        "speaker": "Bạn",
+        "text": "Sân sạch thế… Ai vẫn sang quét cho chú nhỉ?",
+        "enText": "Who’s keeping Uncle’s yard so tidy?",
+        "when": "Nhìn qua khe cổng sau khi ném thóc"
+      }
+    ],
+    "24.neighbor": [
+      {
+        "speaker": "Bạn",
+        "text": "Bác trông nhà hộ chú Tư ạ? Cháu thấy sân sạch quá.",
+        "enText": "Are you looking after Uncle Tư’s place? The yard is spotless."
+      },
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Bác sang cho con ngỗng ăn, thấy lá rụng thì quét luôn. Nó quen tiếng chú Tư huýt sáo, ai khác đến gần là nó đuổi đấy.",
+        "enText": "I feed the goose and sweep up while I’m here. It knows your uncle’s whistle. Anyone else gets chased."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Vậy để cháu về thưa với bà. Cháu xin phép ra thắp hương cho cụ trước ạ.",
+        "enText": "I’ll let Grandma know. I’m off to light incense for Great-Grandma."
+      },
+      {
+        "speaker": "Bác Hàng Xóm",
+        "text": "Ra khỏi cổng làng thì rẽ trái, cứ men bờ ruộng là thấy hai trụ sen. Ơ, năm nay đến lượt cháu xách làn cho bố rồi à?",
+        "enText": "Turn left outside the village gate and follow the fields to the lotus pillars. So it’s your turn to carry the basket this year?"
+      }
+    ]
+  },
+  "24 · Tảo mộ cùng Bố": {
+    "24.graveReminder": [
+      {
+        "speaker": "{npc}",
+        "text": "Từ cổng sen đếm đến hàng thứ ba, bên trái. Trên bia cụ có bông cúc bị mẻ một cánh.",
+        "enText": "Third row on the left from the lotus gate. Look for a chrysanthemum missing one petal."
+      }
+    ],
+    "24.graveStart": [
+      {
+        "speaker": "Bố",
+        "text": "Con nhổ cỏ sát mép đá trước nhé. Để bố gom lá ngoài lối đi.",
+        "enText": "Pull up the weeds along the edge while I gather the leaves on the path."
+      }
+    ],
+    "24.graveClean": [
+      {
+        "speaker": "Bố",
+        "text": "Hồi bằng con, bố với chú Tư tranh nhau xách cái làn này. Tuột tay một cái, cái lọ đồng trong làn văng trúng bông cúc.",
+        "enText": "When I was your age, your uncle and I fought over that basket. We dropped it and the brass vase hit the flower."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Thế về ông có mắng hai anh em không ạ?",
+        "enText": "Did Grandpa tell you off?"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Ông chỉ bảo từ mai mỗi đứa cầm một bên quai. Sau này hai anh em lớn đùng rồi, về đây vẫn cứ xách chung.",
+        "enText": "He just said we should each take one side of the handle. Even as grown men we still carried it together."
+      }
+    ],
+    "24.graveEnd": [
+      {
+        "speaker": "Bạn",
+        "text": "Cụ ơi, năm nay cháu về tảo mộ với bố. Cháu mời cụ về ăn Tết với nhà mình ạ.",
+        "enText": "Great-Grandma, Dad and I are here. Please come home for Tết."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Bố ơi, mình về gói bánh với mẹ thôi nhỉ?",
+        "enText": "Dad, shall we go help Mum wrap the cakes?"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Ừ, về thôi con. Đi theo lối cũ nhé, bố về vo nốt chỗ gạo với mẹ.",
+        "enText": "Yes, let’s head back the way we came. I’ll help Mum with the rice."
+      }
+    ],
+    "24.pack": [
+      {
+        "speaker": "{npc}",
+        "text": "Hoa với hương để trên bàn ngoài sân đấy. Nhớ mang cả cái khăn xanh đi lau bia nhé.",
+        "enText": "The flowers and incense are on the table outside. Take the blue cloth to clean the stone too."
+      }
+    ],
+    "24.lotus": [
+      {
+        "speaker": "Bạn",
+        "text": "Đây là hoa sen. Hồi bé mình cứ tưởng cái trụ ngoài cổng cũng là một nụ sen thật.",
+        "enText": "A lotus. When I was little I thought the bud on the gate was real."
+      }
+    ],
+    "24.bamboo": [
+      {
+        "speaker": "Bạn",
+        "text": "Bia này khắc lá trúc. Bố dặn tìm hoa cúc cơ mà.",
+        "enText": "Bamboo leaves. Dad said to look for a chrysanthemum."
+      }
+    ],
+    "24.found": [
+      {
+        "speaker": "Bạn",
+        "text": "Hàng thứ ba, bên trái… Đây rồi, bông cúc bị mẻ một cánh. Cháu chào cụ ạ.",
+        "enText": "Third row, on the left… There’s the chipped petal. Hello, Great-Grandma."
+      }
+    ],
+    "24.directions": [
+      {
+        "speaker": "Ông",
+        "text": "Lâu rồi cháu mới ra thăm cụ, còn nhớ đường không?",
+        "enText": "It’s been a while since you visited. Remember the way?"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Qua cổng làng rồi rẽ trái theo bờ ruộng… Đến hai trụ sen thì đi lối nào hả ông?",
+        "enText": "Out of the village and left along the fields… Which way at the lotus pillars, Grandpa?"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Cứ đi thẳng lối giữa. Đếm đến hàng thứ ba thì nhìn sang bên trái.",
+        "enText": "Take the middle path. Count three rows from the gate, then look to your left."
+      },
+      {
+        "speaker": "Bố",
+        "text": "Có mấy bia cùng khắc hoa cúc đấy. Con nhìn kỹ, bông trên bia cụ nhà mình bị mẻ mất một cánh. Bố xong việc sẽ ra sau.",
+        "enText": "Several stones have chrysanthemums. Ours has a chipped petal. I’ll catch up when I’m done."
+      }
+    ],
+    "24.unbroken": [
+      {
+        "speaker": "Bạn",
+        "text": "Cũng là hoa cúc… nhưng bông này còn nguyên cánh.",
+        "enText": "Another chrysanthemum… but all the petals are here."
+      }
+    ],
+    "24.praise": [
+      {
+        "speaker": "Bố",
+        "text": "Giỏi thế! Bố cứ tưởng phải ra tận cổng đón con. Sao con nhận ra hay vậy?",
+        "enText": "Well done! I thought I’d have to meet you at the gate. How did you know?"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Ông chỉ đúng hàng, còn bố chỉ đúng bông hoa. Mà sao nó lại mẻ thế ạ?",
+        "enText": "Grandpa told me the row and you told me about the flower. How did it get chipped?"
+      },
+      {
+        "speaker": "Bố",
+        "text": "À… chuyện ấy mà ông kể thì bố ngượng lắm. Nào, vừa dọn bố vừa kể cho nghe.",
+        "enText": "Ah… I’m glad Grandpa didn’t tell you that part. I’ll tell you while we tidy up."
+      }
+    ]
+  },
+  "24 · Gói bánh ở nhà": {
+    "24.cook": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con rửa tay rồi vào đây làm với mẹ cho vui.",
+        "enText": "Wash your hands and come keep me company in the kitchen."
+      }
+    ],
+    "24.prep": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con lấy hộ mẹ bó lá dong mẹ mua hôm qua nhé. Để mẹ ướp nốt chỗ thịt này.",
+        "enText": "Fetch the leaves I bought yesterday. I’ll finish seasoning the pork.",
+        "when": "Đã vo nếp, đãi đỗ, thái thịt"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Để con rửa luôn. Cái khăn này lau lá được không mẹ?",
+        "enText": "I’ll wash them too. Can I use this cloth?"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Ừ, lau dọc theo sống lá ấy, kẻo rách.",
+        "enText": "Yes, wipe along the ribs so they don’t tear."
+      }
+    ],
+    "24.wash": [
+      {
+        "speaker": "Bạn",
+        "text": "Mẹ ơi, sao mẹ chia bốn phần đỗ mà thịt chỉ có ba phần?",
+        "enText": "Mum, how come we’ve got four portions of beans but only three of pork?",
+        "when": "Đã rửa lá"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Cái cuối gói chay cho chú Tư. Con chọn mấy lá to nhất để riêng ra nhé.",
+        "enText": "The last one’s meatless, for Uncle Tư. Save the biggest leaves for that one."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Thế con đánh dấu đỏ lên cái bánh của chú, lát vớt lên khỏi nhầm.",
+        "enText": "I’ll put a red mark on his so we can tell them apart later."
+      }
+    ],
+    "24.corner": [
+      {
+        "speaker": "Bà",
+        "text": "Bà thích nhất là mấy góc bánh xanh màu lá dong. Lúc cắt nhớ để dành cho bà nhé.",
+        "enText": "I love those green corners. Save one for me when you cut the cakes."
+      }
+    ],
+    "24.taste": [
+      {
+        "speaker": "Ông",
+        "text": "Nhớ chừa cho ông một miếng bánh lúc còn nóng nhé.",
+        "enText": "Save me a piece while it’s still warm."
+      }
+    ],
+    "24.night": [
+      {
+        "speaker": "Bố",
+        "text": "Tối nay con có thức canh bánh với bố không đấy?",
+        "enText": "Staying up with me to watch the pot tonight?"
+      }
+    ],
+    "24.cake": [
+      {
+        "speaker": "Mẹ",
+        "text": "Bác Cả vừa đến đấy. Hôm nọ bác còn trêu con chỉ giỏi ăn bánh thôi.",
+        "enText": "Your uncle’s here. He was teasing you the other day, saying all you could do was eat the cakes.",
+        "when": "Đã gói đủ bốn bánh"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Thế thì mẹ để con mang cả mâm ra khoe bác!",
+        "enText": "Then let me show him the whole tray!"
+      }
+    ]
+  },
+  "24 · Bác Cả tới chơi": {
+    "24.guest": [
+      {
+        "speaker": "{npc}",
+        "text": "Bác Cả ở ngoài sân đấy. Con ra xem bác có cần gì không.",
+        "enText": "Your uncle’s outside. See if he needs anything."
+      }
+    ],
+    "24.guestGrandpa": [
+      {
+        "speaker": "Ông",
+        "text": "Cháu ra xem bác con uống nước chưa, ông vừa pha ấm trà đấy.",
+        "enText": "See if your uncle wants tea. I’ve just made a pot."
+      }
+    ],
+    "24.visit": [
+      {
+        "speaker": "Bác Cả",
+        "text": "Ơ, bác tưởng cháu chỉ giỏi ăn bánh thôi chứ! Cả bốn cái này cháu gói đấy à?",
+        "enText": "I thought you only knew how to eat them! Did you wrap all four?"
+      }
+    ],
+    "24.square": [
+      {
+        "speaker": "Bác Cả",
+        "text": "Bánh vuông thế này đem biếu được rồi. Bác thưởng hai chục nghìn!",
+        "enText": "Square enough for a gift! Here’s 20,000 đồng.",
+        "when": "Ít nhất ba bánh buộc đẹp · Thưởng 20.000đ"
+      }
+    ],
+    "24.loose": [
+      {
+        "speaker": "Bác Cả",
+        "text": "Lạt hơi lỏng đấy. Bác buộc lại giúp, cái này để nhà mình ăn nhé.",
+        "enText": "Let me fix that. We’ll keep this one for ourselves.",
+        "when": "Dưới ba bánh buộc đẹp"
+      }
+    ],
+    "24.work": [
+      {
+        "speaker": "Bác Cả",
+        "text": "Thế dạo này cháu làm trên ấy thế nào rồi?",
+        "enText": "How’s work in the city these days?",
+        "choices": [
+          {
+            "label": "Dạ cháu… đang nghỉ ạ.",
+            "enLabel": "I’m… out of work.",
+            "replyText": "Ừ. Cứ ăn Tết đã. Hết Tết bác cháu mình tính.",
+            "enReplyText": "Enjoy Tết first. We can talk after.",
+            "replySpeaker": "Bác Cả",
+            "action": "truth"
+          },
+          {
+            "label": "Cháu đang tính đổi hướng ạ.",
+            "enLabel": "I’m considering a change.",
+            "replySpeaker": "Bác Cả",
+            "action": "neutral"
+          },
+          {
+            "label": "Dạ cũng ổn ạ.",
+            "enLabel": "It’s fine.",
+            "replySpeaker": "Bác Cả",
+            "action": "hide"
+          }
+        ],
+        "when": "Sau khi Bác Cả xem bánh"
+      },
+      {
+        "speaker": "{player}",
+        "text": "À bác ơi, cái có dấu đỏ là cháu gói cho chú Tư đấy. Bác có tin gì của chú chưa ạ?",
+        "enText": "The red one is for Uncle Tư. Have you heard from him?"
+      },
+      {
+        "speaker": "Bác Cả",
+        "text": "À… Coi chừng cái lạt cứa tay. Mà cháu xem xe mới của bác chưa?",
+        "enText": "Well… Mind that sharp tie. Have you seen my new bike?"
+      },
+      {
+        "speaker": "Ông Đồ",
+        "text": "Anh Thịnh ơi, tôi qua thu quỹ tu sửa đình đây.",
+        "enText": "Thịnh, I’m collecting for the communal hall repairs."
+      },
+      {
+        "speaker": "{player}",
+        "text": "Vừa nghe chữ “quỹ”, bác đã lấy tay áo lau mồ hôi. Trời lạnh thế này…",
+        "enText": "At the word “fund”, he wipes his brow. In this cold…"
+      }
+    ],
+    "24.porch": [
+      {
+        "speaker": "Lái buôn",
+        "text": "Đồng hồ này tôi lấy cả quả lắc. Mùng Bốn tôi cho xe đến chở, cụ nhé.",
+        "enText": "I’ll take the pendulum too. I’ll send a van on the fourth.",
+        "when": "Giữ để nghe từng câu ngoài hiên"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Hay là mình đợi thêm ít hôm nữa, ông nhỉ? Thằng Tư còn chưa về…",
+        "enText": "Could we wait a little longer? Tư still isn’t home…"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Tôi hẹn người ta rồi, bà ạ. Cứ để đồng hồ ở đấy cho hết ba ngày Tết.",
+        "enText": "I’ve given my word. We’ll keep the clock through the first three days of Tết."
+      }
+    ],
+    "24.byBike": [
+      {
+        "speaker": "Bạn",
+        "text": "Bác Cả vẫn đứng bên xe. Từ nãy tới giờ, bác cứ nhìn vào trong nhà…",
+        "enText": "Uncle’s still by his bike. He keeps looking back at the house…",
+        "when": "Máy quay chuyển về phía Bác Cả"
+      }
+    ]
+  },
+  "24 · Chiếc đồng hồ": {
+    "24.clock": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu đẩy nhẹ quả lắc giúp bà với. Khẽ thôi, nó chạy ngay ấy mà.",
+        "enText": "Give the pendulum a gentle push for me. That’s all it needs.",
+        "when": "Trước khi khởi động đồng hồ"
+      }
+    ],
+    "24.tick": [
+      {
+        "speaker": "Bạn",
+        "text": "Hồi bé cứ nghe đồng hồ điểm mười hai tiếng là mình chạy ra ôm chân ông. Mùng Bốn, chỗ này sẽ trống.",
+        "enText": "I used to run to Grandpa at the twelfth chime. On the fourth, this corner will be empty.",
+        "when": "Quả lắc đã chạy"
+      }
+    ],
+    "24.sparkler": [
+      {
+        "speaker": "Bạn",
+        "text": "Còn dư ít tiền đi chợ. Hay mua một cây pháo hoa để dành đêm giao thừa nhỉ?",
+        "enText": "I’ve got some market money left. Should I buy a sparkler for New Year’s Eve?",
+        "choices": [
+          {
+            "label": "Để dành tiền",
+            "enLabel": "Save the money",
+            "action": "save"
+          },
+          {
+            "label": "Mua pháo hoa nhỏ · 40.000đ",
+            "enLabel": "Buy a sparkler · 40,000₫",
+            "action": "buy"
+          }
+        ],
+        "when": "Còn ít nhất 40.000đ và chưa mua pháo"
+      }
+    ],
+    "24.hearth": [
+      {
+        "speaker": "Mẹ",
+        "text": "Con ra sân với bố đi. Để mẹ mang bánh ra, con xếp vào nồi nhé.",
+        "enText": "Go out to Dad. I’ll bring the cakes and you can put them in the pot."
+      }
+    ],
+    "24.memory": [
+      {
+        "speaker": "Bạn",
+        "text": "Bà ơi, đồng hồ chạy rồi. Sao bà cứ đứng đây thế ạ?",
+        "enText": "It’s ticking again, Grandma. What are you listening for?",
+        "when": "Hỏi Bà lần đầu sau khi đồng hồ chạy"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Bà nghe một tí thôi. Đêm nằm trong buồng, cứ nghe nó điểm giờ là bà biết ông còn thức hay đã ngủ.",
+        "enText": "Just listening. At night I can tell from the chimes whether your grandpa’s still awake."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Sao bà biết ạ?",
+        "enText": "How can you tell?"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Ông cháu hay đếm theo. Cứ bảo là đếm thầm, mà bà nằm bên này nghe rõ mồn một.",
+        "enText": "He counts along. Says he does it in his head, but I can hear every word."
+      }
+    ],
+    "24.potatoes": [
+      {
+        "speaker": "Bà",
+        "text": "Cháu ra với bố mẹ đi. Lát nữa bà mang khoai ra cho mà nướng.",
+        "enText": "Go join your parents. I’ll bring out some sweet potatoes to roast.",
+        "when": "Hỏi lại Bà trong cùng lần ở nhà"
+      }
+    ],
+    "24.chime": [
+      {
+        "speaker": "Ông",
+        "text": "Bà cháu quen nghe tiếng chuông ấy rồi. Mấy hôm nữa chắc bà khó ngủ đây.",
+        "enText": "Your grandma’s used to those chimes. She’ll have trouble sleeping without them."
+      }
+    ],
+    "24.coat": [
+      {
+        "speaker": "Bố",
+        "text": "Ra sân nhớ khoác thêm cái áo con nhé. Đêm ngồi lâu lạnh chân lắm.",
+        "enText": "Take a jacket out with you. It gets cold sitting out there all night."
+      }
+    ],
+    "24.red": [
+      {
+        "speaker": "Mẹ",
+        "text": "Cái bánh có dấu đỏ để riêng cho chú Tư, con nhớ nhé.",
+        "enText": "Remember to set the one with the red mark aside for Uncle Tư."
+      }
+    ]
+  },
+  "24 · Canh bánh đến sáng": {
+    "24.watch1": [
+      {
+        "speaker": "Bố",
+        "text": "Mới ngồi được một lúc đã ngáp rồi. Hay để bố trông cho?",
+        "enText": "Yawning already? Want me to take over?",
+        "when": "Đầu đêm"
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Con có buồn ngủ đâu. Khói bay vào mắt đấy chứ.",
+        "enText": "I’m wide awake. It’s the smoke in my eyes."
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Y hệt chú Tư. Năm nào cũng bảo khói cay mắt, quay đi quay lại đã thấy gối đầu lên bó củi rồi.",
+        "enText": "Just like Uncle Tư. He’d blame the smoke too. Next thing you knew, he was fast asleep on the firewood."
+      }
+    ],
+    "24.watch2": [
+      {
+        "speaker": "Bạn",
+        "text": "Thế những hôm chú ngủ quên, ai canh thay hả mẹ?",
+        "enText": "So who took over when he fell asleep?",
+        "when": "Giữa đêm"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Bố chứ ai. Mà cứ đến lúc vớt bánh là chú con tỉnh như sáo.",
+        "enText": "Me, of course. But the minute the cakes were ready, he’d be wide awake."
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Còn đòi vớt cái bánh chay của mình trước cơ.",
+        "enText": "And he’d insist we take his meatless one out first."
+      }
+    ],
+    "24.watch3": [
+      {
+        "speaker": "Bạn",
+        "text": "Bố ơi, hồi chiều con nghe người ta hẹn mùng Bốn đến chở đồng hồ đi. Ông bán thật ạ?",
+        "enText": "Dad, I heard someone’s coming for the clock on the fourth. Is Grandpa really selling it?",
+        "when": "Gần sáng"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Ừ. Ông dặn bố hôm ấy ở nhà phụ người ta khiêng.",
+        "enText": "Yes. He asked me to stay home that day to help carry it."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Thế sao bà lại bảo… chú còn chưa về?",
+        "enText": "Then why did Grandma say Uncle wasn’t home yet?"
+      },
+      {
+        "speaker": "Bố",
+        "text": "… Con đưa bố thanh củi kia với.",
+        "enText": "… Pass me that piece of wood, will you?"
+      }
+    ],
+    "24.dawn": [
+      {
+        "speaker": "Bạn",
+        "text": "Mẹ ơi, con tìm thấy cái có dấu đỏ rồi!",
+        "enText": "Mum, I found the one with the red mark!",
+        "when": "Đã vớt đủ bốn bánh"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Ừ, để riêng ra cho mẹ. Mấy cái kia mang vào cho bà ép nhé.",
+        "enText": "Set it aside for me. Take the others in to Grandma to press."
+      },
+      {
+        "speaker": "Bạn",
+        "text": "Để con mang. Bố chợp mắt đi, lần này con canh được đến sáng rồi nhé.",
+        "enText": "I will. Get some sleep, Dad. I made it all the way to morning this time."
+      }
+    ],
+    "24.press": [
+      {
+        "speaker": "Bà",
+        "text": "Đưa mấy cái bánh đây bà ép cho. Thức cả đêm rồi, cháu đi ngủ một giấc đi.",
+        "enText": "I’ll press the cakes. You’ve been up all night. Go get some sleep.",
+        "when": "Gặp Bà sau khi vớt bánh"
+      }
+    ],
+    "24.tired": [
+      {
+        "speaker": "{npc}",
+        "text": "Cả đêm có chợp mắt được tí nào không?",
+        "enText": "Did you get any sleep at all?",
+        "when": "Gặp người thân khác sau khi vớt bánh"
+      }
+    ]
+  },
+  "home · Trò chuyện khi làm việc nhà": {
+    "home.sip": [
+      {
+        "speaker": "{npc}",
+        "text": "Trà còn nóng đấy. Ngồi xuống uống một chén đi.",
+        "enText": "The tea’s still hot. Sit down and have a cup."
+      }
+    ],
+    "home.write": [
+      {
+        "speaker": "{npc}",
+        "text": "Mực còn ướt, coi chừng dây ra tay nhé.",
+        "enText": "Careful, the ink’s still wet."
+      }
+    ],
+    "home.betel": [
+      {
+        "speaker": "{npc}",
+        "text": "Cháu nhìn này, gấp thế này mới ra hình cánh phượng.",
+        "enText": "See how this fold makes a phoenix wing?"
+      }
+    ],
+    "home.read": [
+      {
+        "speaker": "{npc}",
+        "text": "Báo Xuân năm nay có mấy truyện hay lắm. Lát nữa đọc thử nhé.",
+        "enText": "There are some lovely stories in this year’s spring paper."
+      }
+    ],
+    "home.repair": [
+      {
+        "speaker": "{npc}",
+        "text": "Thử lại lần nữa xem sao nhé.",
+        "enText": "Let’s give it another try."
+      }
+    ],
+    "home.elders": [
+      {
+        "speaker": "{npc}",
+        "text": "Lại đây ngồi với ông bà một lát nào cháu.",
+        "enText": "Come sit with us for a bit."
+      }
+    ],
+    "home.parents": [
+      {
+        "speaker": "{npc}",
+        "text": "Có mệt thì nghỉ một lát đi con.",
+        "enText": "Take a break if you’re tired."
+      }
+    ],
+    "home.altar.grandpa": [
+      {
+        "speaker": "Bạn",
+        "text": "Ông ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.",
+        "enText": "Grandpa, may I politely step in to light incense for our ancestors?",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bạn"
+      },
+      {
+        "speaker": "Ông",
+        "text": "Ừ, cháu vào thắp hương đi, để ông nhường chỗ cho.",
+        "enText": "Of course, go right ahead — let me step aside for you."
+      }
+    ],
+    "home.altar.grandma": [
+      {
+        "speaker": "Bạn",
+        "text": "Bà ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.",
+        "enText": "Grandma, may I politely step in to light incense for our ancestors?",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bạn"
+      },
+      {
+        "speaker": "Bà",
+        "text": "Ừ, cháu vào thắp hương đi, để bà nhường chỗ cho.",
+        "enText": "Of course, go right ahead — let me step aside for you."
+      }
+    ],
+    "home.altar.dad": [
+      {
+        "speaker": "Bạn",
+        "text": "Bố ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.",
+        "enText": "Dad, may I politely step in to light incense for our ancestors?",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bạn"
+      },
+      {
+        "speaker": "Bố",
+        "text": "Ừ, con vào thắp hương đi, để bố nhường chỗ cho.",
+        "enText": "Sure, go right ahead — let me step aside for you."
+      }
+    ],
+    "home.altar.mom": [
+      {
+        "speaker": "Bạn",
+        "text": "Mẹ ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.",
+        "enText": "Mom, may I politely step in to light incense for our ancestors?",
+        "when": "Sau khi biếu quà, chưa thắp hương · Bạn"
+      },
+      {
+        "speaker": "Mẹ",
+        "text": "Ừ, con vào thắp hương đi, để mẹ nhường chỗ cho.",
+        "enText": "Sure, go right ahead — let me step aside for you."
+      }
+    ]
+  }
+}

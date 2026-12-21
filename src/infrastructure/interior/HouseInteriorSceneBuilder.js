@@ -1,4 +1,5 @@
-import { SOFA_HEIGHT, TABLE_HEIGHT } from "../../domain/TeaRoom.js";
+import { teaDecor, furniture } from "./CozyFurniture.js";
+import { SOFA_HEIGHT } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
 import { FoliagePropFactory } from "../FoliagePropFactory.js";
 import { HouseInteriorRoomsBuilder } from "./HouseInteriorRoomsBuilder.js";
@@ -75,13 +76,8 @@ export class HouseInteriorSceneBuilder {
     // Living room crimson rug, spacious wooden tea table (1.86x1.38), corner Tet treats, sofas & TV
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.5), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.9 }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.015, -0.6); scene.add(rug);
-    const table = new THREE.Mesh(new THREE.BoxGeometry(1.86, TABLE_HEIGHT, 1.38), wood); table.position.set(0, TABLE_HEIGHT / 2, -0.6); table.userData.solidCollider = true; scene.add(table);
-    const jamBox = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.08, 8), red); jamBox.position.set(-0.42, TABLE_HEIGHT + 0.04, -0.30); scene.add(jamBox);
-    const melon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshStandardMaterial({ color: 0x166534 })); melon.position.set(0.42, TABLE_HEIGHT + 0.14, -0.30); scene.add(melon);
-    for (const sx of [-1.68, 1.68]) {
-      const sofa = new THREE.Mesh(new THREE.BoxGeometry(0.68, SOFA_HEIGHT - 0.10, 1.85), wood); sofa.position.set(sx, (SOFA_HEIGHT - 0.10) / 2, -0.6); sofa.userData.solidCollider = true; sofa.userData.seatCollider = true; scene.add(sofa);
-      const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.10, 1.75), red); cushion.position.set(sx, SOFA_HEIGHT - 0.05, -0.6); scene.add(cushion);
-    }
+    teaDecor(scene);
+    for (const x of [-1.68,1.68]) furniture(scene,"sofa",x,-.6,.68,SOFA_HEIGHT,1.85,true);
     const tvController = LivingRoomTvFactory.build(scene, { wood, gold });
     LivingRoomPropsFactory.build(scene, { wood, gold, red });
 

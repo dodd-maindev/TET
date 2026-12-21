@@ -1,3 +1,4 @@
+import { readDialogue } from "../../domain/dialogue/scene.js";
 import { SinkWashActivity } from "./SinkWashActivity.js";
 import { WardrobeStorageActivity } from "./WardrobeStorageActivity.js";
 import { AltarIncenseActivity } from "./AltarIncenseActivity.js";
@@ -29,6 +30,7 @@ export class IndoorAmbientInteractionService {
       { id: "sink", x: 10.1, z: -2.4, r: 2.35, radius: 2.35, type: "sink", label: sinkLabel || i18n.pick("Mở vòi rửa tay", "Wash hands at kitchen sink") },
       !skipSofas && { id: "sofa-l", x: -1.55, z: -0.6, r: 2.0, radius: 2.0, type: "sit", seat: [-1.68, 0, -0.6], yaw: Math.PI / 2, box: [-2.02, -1.34, -1.53, 0.33], label: i18n.pick("Ngồi ghế salon uống trà", "Sit on living-room sofa") },
       !skipSofas && { id: "sofa-r", x: 1.55, z: -0.6, r: 2.0, radius: 2.0, type: "sit", seat: [1.68, 0, -0.60], yaw: -Math.PI / 2, box: [1.34, 2.02, -1.53, 0.33], label: i18n.pick("Ngồi ghế salon uống trà", "Sit on living-room sofa") },
+      { id: "dining-chair", x: 7.70, z: 3.10, r: 2.05, radius: 2.05, type: "sit", seat: [7.70, 0, 3.38], yaw: Math.PI, box: [5.95, 9.45, 0.48, 2.52], label: i18n.pick("Ngồi ghế bàn ăn", "Sit at the dining table") },
       { id: "desk", x: -6.4, z: 3.6, r: 2.0, radius: 2.0, type: "sit", seat: [-6.4, 0, 3.55], yaw: 0, box: [-6.66, -6.14, 3.28, 3.82], label: i18n.pick("Ngồi vào bàn học", "Sit at study desk") },
       { id: "wardrobe", x: -9.5, z: 1.8, r: 2.35, radius: 2.35, type: "wardrobe", label: i18n.pick("Mở tủ cất quần áo", "Open wardrobe & store clothes") },
       { id: "altar", x: 0.0, z: -4.25, r: 2.35, radius: 2.35, type: "altar", label: altarLabel || i18n.pick("Thắp hương tổ tiên", "Light incense for ancestors") },
@@ -44,12 +46,10 @@ export class IndoorAmbientInteractionService {
   }
 
   /** Builds warm chore-aware casual dialogue when chatting with an indoor family member. */
-  getChoreBanter(npc, playerName = "con") {
-    const chore = npc?.currentChoreLabel;
-    if (chore) {
-      return [{ speaker: npc.name, text: `${npc.name} ${chore} cho gọn gàng nhà cửa đón Tết đây ${playerName} ơi!`, enText: `Keeping everything tidy for Tet—I'm ${TetEntityLocaleHelper.localizeChore(chore)} right now!` }];
-    }
-    return [{ speaker: npc.name, text: "Chuẩn bị xong lễ Ông Công Ông Táo là thấy Tết đến sát bên rồi con nhỉ!", enText: "Once Kitchen Gods Day is ready, Tet truly feels right around the corner!" }];
+  getChoreBanter(npc) {
+    const key=["sip","write","betel","read","repair"].includes(npc.currentChoreAnim)
+      ? npc.currentChoreAnim : ["grandpa","grandma"].includes(npc.role)?"elders":"parents";
+    return readDialogue("home."+key,{npc:npc.name});
   }
 
   /** Executes a shared ambient spot interaction (sit, TV toggle, sink, wardrobe, or altar incense). */

@@ -1,6 +1,5 @@
 import { TABLE_HEIGHT } from "../../domain/TeaRoom.js";
 import * as THREE from "three";
-
 /**
  * Animates a dynamic parabolic tea stream from the teapot's spout tip to the target teacup's
  * rising meniscus surface, plus surface splash ripples and rising hot tea steam wisps.
@@ -12,7 +11,6 @@ export class TeaStreamEffect {
     this.s = new THREE.Vector3(); this.e = new THREE.Vector3(); this.c = new THREE.Vector3();
     this.p0 = new THREE.Vector3(); this.p1 = new THREE.Vector3(); this.tan = new THREE.Vector3();
     this.side = new THREE.Vector3(); this.bi = new THREE.Vector3(); this.up = new THREE.Vector3(0, 0, 1);
-
     this.positions = new Float32Array((this.segs + 1) * this.radial * 3);
     const idx = [];
     for (let i = 0; i < this.segs; i++) for (let j = 0; j < this.radial; j++) {
@@ -25,7 +23,6 @@ export class TeaStreamEffect {
     const mat = new THREE.MeshPhysicalMaterial({ color: 0xc2a442, roughness: 0.05, metalness: 0.02, clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(this.geometry, mat); this.mesh.visible = false; this.mesh.frustumCulled = false; parentGroup.add(this.mesh);
   }
-
   /** Creates a soft blurred radial puff texture for rising hot tea steam sprites. */
   static createSteamTexture() {
     const c = document.createElement("canvas"); c.width = 64; c.height = 64;
@@ -36,7 +33,6 @@ export class TeaStreamEffect {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }
-
   /** Evaluates a point along the quadratic Bezier stream curve into outVec. */
   evalCurve(t, out) {
     const omt = 1 - t;
@@ -46,13 +42,15 @@ export class TeaStreamEffect {
       omt * omt * this.s.z + 2 * omt * t * this.c.z + t * t * this.e.z
     );
   }
-
   /** Updates the parabolic tea arc vertices from spout tip down to the active cup's tea surface. */
   updateStream(spoutTip, cup, timeSec) {
     if (!cup) { this.mesh.visible = false; return; }
     this.mesh.visible = true;
     spoutTip.getWorldPosition(this.s);
     this.e.set(cup.x, TABLE_HEIGHT + 0.024 + cup.fill * 0.044, cup.z);
+    this.drawArc(timeSec, .0052);
+  }
+  drawArc(timeSec, radius) {
     this.c.set(
       THREE.MathUtils.lerp(this.s.x, this.e.x, 0.78),
       Math.max(this.s.y + 0.008, THREE.MathUtils.lerp(this.s.y, this.e.y, 0.18)),
@@ -61,12 +59,12 @@ export class TeaStreamEffect {
     const pos = this.positions;
     for (let i = 0; i <= this.segs; i++) {
       const t = i / this.segs;
-      this.evalCurve(t, this.p0); this.evalCurve(Math.min(1, t + 0.04), this.p1);
+      this.evalCurve(t, this.p0); this.evalCurve(t + 0.01, this.p1);
       this.tan.subVectors(this.p1, this.p0).normalize();
       this.side.crossVectors(this.tan, this.up);
       if (this.side.lengthSq() < 0.001) this.side.set(1, 0, 0);
       this.side.normalize(); this.bi.crossVectors(this.tan, this.side).normalize();
-      const r = 0.0052 * (1 - t * 0.34) * (1 + Math.sin(timeSec * 22 - t * 14) * 0.12);
+      const r = radius * (1 - t * 0.34) * (1 + Math.sin(timeSec * 22 - t * 14) * 0.12);
       for (let j = 0; j < this.radial; j++) {
         const ang = (j / this.radial) * Math.PI * 2, cs = Math.cos(ang) * r, sn = Math.sin(ang) * r;
         const k = (i * this.radial + j) * 3;
@@ -77,7 +75,6 @@ export class TeaStreamEffect {
     }
     this.geometry.attributes.position.needsUpdate = true; this.geometry.computeVertexNormals();
   }
-
   /** Animates surface ripples on the actively pouring cup and rising hot steam wisps on filled cups. */
   updateCupEffects(cups, activeCup, timeSec) {
     for (const c of cups) {

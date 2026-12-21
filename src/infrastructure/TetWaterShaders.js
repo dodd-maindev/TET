@@ -2,7 +2,7 @@
 import { WATER_DEPTH_GLSL } from "./water/WaterDepthProfile.js";
 
 export const WATER_COMMON_GLSL = `
-uniform float uTime, uShoreMax, uMaxDepth, uRampWidth, uSurfaceY, uFogDensity, uNightMix;
+uniform float uTime, uShoreMax, uMaxDepth, uRampWidth, uSurfaceY, uFogDensity, uFogNear, uFogFar, uNightMix;
 uniform vec2 uBoxMin, uBoxSize, uFlowDir; uniform sampler2D uShoreTex; uniform vec4 uRipples[8];
 uniform vec3 uFogColor; varying vec3 vWorldPos;
 float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }

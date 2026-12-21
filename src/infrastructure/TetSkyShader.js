@@ -87,6 +87,7 @@ void main() {
     sky = mix(sky, farCol, smoothstep(farH + 0.004, farH - 0.004, dir.y) * smoothstep(-0.05, -0.005, dir.y));
     float nearH = clamp(0.028 + 0.014 * sin(a * 5.0 + 1.8) + 0.008 * cos(a * 11.0 - 0.3), 0.012, 0.052);
     vec3 nearCol = mix(mix(vec3(0.052, 0.118, 0.044), vec3(0.075, 0.050, 0.032), sunW), vec3(0.002, 0.0038, 0.007), uNightMix);
+    nearCol = mix(uHorizonColor, nearCol, smoothstep(0.0, 0.055, max(dir.y, 0.0)) * 0.65 + 0.35);
     sky = mix(sky, nearCol, smoothstep(nearH + 0.003, nearH - 0.003, dir.y) * smoothstep(-0.05, -0.005, dir.y));
   }
   gl_FragColor = vec4(sky, 1.0);

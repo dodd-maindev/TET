@@ -41,7 +41,7 @@ export class MorningBreakfastActivity {
     });
 
     this.propGroup = new THREE.Group(); this.propGroup.visible = false;
-    this.paddle = new THREE.Group(); this.paddle.position.set(7.70, 0.85, 2.05);
+    this.paddle = new THREE.Group(); this.paddle.position.set(7.70, .89, 2.05);
     const wMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.52 }), xTex = Day23BreakfastTextureFactory.getXoiGacGrainTexture();
     const h = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.015, 0.19, 8), wMat); h.rotation.x = Math.PI / 2; h.position.z = 0.12;
     const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.040, 0.010, 12), wMat); blade.scale.set(1.0, 1, 1.35);
@@ -58,13 +58,13 @@ export class MorningBreakfastActivity {
     this.mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     this.raycaster.setFromCamera(this.mouse, this.camera);
     const hit = new THREE.Vector3();
-    if (this.raycaster.ray.intersectPlane(this.plane, hit)) this.paddle.position.set(Math.max(6.8, Math.min(8.6, hit.x)), 0.85, Math.max(1.1, Math.min(2.48, hit.z)));
+    if (this.raycaster.ray.intersectPlane(this.plane, hit)) this.paddle.position.set(Math.max(6.8, Math.min(8.6, hit.x)), .89, Math.max(1.1, Math.min(2.48, hit.z)));
   }
 
   /** Scoops Xoi Gac from center platter or serves one of the 4 porcelain bowls. */
   handleDown() {
     if (!this.isActive || this.isDone || !this.propGroup.visible) return;
-    const px = this.paddle.position.x, pz = this.paddle.position.z; this.paddle.position.y = 0.78;
+    const px = this.paddle.position.x, pz = this.paddle.position.z; this.paddle.position.y = .876;
     if (!this.hasScoop && Math.hypot(px - 7.70, pz - 1.80) < 0.34) {
       this.hasScoop = true; this.scoop.visible = true; tetSfx.play("xoi_scoop");
       this.hud.show(i18n.pick("🍚 Đã xúc xôi gấc — Click múc vào 5 bát trên bàn!", "🍚 Scooped Xoi Gac — Click each bowl to serve!"), (this.props.breakfastBowls.filter((b) => b.served).length / 5) * 100); return;
@@ -85,7 +85,7 @@ export class MorningBreakfastActivity {
       this.propGroup.visible = true; this.hud.show(i18n.pick("🍚 Click đĩa Xôi Gấc giữa bàn để múc rồi chia đều 5 bát (0/5)", "🍚 Click center Xoi Gac platter to scoop into 5 bowls (0/5)"), 0);
     }
     camera.position.lerp(this.camGoal, Math.min(1, dt * 3.8)); camera.lookAt(7.70, 0.92, 1.68);
-    this.paddle.position.y += (0.85 - this.paddle.position.y) * Math.min(1, dt * 12);
+    this.paddle.position.y += (.89 - this.paddle.position.y) * Math.min(1, dt * 12);
   }
 
   /** Cleans up paddle prop, smoothly stands up from chair, and dispatches daytime chores. */

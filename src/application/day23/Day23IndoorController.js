@@ -1,3 +1,4 @@
+import { readDialogue } from "../../domain/dialogue/scene.js";
 import { SOFA_HEIGHT, sofaSpot } from "../../domain/TeaRoom.js";
 import { day23State } from "../../domain/day23/Day23StateService.js";
 import { Day23SideQuestDialogues } from "../../domain/day23/Day23SideQuestDialogues.js";
@@ -92,7 +93,7 @@ export class Day23IndoorController {
       if (s.callFam) dialogue.startDialogue(Day23CompanionDialogues.getCallFamilyInsideLines(name), () => { s.npc.endConversation(); indoorNpcs.forEach((n) => n?.setSpecialHint(false)); day23State.familyCalledForCayNeu = true; day23State.emit(); Day23IndoorFamilyExitHelper.startWalkOut(indoorNpcs, hud); });
       else if (s.special) this.sideAct.playGiveGrandmaFlowers({ scene: interiorScene, playerCtrl, grandmaNpc: s.npc, vaseMesh: this.props?.grandmaVase, onDone: () => dialogue.startDialogue(Day23SideQuestDialogues.getGrandmaGiftReaction(name), () => { s.npc.endConversation(); s.npc.setSpecialHint(false); day23State.grandmaFlowerGiven = true; tetClockService.awardBonus("d23-grandma-flower", 1, "Hiếu thảo với Bà Nội", "Sweet gift for Grandma"); }) });
       else if (s.story) this.eveningAct.startGrandpaStory({ camera, playerCtrl, indoorNpcs, dialogue, hudBanner: hud, onComplete: () => s.npc.setSpecialHint(false) });
-      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? [{ speaker: "Mẹ", text: "Mẹ xách làn ra ngoài sân đợi sẵn đây, bố với ông bà ở nhà lo bếp núc, con ra nhanh hai mẹ con mình đi chợ kẻo trưa!", enText: "I'm heading outside with our baskets—come out soon so we beat the morning market rush!" }] : this.ambient.getChoreBanter(s.npc, name), () => s.npc.endConversation());
+      else dialogue.startDialogue(s.npc.role === "mom" && day23State.breakfastDone && !boughtAll ? readDialogue("23.leave") : this.ambient.getChoreBanter(s.npc, name), () => s.npc.endConversation());
     }
   }
 }

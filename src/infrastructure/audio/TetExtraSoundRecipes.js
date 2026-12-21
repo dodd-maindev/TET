@@ -8,7 +8,16 @@ export class TetExtraSoundRecipes {
   /** Dispatches extended SFX sound recipes onto the destination audio bus with zero air hiss. */
   static play(ctx, dest, id, v, pan = 0) {
     const p = 0.92 + Math.random() * 0.16;
-    if (id === "step_tile") { S.tap(ctx, { f0: 460 * p, dur: 0.018, gain: 0.14 * v, dest, pan }); S.tap(ctx, { f0: 190 * p, dur: 0.022, gain: 0.16 * v, dest, pan }); }
+    if (id === "banyan_ceramic_impact") {
+      S.thudNoise(ctx, { filterType: "bandpass", f0: 2600, q: .75, dur: .075, gain: .46 * v, dest, pan });
+      S.tap(ctx, { f0: 390, dur: .102, gain: .25 * v, dest, pan });
+      for (const [f0, dur, gain] of [[1325, .31, .24], [2170, .23, .20], [3430, .17, .14]]) {
+        S.tap(ctx, { f0, dur, gain: gain * v, dest, pan });
+      }
+      S.tap(ctx, { f0: 1980, dur: .16, gain: .14 * v, delay: .093, dest, pan });
+      S.thudNoise(ctx, { filterType: "highpass", f0: 2200, dur: .056, gain: .175 * v, delay: .11, dest, pan });
+    }
+    else if (id === "step_tile") { S.tap(ctx, { f0: 460 * p, dur: 0.018, gain: 0.14 * v, dest, pan }); S.tap(ctx, { f0: 190 * p, dur: 0.022, gain: 0.16 * v, dest, pan }); }
     else if (id === "step_brick") { S.tap(ctx, { f0: 132 * p, dur: 0.024, gain: 0.20 * v, dest, pan }); S.tap(ctx, { f0: 290 * p, dur: 0.016, gain: 0.10 * v, dest, pan }); }
     else if (id === "step_grass") { S.tap(ctx, { f0: 105 * p, dur: 0.022, gain: 0.13 * v, dest, pan }); S.tap(ctx, { f0: 240 * p, dur: 0.018, gain: 0.07 * v, delay: 0.012, dest, pan }); }
     else if (id === "step_wood" || id === "boat_step") { S.tap(ctx, { f0: 185 * p, dur: 0.036, gain: 0.24 * v, dest, pan }); S.tap(ctx, { f0: 310 * p, dur: 0.024, gain: 0.12 * v, dest, pan }); }

@@ -73,6 +73,10 @@ export class NpcCharacterAgent {
   triggerReunionGreeting() { if (this.state === "busy") this.state = "greeting"; }
   /** Commands the NPC to walk along obstacle-free waypoints and equip task meta only on arrival. */
   assignTask(x, z, yaw, seatOnArrive = false, via = [], seatHeight = 0.46, meta = null) {
+    // A task may interrupt the last step onto a seat before isSeated is set.
+    if (this.interiorNavigation?.routes.get(this)?.docking && !this.isSeated) {
+      this.departureYaw = this.taskYaw;
+    }
     this.pendingSeat = null; this.riseTime = this.isSeated ? 0.38 : 0;
     this.standFromTable(); this.currentChoreLabel = ""; this.currentChoreAnim = "idle"; this.setChoreProp("none");
     this.workHeight = meta?.workHeight;

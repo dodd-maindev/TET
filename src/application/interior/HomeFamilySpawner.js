@@ -1,7 +1,6 @@
 import { SOFA_HEIGHT } from "../../domain/TeaRoom.js";
 import { FamilyRoutineSchedule } from "../../domain/FamilyRoutineSchedule.js";
 import { NpcCharacterAgent } from "../npc/NpcCharacterAgent.js";
-import { Day22FamilyDialogue } from "../../domain/day22/Day22FamilyDialogue.js";
 
 /**
  * Spawns Mom, Dad, Grandma, and Grandpa inside Character Home and choreographs a natural staggered welcome.
@@ -27,32 +26,6 @@ export class HomeFamilySpawner {
     const dad = new NpcCharacterAgent({ id: "dad-in", name: "Bố", role: "dad", propType: "tool", homePos: [2.45, 0, -4.15], greetPos: [0.72, 0, 1.95], avatar: "cozy-family", scene: interiorScene });
     dad.group.rotation.y = Math.PI; dad.currentChoreAnim = "repair"; dad.currentChoreLabel = "đang kiểm tra đầu thu TV VTV3";
     return [mom, grandma, grandpa, dad];
-  }
-
-  /** Natural staggered reunion: Grandma notices first, stands up & calls everyone, then Grandpa/Dad/Mom walk over. */
-  static playFirstWelcome(indoorNpcs, playerName, dialogue, onFinish = null) {
-    const [mom, grandma, grandpa, dad] = indoorNpcs;
-    setTimeout(() => {
-      if (!indoorNpcs.every((n) => n?.group?.parent)) return;
-      // 1. Grandma spots the player from the living-room sofa, stands up and walks out to greet first
-      grandma?.assignTask(-0.72, 1.95, 0.29, false, [[1.12, grandma.group.position.z], [1.12, 0.95], [0.0, 1.25]]);
-    }, 650);
-    setTimeout(() => {
-      if (!indoorNpcs.every((n) => n?.group?.parent)) return;
-      // 2. Grandpa & Dad step forward to mirror the left/right inner & outer arc before Mom arrives
-      grandpa?.assignTask(-1.42, 2.30, 0.59, false, [[-1.12, grandpa.group.position.z], [-1.12, 1.10]]);
-      dad?.assignTask(0.72, 1.95, -0.29, false, [[2.55, -2.15], [2.55, 1.05]]);
-    }, 1200);
-    setTimeout(() => {
-      if (!indoorNpcs.every((n) => n?.group?.parent)) return;
-      // 3. Mom arrives from the kitchen onto the right outer arc as the reunion dialogue opens
-      mom?.assignTask(1.42, 2.30, -0.59, false, [[5.45, -1.55], [4.20, 0.65], [2.60, 1.45]]);
-      dialogue.startDialogue(Day22FamilyDialogue.getFirstEntryWelcome(playerName), () => {
-        indoorNpcs.forEach((n) => n.setTalking(false));
-        grandma?.setSpecialHint(true);
-        onFinish?.();
-      });
-    }, 1850);
   }
 
   /** Sends Mom to bustle over to the sink with dirty dishes (golden "..." hint), and family to relax. */

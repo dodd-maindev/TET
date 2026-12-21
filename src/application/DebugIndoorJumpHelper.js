@@ -1,3 +1,4 @@
+import { day24 } from "../domain/day24/Day24.js";
 import { day23State } from "../domain/day23/Day23StateService.js";
 import { tetClockService } from "./TetClockAndFireworkService.js";
 
@@ -6,6 +7,17 @@ import { tetClockService } from "./TetClockAndFireworkService.js";
  * and the evening bedtime keepsake cutscene without replaying preceding chapters.
  */
 export class DebugIndoorJumpHelper {
+  static jumpToDay24(c) {
+    return DebugIndoorJumpHelper.enterHomeChapter(c,{
+      title:"Sáng 24 Tháng Chạp",subtitle:"Ngỗng Tướng Quân",isNight:false,
+      setupState(){
+        day23State.marketCash=140000;
+        day24.begin();
+        c.application.questManager.completeQuest("d23-evening-rest");
+        tetClockService.startNewDay(450);
+      }
+    });
+  }
   /** Bootstraps world, syncs Day 23 state, enters Character Home, and positions the player. */
   static async enterHomeChapter(context, { title, subtitle, isNight, setupState, afterEnter }) {
     const { application, introController, ensureVillageReady, loadingScreen, minimap, cinemaHud, tetHud, villageMusic, viewportGuard, FullscreenService } = context;

@@ -16,6 +16,21 @@
   pointer-events: none;
 }
 .interact-prompt.hidden { display: none; }
+.banyan-road-caption {
+  position: fixed;
+  bottom: clamp(124px, 19vh, 175px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(32rem, 85vw);
+  padding: .45rem .85rem;
+  border-radius: .5rem;
+  background: rgba(24, 10, 10, .86);
+  color: #fff5d7;
+  font-size: clamp(12px, 2.6vw, 15px);
+  text-align: center;
+  pointer-events: none;
+  z-index: 34;
+}
 .door-prompt-button {
   position: fixed; bottom: 138px; left: 50%; transform: translateX(-50%);
   padding: 9px 20px; border-radius: 999px; background: linear-gradient(135deg, rgba(153, 27, 27, 0.94), rgba(180, 83, 9, 0.92));

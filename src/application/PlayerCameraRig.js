@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ThirdPersonCameraFeelHelper } from "./ThirdPersonCameraFeelHelper.js";
 
 /**
  * Third-Person Pointer-Lock camera rig with mouse-wheel zoom and Hold-V full-village overview.
@@ -22,13 +23,15 @@ export class PlayerCameraRig {
     this.outdoorCameraCollider = null;
     this.indoorCameraCollider = null;
     this.raycaster = new THREE.Raycaster();
+    this.feel = new ThirdPersonCameraFeelHelper();
+    this.smoothedPivotY = null;
     this.allowPointerLock = true;
     this.isInputLocked = false;
     this.pendingAutoLock = false;
     this.overviewPos = new THREE.Vector3(-8, 86, -112);
     this.overviewLook = new THREE.Vector3(0, 1, 0);
     this._pivot = new THREE.Vector3(); this._dir = new THREE.Vector3(); this._negDir = new THREE.Vector3();
-    this._desiredPos = new THREE.Vector3(); this._armVec = new THREE.Vector3();
+    this._desiredPos = new THREE.Vector3(); this._armVec = new THREE.Vector3(); this._shoulder = new THREE.Vector3();
     this._thirdPos = new THREE.Vector3(); this._thirdLook = new THREE.Vector3(); this._look = new THREE.Vector3();
     this._moveFwd = new THREE.Vector3(); this._moveRight = new THREE.Vector3(); this._moveOut = new THREE.Vector3();
     this._euler = new THREE.Euler(0, 0, 0, "YXZ");
@@ -55,8 +58,9 @@ export class PlayerCameraRig {
     });
     window.addEventListener("mousemove", (e) => {
       if (this.mode === "free" || this.isInputLocked || document.pointerLockElement !== dom) return;
-      this.yaw -= e.movementX * 0.0024;
-      this.pitch = Math.max(-1.05, Math.min(0.65, this.pitch - e.movementY * 0.0022));
+      const sens = ThirdPersonCameraFeelHelper.getSensitivity();
+      this.yaw -= e.movementX * 0.0024 * sens;
+      this.pitch = Math.max(-1.05, Math.min(0.65, this.pitch - e.movementY * 0.0022 * sens));
     });
     window.addEventListener("wheel", (e) => {
       if (this.mode !== "third" || this.isHoldingOverview || this.isInputLocked) return;
@@ -87,10 +91,11 @@ export class PlayerCameraRig {
 
   /** Sets active camera mode ("third" or "free" for minimap pin inspection). */
   setMode(mode, vrmScene) {
+    if (this.mode === "free" && mode === "third") this.feel.beginReturnBlend(this.camera, this.environment.controls.target);
     this.mode = mode;
     this.environment.controls.enabled = mode === "free";
     if (mode === "free" && document.pointerLockElement) document.exitPointerLock?.();
-    if (vrmScene) vrmScene.visible = true;
+    this.feel.resetFade(vrmScene);
   }
 
   /** Toggles smooth bird's-eye full-village overview while the user holds the V key. */
@@ -107,16 +112,18 @@ export class PlayerCameraRig {
     return this._moveOut.copy(this._moveFwd).multiplyScalar(fwd).addScaledVector(this._moveRight, strafe);
   }
 
-  /** Smoothly updates Third-Person zoom orbit and Hold-V village overview interpolation. */
-  update(playerPos, _speed, dt, vrmScene) {
-    if (vrmScene) vrmScene.visible = true;
-    if (this.mode === "free") return;
+  /** Smoothly updates Third-Person zoom orbit, shoulder framing, sprint FOV, near fade, and Hold-V overview. */
+  update(playerPos, speed, dt, vrmScene) {
+    if (this.mode === "free") { if (vrmScene) this.feel.resetFade(vrmScene); return; }
 
-    this.currentDistance += (this.targetDistance - this.currentDistance) * Math.min(1, dt * 10);
+    this.currentDistance += (this.targetDistance - this.currentDistance) * (1 - Math.exp(-dt * 10));
     const targetBlend = this.isHoldingOverview ? 1 : 0;
-    this.overviewBlend += (targetBlend - this.overviewBlend) * Math.min(1, dt * 6.5);
+    this.overviewBlend += (targetBlend - this.overviewBlend) * (1 - Math.exp(-dt * 6.5));
+    const targetPivotY = playerPos.y + 1.38;
+    if (this.smoothedPivotY === null || Math.abs(targetPivotY - this.smoothedPivotY) > 2.5) this.smoothedPivotY = targetPivotY;
+    else this.smoothedPivotY += (targetPivotY - this.smoothedPivotY) * (1 - Math.exp(-dt * 14));
 
-    const pivot = this._pivot.set(playerPos.x, playerPos.y + 1.38, playerPos.z);
+    const pivot = this._pivot.set(playerPos.x, this.smoothedPivotY, playerPos.z);
     const dir = this._dir.set(0, 0, -1).applyEuler(this._euler.set(this.pitch, this.yaw, 0, "YXZ"));
     const negDir = this._negDir.copy(dir).negate();
     this._desiredPos.copy(pivot).addScaledVector(negDir, this.currentDistance);
@@ -135,21 +142,27 @@ export class PlayerCameraRig {
     } else if (!this.roomBounds && this.outdoorCameraCollider && this.overviewBlend < 0.08) {
       allowedDist = this.outdoorCameraCollider.resolveRayDistance(pivot, armDir, armLen, 0.58);
     }
+    const pullRate = allowedDist < this.effectiveDistance ? 24 : 6.5;
+    this.effectiveDistance += (allowedDist - this.effectiveDistance) * (1 - Math.exp(-dt * pullRate));
     this.effectiveDistance = Math.min(this.effectiveDistance, armLen);
-    if (allowedDist < this.effectiveDistance) this.effectiveDistance = allowedDist;
-    else this.effectiveDistance += (allowedDist - this.effectiveDistance) * Math.min(1, dt * 6.0);
-    const thirdPos = this._thirdPos.copy(pivot).addScaledVector(armDir, this.effectiveDistance);
+    const armRatio = this.effectiveDistance / Math.max(0.001, this.currentDistance);
+    const shoulder = this.feel.computeShoulderOffset(this.yaw, this.effectiveDistance, this.roomBounds ? armRatio * 0.55 : armRatio, this.overviewBlend, this._shoulder);
+    const thirdPos = this._thirdPos.copy(pivot).add(shoulder).addScaledVector(armDir, this.effectiveDistance);
     thirdPos.y = Math.max(playerPos.y + 0.45, thirdPos.y);
     if (this.roomBounds) {
       thirdPos.x = Math.max(this.roomBounds.minX, Math.min(this.roomBounds.maxX, thirdPos.x));
       thirdPos.z = Math.max(this.roomBounds.minZ, Math.min(this.roomBounds.maxZ, thirdPos.z));
       thirdPos.y = Math.min(this.roomBounds.maxY, thirdPos.y);
     }
-    const thirdLook = this._thirdLook.copy(pivot).addScaledVector(dir, 5);
+    const thirdLook = this._thirdLook.copy(pivot).add(shoulder).addScaledVector(dir, 5);
+    this.feel.updateNearFade(vrmScene, this.effectiveDistance);
+    this.feel.updateSprintFov(this.camera, speed, this.isHoldingOverview, dt);
     const b = this.overviewBlend;
     if (b < 0.002) {
-      this.camera.position.copy(thirdPos); this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
-      this.environment.controls.target.copy(thirdLook);
+      if (!this.feel.applyReturnBlend(this.camera, this.environment.controls.target, thirdPos, thirdLook, dt)) {
+        this.camera.position.copy(thirdPos); this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+        this.environment.controls.target.copy(thirdLook);
+      }
     } else {
       this.camera.position.lerpVectors(thirdPos, this.overviewPos, b);
       this._look.lerpVectors(thirdLook, this.overviewLook, b);

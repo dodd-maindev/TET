@@ -1,3 +1,4 @@
+import { quests24 } from "./day24/Day24.js";
 import { i18n } from "../infrastructure/i18n/LocalizationService.js";
 import { Day23QuestCatalog } from "./day23/Day23QuestCatalog.js";
 
@@ -54,6 +55,7 @@ export class QuestDefinition {
         target: { x: 0, z: -0.5 }, autoCompleteRadius: 0,
       },
       ...Day23QuestCatalog.getQuests(),
+      ...quests24(),
     ];
   }
 }

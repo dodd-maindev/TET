@@ -69,6 +69,11 @@ class TetSoundEffectService {
   dispatchSound(ctx, dest, id, v, pan = 0) {
     if (id === "ui_click") { S.tap(ctx, { f0: 720, f1: 880, dur: 0.032, gain: 0.14 * v, dest, pan }); }
     else if (id === "ui_choice") { S.pentatonicChime(ctx, [523.25, 659.25], 0.045, 0.16, 0.15 * v, dest, pan); }
+    else if (id === "banyan_bell") { S.pentatonicChime(ctx, [1734, 1420, 1734], .09, .25, .09 * v, dest, pan); }
+    else if (id === "banyan_whistle") {
+      const notes = [784, 880, 988, 880, 784, 659, 784, 659, 587];
+      notes.forEach((f0, i) => S.tone(ctx, { f0, f1: f0 * .99, dur: .12, gain: .10 * v, delay: i * .145, dest, pan }));
+    }
     else if (id === "quest_done") { S.pentatonicChime(ctx, [523.25, 659.25, 783.99, 1046.5], 0.075, 0.36, 0.18 * v, dest, pan); }
     else if (id === "door_open" || id === "wardrobe_open") { S.tap(ctx, { f0: 240, dur: 0.038, gain: 0.18 * v, dest, pan }); S.tap(ctx, { f0: 340, dur: 0.032, gain: 0.14 * v, delay: 0.055, dest, pan }); }
     else if (id === "door_close") { S.tap(ctx, { f0: 210, dur: 0.042, gain: 0.20 * v, dest, pan }); S.tap(ctx, { f0: 150, dur: 0.035, gain: 0.15 * v, delay: 0.025, dest, pan }); }

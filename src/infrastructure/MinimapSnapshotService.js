@@ -1,3 +1,4 @@
+import {mapExtent} from "../domain/day24/Cemetery.js";
 import * as THREE from "three";
 
 /**
@@ -12,7 +13,7 @@ export class MinimapSnapshotService {
    * @param {number} size
    * @returns {HTMLCanvasElement}
    */
-  static captureTopDownCanvas(renderer, scene, worldExtent = 84, size = 256) {
+  static captureTopDownCanvas(renderer, scene, worldExtent = mapExtent, size = 256) {
     const orthoCam = new THREE.OrthographicCamera(
       -worldExtent, worldExtent, worldExtent, -worldExtent, 1, 300
     );

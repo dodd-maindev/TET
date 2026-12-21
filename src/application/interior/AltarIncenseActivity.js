@@ -1,3 +1,4 @@
+import { readDialogue } from "../../domain/dialogue/scene.js";
 import * as THREE from "three";
 import { ALTAR_COORDS } from "../../infrastructure/interior/AncestralAltarBuilder.js";
 import { VrmRitualPoseLibrary } from "../../infrastructure/day23/VrmRitualPoseLibrary.js";
@@ -5,7 +6,8 @@ import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 import { ActivityReservationHelper } from "../physics/ActivityReservationHelper.js";
 
-const PALM_POS = new THREE.Vector3(), CENSER_POS = new THREE.Vector3(...ALTAR_COORDS.INCENSE_TOP);
+const PALM_POS = new THREE.Vector3(), CENSER_POS = new THREE.Vector3(...ALTAR_COORDS.INCENSE_TOP), ALTAR_CAM_POS = new THREE.Vector3(-1.55, 1.88, -2.95), ALTAR_DIR = new THREE.Vector3();
+const disposeGroup = (g) => g?.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); });
 const FINGERS = ["Index", "Middle", "Ring", "Little"];
 const sm = (x) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); }, mix = (a, b, t) => a + (b - a) * t;
 
@@ -41,26 +43,15 @@ export class AltarIncenseActivity {
   /** Returns polite permission and warm step-aside lines tailored to the occupant's family role. */
   getYieldLines(npc) {
     const role = npc?.role || "grandpa";
-    const askMap = {
-      grandpa: ["Ông ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.", "Grandpa, may I politely step in to light incense for our ancestors?"],
-      grandma: ["Bà ơi, cháu xin phép vào thắp nén hương cho tổ tiên ạ.", "Grandma, may I politely step in to light incense for our ancestors?"],
-      dad: ["Bố ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.", "Dad, may I politely step in to light incense for our ancestors?"],
-      mom: ["Mẹ ơi, con xin phép vào thắp nén hương cho tổ tiên ạ.", "Mom, may I politely step in to light incense for our ancestors?"],
-    };
-    const replyMap = {
-      grandpa: ["Ừ, cháu vào thắp hương đi, để ông nhường chỗ cho.", "Of course, go right ahead — let me step aside for you."],
-      grandma: ["Ừ, cháu vào thắp hương đi, để bà nhường chỗ cho.", "Of course, go right ahead — let me step aside for you."],
-      dad: ["Ừ, con vào thắp hương đi, để bố nhường chỗ cho.", "Sure, go right ahead — let me step aside for you."],
-      mom: ["Ừ, con vào thắp hương đi, để mẹ nhường chỗ cho.", "Sure, go right ahead — let me step aside for you."],
-    };
-    return { ask: i18n.pick(...(askMap[role] || askMap.grandpa)), reply: i18n.pick(...(replyMap[role] || replyMap.grandpa)) };
+    const [ask,reply]=readDialogue("home.altar."+role);
+    return {ask:i18n.pick(ask.text,ask.enText),reply:i18n.pick(reply.text,reply.enText)};
   }
 
   /** Advances the polite ask-and-wait sequence before walking up to the altar. */
   updateWaitYield(dt) {
     const npc = this.yieldNpc, vrm = this.playerCtrl.vrm, pos = vrm.scene.position;
     if (!npc) { this.phase = "approach"; this.playerCtrl.animState?.playClip("Walk", false, 0.9); return; }
-    this.playerCtrl.turnToward(new THREE.Vector3(npc.group.position.x - pos.x, 0, npc.group.position.z - pos.z), 8, dt);
+    this.playerCtrl.turnToward(ALTAR_DIR.set(npc.group.position.x - pos.x, 0, npc.group.position.z - pos.z), 8, dt);
     this.playerCtrl.animState?.update(dt, 0, false);
     this.yieldElapsed += dt;
     if (!this.yieldDispatched && this.yieldElapsed >= 1.2) {
@@ -106,15 +97,15 @@ export class AltarIncenseActivity {
   update(dt, camera) {
     if (!this.isActive) return;
     const vrm = this.playerCtrl.vrm, pos = vrm.scene.position, standZ = ALTAR_COORDS.BOW_STAND_Z;
-    camera.position.lerp(new THREE.Vector3(-1.55, 1.88, -2.95), Math.min(1, dt * 3.2)); camera.lookAt(0, 1.44, -5.22);
+    camera.position.lerp(ALTAR_CAM_POS, Math.min(1, dt * 3.2)); camera.lookAt(0, 1.44, -5.22);
     if (this.phase === "wait_yield") { this.updateWaitYield(dt); return; }
     if (this.phase === "approach") {
       const dx = 0 - pos.x, dz = standZ - pos.z, dist = Math.hypot(dx, dz);
-      if (dist > 0.06) { const s = Math.min(dist, 1.85 * dt); pos.x += (dx / dist) * s; pos.z += (dz / dist) * s; pos.y = 0; this.playerCtrl.turnToward(new THREE.Vector3(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.75, false); return; }
+      if (dist > 0.06) { const s = Math.min(dist, 1.85 * dt); pos.x += (dx / dist) * s; pos.z += (dz / dist) * s; pos.y = 0; this.playerCtrl.turnToward(ALTAR_DIR.set(dx, 0, dz), 12, dt); this.playerCtrl.animState?.update(dt, 1.75, false); return; }
       const diff = Math.atan2(Math.sin(Math.PI - vrm.scene.rotation.y), Math.cos(Math.PI - vrm.scene.rotation.y));
       if (Math.abs(diff) > 0.07) { vrm.scene.rotation.y += diff * Math.min(1, dt * 12); this.playerCtrl.animState?.update(dt, 0, false); return; }
       vrm.scene.rotation.set(0, Math.PI, 0); this.playerCtrl.animState?.playClip("Idle", false, 1.0); this.playerCtrl.animState?.mixer.update(0.2);
-      if (this.lastPlantedBundle) { this.scene?.remove(this.lastPlantedBundle); this.lastPlantedBundle = null; }
+      if (this.lastPlantedBundle) { this.scene?.remove(this.lastPlantedBundle); disposeGroup(this.lastPlantedBundle); this.lastPlantedBundle = null; }
       this.incenseBundle = this.createIncenseBundle(); this.scene.add(this.incenseBundle); this.phase = "ritual"; this.elapsed = 0; return;
     }
 

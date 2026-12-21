@@ -4,7 +4,7 @@ import { CountrysideHorizonBuilder } from "./CountrysideHorizonBuilder.js";
 const PADDY_TONES = ["#64963c", "#588735", "#74a146"];
 const PADDY_SPECS = [
   [-64, -141, 48, 42, 0], [-25, -141, 30, 42, 1], [25, -141, 38, 42, 2], [67, -141, 46, 42, 0],
-  [-64, -98, 48, 44, 2], [-25, -98, 30, 44, 0], [25, -98, 38, 44, 1], [67, -98, 46, 44, 2],
+  [-64, -109, 48, 22, 2], [-77.5, -87, 21, 22, 2], [-46.5, -87, 13, 22, 1], [-25, -98, 30, 44, 0], [25, -98, 38, 44, 1], [67, -98, 46, 44, 2],
   [-17, -120, 18, 86, 1], [9, -120, 18, 86, 0],
   [-125, -127, 74, 70, 1], [-125, -63, 74, 58, 0], [-125, -6, 74, 56, 2],
   [-125, 50, 74, 56, 1], [-125, 118, 74, 80, 0],
@@ -50,7 +50,36 @@ export class VillageCountrysideBackdropBuilder {
       crop.position.set(cx, 0.065, cz); crop.receiveShadow = true; crop.userData.noCollide = true;
       grp.add(bund, crop);
     }
+    addRiceRows(grp);
     scene.add(grp);
     CountrysideHorizonBuilder.build(scene);
   }
+}
+
+// Sparse raised blades on the three field edges seen from the cemetery lane.
+function addRiceRows(group){
+  const vertices=[],colors=[];
+  for(let i=0;i<7;i++){
+    const a=i*2.4,x=Math.cos(a)*.13,z=Math.sin(a)*.13;
+    vertices.push(-z*.19,0,x*.19,z*.19,0,-x*.19,x,.22+.12*Math.sin(i*4),z);
+    colors.push(.069,.16,.019,.065,.14,.02,.41,.60,.07);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const positions=[];
+  for(let j=0;j<13;j++){
+    for(let i=0;i<59;i++){
+      positions.push([-68-j*.34,-77-i*.33],[-52+j*.34,-77-i*.33]);
+    }
+    for(let i=0;i<54;i++)positions.push([-69+i*.34,-99-j*.34]);
+  }
+  const rice=new THREE.InstancedMesh(g,mat,positions.length),matrix=new THREE.Matrix4();
+  positions.forEach(([x,z],i)=>{
+    matrix.makeRotationY(i*1.83).setPosition(x,.127,z);
+    rice.setMatrixAt(i,matrix);
+  });
+  rice.userData.noBatch=rice.userData.noCollide=rice.userData.noCastShadow=true;
+  group.add(rice);
 }

@@ -1,13 +1,14 @@
+import {mapExtent} from "../domain/day24/Cemetery.js";
 /**
  * Renders the real 3D top-down orthographic snapshot with sleek clickable pins and camera radar.
  */
 export class MinimapRenderer {
-  /** Initializes the renderer for a square minimap canvas covering world bounds [-84, 84]. */
+  /** Initializes the renderer for a square minimap canvas covering the playable area. */
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.size = canvas.width;
-    this.worldExtent = 84;
+    this.worldExtent = mapExtent;
     this.backdropCanvas = null;
   }
 

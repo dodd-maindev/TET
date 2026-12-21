@@ -1,5 +1,9 @@
+import { findPassingPocket, stepPassingPocket } from "./InteriorRightOfWay.js";
+import { sweptInteriorClear } from "./InteriorSweptClearance.js";
+import { findGroundRoute } from "../npc/GroundRoutePlanner.js";
 import { Vector3, Box3 } from "three";
 import { NpcSmoothLocomotionHelper } from "../npc/NpcSmoothLocomotionHelper.js";
+import { interiorBodies, crowdBlocks, needsDetour, stationaryAhead } from "./InteriorCrowdObstacles.js";
 
 // Static furniture shares its bounds with movement and pathfinding.
 // Seated contacts may exempt only their supporting seat, never walls.
@@ -22,7 +26,8 @@ export class InteriorNavigation {
     this.boxes = cols.map(c => {
       const b = c.isCircle ? new Box3(new Vector3(c.cx-c.circleRadius,0,c.cz-c.circleRadius),new Vector3(c.cx+c.circleRadius,2,c.cz+c.circleRadius))
         : c.localBox.clone().applyMatrix4(c.matrixWorld);
-      return { box: b, seat: c.mesh?.userData.seatCollider };
+      const circle = c.isCircle ? { x: c.cx, z: c.cz, r: c.circleRadius } : null;
+      return { box: b, circle, seat: c.mesh?.userData.seatCollider };
     });
     this.routes = new WeakMap();
   }
@@ -41,84 +46,34 @@ export class InteriorNavigation {
     });
   }
   line(a,b,r=.20,ignore=null) {
-    const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.035));
-    for(let i=1;i<=n;i++)if(!this.clear(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,r,ignore))return false;
-    return true;
+    this.syncBoxes();
+    if (b.x < -10.85+r || b.x > 10.85-r || b.z < -6.1+r || b.z > 6.1-r) return false;
+    return sweptInteriorClear(this.boxes, a, b, r, ignore);
   }
   lineFree(a,b,r=.20,ignore=null,owner=null) {
+    if (!this.line(a,b,r,ignore)) return false;
+    const bodies = owner ? interiorBodies(this, owner, r) : [];
     const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.035));
-    for(let i=1;i<=n;i++){const px=a.x+(b.x-a.x)*i/n,pz=a.z+(b.z-a.z)*i/n;if(!this.clear(px,pz,r,ignore)||(owner&&this.blocked(px,pz,owner,r)))return false;}
+    for(let i=1;i<=n;i++){const px=a.x+(b.x-a.x)*i/n,pz=a.z+(b.z-a.z)*i/n;if(crowdBlocks(bodies,px,pz,a))return false;}
     return true;
   }
-  escapeBlocked(pos,dirX,dirZ,step,r,ignore,owner) {
-    const axes=Math.abs(dirX)>=Math.abs(dirZ)?[[Math.sign(dirX),0,dirX],[0,Math.sign(dirZ),dirZ]]:[[0,Math.sign(dirZ),dirZ],[Math.sign(dirX),0,dirX]];
-    for(const [ax,az,mag] of axes)if(Math.abs(mag)>.15){
-      const nx=pos.x+ax*step,nz=pos.z+az*step;
-      if(this.clear(nx,nz,r,ignore)&&!this.blocked(nx,nz,owner,r))return {x:nx,z:nz,dx:ax,dz:az};
-    }
-    for(const deg of [45,-45,85,-85,120,-120]){
-      const rad=deg*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),ex=dirX*c-dirZ*s,ez=dirX*s+dirZ*c;
-      const nx=pos.x+ex*step,nz=pos.z+ez*step;
-      if(this.clear(nx,nz,r,ignore)&&!this.blocked(nx,nz,owner,r))return {x:nx,z:nz,dx:ex,dz:ez};
-    }
-    return null;
-  }
-  replanAroundBodies(pos,goal,owner,r,ignore) {
+  replanAroundBodies(pos,goal,r,ignore,bodies) {
     this.syncBoxes();
-    const temporary=[],add=p=>temporary.push({circle:{x:p.x,z:p.z,r:Math.min(.34,Math.max(.24,Math.hypot(pos.x-p.x,pos.z-p.z)-r-.02))}});
-    for(const n of this.npcs)if(n!==owner&&n.group.visible)add(n.group.position);
-    if(owner!==this.player&&this.player?.vrm)add(this.player.vrm.scene.position);
-    const count=this.boxes.length;this.boxes.push(...temporary);
-    const detour=this.path(pos,goal,r,ignore);this.boxes.length=count;
-    return detour;
+    if (crowdBlocks(bodies, goal.x, goal.z)) return [];
+    const temporary = bodies.map(body => ({
+      circle: { x: body.x, z: body.z,
+        r: Math.max(0, Math.min(body.radius + .04, Math.hypot(pos.x - body.x, pos.z - body.z) - .005) - r) },
+    }));
+    const count = this.boxes.length;
+    this.boxes.push(...temporary);
+    try { return this.path(pos, goal, r, ignore); }
+    finally { this.boxes.length = count; }
   }
   path(start,end,r=.20,ignore=null) {
-    if(!this.clear(end.x,end.z,r,ignore))return [];
-    if(this.line(start,end,r,ignore))return [end.clone()];
-    // Preserve narrow aisle access even when the grid does not sample
-    // the aisle centre. Connect cardinal approaches to the exact goal.
-    const terminals=[end.clone()];
-    for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]])for(let d=.18;d<=2.2;d+=.18){
-      const p=new Vector3(end.x+x*d,0,end.z+z*d);
-      if(!this.line(end,p,r,ignore))break;
-      terminals.push(p);
-    }
-    for(const p of terminals)if(this.line(start,p,r,ignore))return [p,end.clone()];
-    const step=.18, nodes=[], open=[], seen=new Map();
-    const key=(x,z)=>x+","+z;
-    const add=(x,z,g,parent)=>{
-      const k=key(x,z),old=seen.get(k);
-      if(old && old.g<=g)return;
-      const p=new Vector3(start.x+x*step,0,start.z+z*step);
-      if(!this.clear(p.x,p.z,r,ignore) || (parent && !this.line(parent.p,p,r,ignore)))return;
-      const node={x,z,p,g,f:g+Math.hypot(p.x-end.x,p.z-end.z),parent};
-      seen.set(k,node);open.push(node);
-    };
-    add(0,0,0,null);
-    let last=null,terminal=null;
-    while(open.length && nodes.length<12000){
-      let best=0;for(let i=1;i<open.length;i++)if(open[i].f<open[best].f)best=i;
-      const n=open.splice(best,1)[0];
-      if(n.closed)continue;n.closed=true;nodes.push(n);
-      terminal=terminals.find(p=>n.p.distanceTo(p)<.3 && this.line(n.p,p,r,ignore));
-      if(terminal){last=n;break;}
-      for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])add(n.x+x,n.z+z,n.g+step*Math.hypot(x,z),n);
-    }
-    if(!last)return [];
-    const route=[terminal,end.clone()];while(last.parent){route.unshift(last.p);last=last.parent;}
-    const out=[];let origin=start;
-    for(let i=0;i<route.length;){let j=route.length-1;while(j>i&&!this.line(origin,route[j],r,ignore))j--;out.push(route[j]);origin=route[j];i=j+1;}
-    return out;
+    return findGroundRoute(start, end, (x,z) => this.clear(x,z,r,ignore), (a,b) => this.line(a,b,r,ignore));
   }
   blocked(x,z,owner,r) {
-    const ownerId = owner?.entity?.id || owner?.id || (owner === this.player ? "player" : null);
-    if (owner !== this.player && this.physicsWorld?.isPointBlockedByHumanOrSlot(x, z, ownerId, r, { checkSlots: false })) return true;
-    const others=this.npcs.filter(n=>n!==owner&&n.group.visible&&n.state!=="indoor");
-    for(const n of others)if(Math.hypot(x-n.group.position.x,z-n.group.position.z)<r+.25)return true;
-    const p=this.player?.vrm?.scene.position;
-    const playerBusy = this.player?.posture === "busy_3d" || this.player?.entity?.getEffectiveBusy?.();
-    if(owner!==this.player && p && Math.hypot(x-p.x,z-p.z)<r+(playerBusy?.48:.25))return true;
-    return false;
+    return crowdBlocks(interiorBodies(this, owner, r), x, z);
   }
   seatApproach(point, support, yaw, radius) {
     const q=support.box,cands=[0,Math.PI,Math.PI/2,-Math.PI/2].map(off=>{
@@ -133,6 +88,8 @@ export class InteriorNavigation {
   move(pos,target,speed,dt,owner,{seat=false}={}) {
     this.syncBoxes();
     const r=.20,ignore=new Set();
+    const bodies = interiorBodies(this, owner, r);
+    const canStep = (x, z) => this.line(pos, { x, z }, r, ignore) && !crowdBlocks(bodies, x, z, pos);
     const ownerId = owner?.entity?.id || owner?.id || null;
     if (owner !== this.player && this.physicsWorld?.slots?.isNearReservedSpot(target.x, target.z, ownerId, 0.20)) {
       NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, 0, 0, dt);
@@ -152,17 +109,21 @@ export class InteriorNavigation {
     }
     if(route.exit){
       ignore.add(route.departure);
-      if(pos.distanceTo(route.exit)<.004){
+      // Finish the exit before re-enabling the seat collider (clearance is only 2 mm).
+      if(pos.distanceTo(route.exit)<1e-6){
         ignore.delete(route.departure);route.exit=null;route.departure=null;owner.departureYaw=null;route.points=[];
       }
     }
-    if(route.approach && pos.distanceTo(route.approach)<.004 && !route.exit){
+    if(route.approach && pos.distanceTo(route.approach)<.00001 && !route.exit){
+      // Face the table while still in the aisle, then back onto the seat.
+      if (owner.turnToward && Math.cos(owner.group.rotation.y - dockYaw) < Math.cos(.09)) {
+        NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, 0, 0, dt);
+        return {arrived:false, pivoting:true, moved:0, steerX:Math.sin(dockYaw), steerZ:Math.cos(dockYaw)};
+      }
       route.docking=true;route.points=[target.clone()];route.approach=null;
     }
     if(route.docking && to)ignore.add(to);
     let goal=route.exit || route.approach || target;
-    if(!route.points.length && !route.exit)route.points=this.path(pos,goal,r,ignore);
-
     // Invalid chore anchors stop at the closest reachable contact point.
     if(!this.clear(goal.x,goal.z,r,ignore)){
       let best=null;
@@ -176,22 +137,64 @@ export class InteriorNavigation {
       goal=best;
     }
 
+    if (route.yielding) {
+      const sx = pos.x, sz = pos.z;
+      const result = stepPassingPocket(route.yielding, pos, owner.group?.rotation.y ?? 0, speed, dt, canStep);
+      NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, pos.x - sx, pos.z - sz, dt);
+      if (result) return result;
+      route.yielding = null;
+      route.points = [];
+      route.issued = false;
+    }
+    if (!route.exit && !route.docking && bodies.some(({controller}) => {
+      const retreat = this.routes.get(controller)?.yielding;
+      return retreat?.blocker === owner && retreat.points.length;
+    })) {
+      // Keep the retreat lane clear until the other walker has stepped aside.
+      route.points = [];
+      route.issued = false;
+      NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, 0, 0, dt);
+      return {arrived:false, steerX:0, steerZ:0, moved:0};
+    }
+    const atObstruction = () => {
+      route.wait = (route.wait || 0) + dt;
+      if (route.wait < .28 || route.exit || route.docking) return;
+      route.wait = 0;
+      // Claim a passing side before both walkers plan the same detour.
+      route.yielding = findPassingPocket(this, owner, pos, route.points[0] || goal, bodies, r, ignore);
+      if (!route.yielding) {
+        const detour = this.replanAroundBodies(pos, goal, r, ignore, bodies);
+        if (detour.length) route.points = detour;
+      }
+    };
+
+    if (!route.points.length && !route.exit && !route.issued) {
+      route.points = this.replanAroundBodies(pos, goal, r, ignore, bodies);
+      if (!route.points.length) route.points = this.path(pos, goal, r, ignore);
+      route.issued = true;
+    }
     if(!route.points.length){
       if(pos.distanceTo(goal)<.004)return {arrived:!route.exit && !route.approach,steerX:0,steerZ:0};
       route.retry=(route.retry||0)+dt;
-      if(route.retry>.5){route.points=this.path(pos,goal,r,ignore);route.retry=0;}
+      if(route.retry>.5){route.issued=false;route.retry=0;}
       return {arrived:false,steerX:0,steerZ:0};
     }
-    // Directional, time-bounded right of way prevents walkers from deadlocking.
-    const p0=route.points[0],tdx=p0.x-pos.x,tdz=p0.z-pos.z,td=Math.hypot(tdx,tdz)||1,toX=tdx/td,toZ=tdz/td;
-    const priority=this.npcs.indexOf(owner);
-    const blockedAhead=priority>0 && this.npcs.slice(0,priority).some(n => {
-      if(!n.group.visible||n.isSeated||n.conversationHeld||n.isTalkingFlag||!this.routes.get(n)?.points.length||(n._currentWalkSpeed??0)<=.15)return false;
-      const ox=n.group.position.x-pos.x,oz=n.group.position.z-pos.z,od=Math.hypot(ox,oz);
-      return od<.75 && od>1e-4 && (ox*toX+oz*toZ)/od>.25;
-    });
-    if(blockedAhead && (route.yieldWait||0)<.70){route.yieldWait=(route.yieldWait||0)+dt;return {arrived:false,steerX:0,steerZ:0};}
-    if(!blockedAhead)route.yieldWait=0;
+    if (stationaryAhead(bodies, pos, route.points[0])) {
+      route.stationaryRetry = (route.stationaryRetry ?? 0) - dt;
+      if (route.stationaryRetry <= 0 && !route.exit && !route.docking) {
+        const detour = this.replanAroundBodies(pos, goal, r, ignore, bodies);
+        if (detour.length) route.points = detour;
+        route.stationaryRetry = .35;
+      }
+      if (stationaryAhead(bodies, pos, route.points[0])) {
+        NpcSmoothLocomotionHelper.syncVelocityAfterCollision(owner, 0, 0, dt);
+        return { arrived: false, steerX: 0, steerZ: 0, moved: 0, waitingForClearance: true };
+      }
+    } else route.stationaryRetry = 0;
+    if (!route.exit && !route.docking && needsDetour(route, pos, dt)) {
+      const detour = this.replanAroundBodies(pos, goal, r, ignore, bodies);
+      if (detour.length) route.points = detour;
+    }
     let turnAngle=0;
     if(route.points.length>1 && !route.exit && !route.docking){
       const p0=route.points[0],p1=route.points[1],d0=Math.hypot(p0.x-pos.x,p0.z-pos.z);
@@ -203,41 +206,32 @@ export class InteriorNavigation {
     }
     const sx=pos.x,sz=pos.z;
     if(owner?.group?.rotation && !route.exit && !route.docking && route.points.length){
-      const next=route.points[0];let tx=next.x,tz=next.z;
-      const dNext=Math.hypot(next.x-pos.x,next.z-pos.z);
-      if(route.points.length>1 && dNext<.72){
-        const p1=route.points[1],l1=Math.hypot(p1.x-next.x,p1.z-next.z);
-        if(l1>.01)for(const dAhead of [.62,.40,.22]){
-          const lx=next.x+(p1.x-next.x)/l1*Math.min(dAhead,l1),lz=next.z+(p1.z-next.z)/l1*Math.min(dAhead,l1);
-          if(this.lineFree(pos,{x:lx,z:lz},r,ignore,owner)){tx=lx;tz=lz;break;}
-        }
-      }
+      // Only the lineFree shortcut above may skip a bend. Even a few cm
+      // of early turning can put the next segment through a table corner.
+      const next = route.points[0], tx = next.x, tz = next.z;
       const dx=tx-pos.x,dz=tz-pos.z,dGoal=Math.hypot(goal.x-pos.x,goal.z-pos.z);
-      if(Math.hypot(dx,dz)<.001){route.points.shift();}
+      if(Math.hypot(dx,dz)<1e-6){route.points.shift();}
       else{
         const vel=NpcSmoothLocomotionHelper.stepCurvedVelocity(owner,dx,dz,speed,dt,dGoal,true);
         if(vel.pivoting)return {arrived:false,steerX:vel.aimX,steerZ:vel.aimZ,turnAngle,pivoting:true,moved:0};
         let rem=Math.min(vel.speed*dt,speed*dt,.3),vx=vel.vx/Math.max(1e-5,vel.speed),vz=vel.vz/Math.max(1e-5,vel.speed),turnX=vel.aimX,turnZ=vel.aimZ;
         while(rem>0 && route.points.length){
           const cdx=tx-pos.x,cdz=tz-pos.z,cd=Math.hypot(cdx,cdz);
-          if(cd<(route.points.length>1?.08:.002)){route.points.shift();break;}
-          const dock=route.points.length===1 && cd<.18,step=Math.min(.04,rem,route.points.length===1?cd:rem);
-          let ux=dock?cdx/cd:vx,uz=dock?cdz/cd:vz,x=pos.x+ux*step,z=pos.z+uz*step;
-          if(!this.clear(x,z,r,ignore)||this.blocked(x,z,owner,r)){
-            x=pos.x+(cdx/cd)*Math.min(step,cd);z=pos.z+(cdz/cd)*Math.min(step,cd);
-            if(!this.clear(x,z,r,ignore)||this.blocked(x,z,owner,r)){
-              const esc=this.escapeBlocked(pos,cdx/cd,cdz/cd,Math.min(step,cd),r,ignore,owner);
-              if(esc){x=esc.x;z=esc.z;turnX=esc.dx;turnZ=esc.dz;}
-              else{
-                route.wait=(route.wait||0)+dt;
-                if(route.wait>.55){
-                  const detour=this.replanAroundBodies(pos,goal,owner,r,ignore);
-                  if(detour.length)route.points=detour;
-                  route.wait=0;
-                }
-                break;
-              }
-            } else {turnX=cdx/cd;turnZ=cdz/cd;}
+          if (cd < 1e-6) { route.points.shift(); break; }
+          const step = Math.min(.04, rem, cd);
+          let x = pos.x + vx * step, z = pos.z + vz * step;
+          // Preserve visibility of the waypoint during curved steering.
+          // Close the final centimetres along the validated segment.
+          if (cd < .18 || vx * cdx + vz * cdz <= 0 || !canStep(x,z)
+              || !this.line({x,z}, next, r, ignore)) {
+            x = pos.x + cdx / cd * step;
+            z = pos.z + cdz / cd * step;
+            if (!canStep(x,z)) {
+              atObstruction();
+              if (pos.x === sx && pos.z === sz) { turnX = 0; turnZ = 0; }
+              break;
+            }
+            turnX = cdx / cd; turnZ = cdz / cd;
           }
           route.wait=0;pos.x=x;pos.z=z;rem-=step;
         }
@@ -247,45 +241,28 @@ export class InteriorNavigation {
       }
       return {arrived:!route.points.length && !route.exit && !route.approach,steerX:0,steerZ:0,turnAngle,pivoting:false,moved:0};
     }
-    let remaining=Math.min(speed*dt,.3);
+    const backing = route.docking && owner.turnToward;
+    let remaining=Math.min((backing ? Math.min(speed, .85) : speed)*dt,.3);
     while(remaining>0 && route.points.length){
       if(route.points.length>1 && !route.exit && !route.docking && Math.hypot(route.points[0].x-pos.x,route.points[0].z-pos.z)<.48 && this.lineFree(pos,route.points[1],r,ignore,owner)){route.points.shift();continue;}
-      const next=route.points[0];let tx=next.x,tz=next.z;
-      const dNext=Math.hypot(next.x-pos.x,next.z-pos.z);
-      if(route.points.length>1 && !route.exit && !route.docking && dNext<.52){
-        const p1=route.points[1],l1=Math.hypot(p1.x-next.x,p1.z-next.z);
-        if(l1>.01){
-          const lx=next.x+(p1.x-next.x)/l1*Math.min(.32,l1),lz=next.z+(p1.z-next.z)/l1*Math.min(.32,l1);
-          if(this.lineFree(pos,{x:lx,z:lz},r,ignore,owner)){tx=lx;tz=lz;}
-        }
-      }
-      const dx=tx-pos.x,dz=tz-pos.z,d=Math.hypot(dx,dz);
-      if(d<.001){route.points.shift();continue;}
-      let step=Math.min(.04,remaining,d),x=pos.x+dx/d*step,z=pos.z+dz/d*step;
-      if(!this.clear(x,z,r,ignore)||this.blocked(x,z,owner,r)){
-        const esc=!route.exit&&!route.docking?this.escapeBlocked(pos,dx/d,dz/d,step,r,ignore,owner):null;
-        if(esc){x=esc.x;z=esc.z;}
-        else{
-          route.wait=(route.wait||0)+dt;
-          if(route.wait>.55 && !route.exit && !route.docking){
-            const detour=this.replanAroundBodies(pos,goal,owner,r,ignore);
-            if(detour.length)route.points=detour;
-            route.wait=0;
-          }
-          break;
-        }
-      }
+      const next = route.points[0], dx = next.x-pos.x, dz = next.z-pos.z, d = Math.hypot(dx,dz);
+      if (d < 1e-6) { route.points.shift(); continue; }
+      const step = Math.min(.04,remaining,d), x = pos.x+dx/d*step, z = pos.z+dz/d*step;
+      if (!canStep(x,z)) { atObstruction(); break; }
       route.wait=0;
       pos.x=x;pos.z=z;remaining-=step;
     }
-    return {arrived:!route.points.length && !route.exit && !route.approach,steerX:pos.x-sx,steerZ:pos.z-sz,turnAngle};
+    const moved = Math.hypot(pos.x-sx,pos.z-sz);
+    return {arrived:!route.points.length && !route.exit && !route.approach, moved,
+      steerX:backing ? Math.sin(dockYaw) : pos.x-sx, steerZ:backing ? Math.cos(dockYaw) : pos.z-sz,turnAngle};
   }
   movePlayer(pos,velocity,dt){
     this.syncBoxes();
     const r=.20,n=Math.max(1,Math.ceil(velocity.length()*dt/.04)),dx=velocity.x*dt/n,dz=velocity.z*dt/n;
+    const bodies = interiorBodies(this, this.player, r);
     for(let i=0;i<n;i++){
-      if(this.clear(pos.x+dx,pos.z,r)&&!this.blocked(pos.x+dx,pos.z,this.player,r))pos.x+=dx;
-      if(this.clear(pos.x,pos.z+dz,r)&&!this.blocked(pos.x,pos.z+dz,this.player,r))pos.z+=dz;
+      if(this.clear(pos.x+dx,pos.z,r)&&!crowdBlocks(bodies,pos.x+dx,pos.z,pos))pos.x+=dx;
+      if(this.clear(pos.x,pos.z+dz,r)&&!crowdBlocks(bodies,pos.x,pos.z+dz,pos))pos.z+=dz;
     }
   }
 }

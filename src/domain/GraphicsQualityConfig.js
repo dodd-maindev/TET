@@ -8,21 +8,21 @@ export function getPresetConfig(tier, isMob = false) {
   if (tier === "low") {
     return {
       tier: "low", maxDpr: isMob ? 1.25 : 1.0, minDpr: isMob ? 1.0 : 0.85, shadows: false, shadowAutoUpdate: false,
-      shadowType: "pcf", shadowSize: 1024, shadowExt: 34, cameraFar: isMob ? 74 : 96, glbCullScale: isMob ? 0.52 : 0.65,
+      shadowType: "pcf", shadowSize: 1024, shadowExt: 34, viewRadius: isMob ? 52 : 66, cameraFar: isMob ? 88 : 112, glbCullScale: isMob ? 0.52 : 0.65,
       grassDensity: isMob ? 0.30 : 0.45, grassFade: isMob ? [14, 21] : [20, 32], anisotropy: 1, envMul: 0.85, postFx: false,
     };
   }
   if (tier === "high") {
     return {
       tier: "high", maxDpr: 2.0, minDpr: 1.5, shadows: true, shadowAutoUpdate: true,
-      shadowType: "soft", shadowSize: 2048, shadowExt: 46, cameraFar: 185, glbCullScale: 1.30,
+      shadowType: "soft", shadowSize: 2048, shadowExt: 34, viewRadius: isMob ? 85 : 108, cameraFar: isMob ? 145 : 180, glbCullScale: 1.30,
       grassDensity: 1.0, grassFade: [48, 70], anisotropy: 8, envMul: 1.28, postFx: !isMob,
     };
   }
   return {
     tier: "medium", maxDpr: isMob ? 1.65 : 1.5, minDpr: isMob ? 1.5 : 1.0, shadows: true,
     shadowAutoUpdate: false, shadowType: "pcf", shadowSize: isMob ? 1024 : 2048,
-    shadowExt: isMob ? 34 : 56, cameraFar: isMob ? 94 : 135, glbCullScale: isMob ? 0.78 : 1.0,
+    shadowExt: isMob ? 34 : 56, viewRadius: isMob ? 68 : 86, cameraFar: isMob ? 115 : 145, glbCullScale: isMob ? 0.78 : 1.0,
     grassDensity: isMob ? 0.55 : 1.0, grassFade: isMob ? [18, 28] : [34, 50], anisotropy: isMob ? 1 : 2, envMul: 1.0, postFx: false,
   };
 }
@@ -49,16 +49,22 @@ export class GraphicsQualityConfig {
     } catch { /* silent when storage unavailable */ }
   }
 
+  /** Returns a concise active WebGL GPU renderer name (strips ANGLE wrapper noise). */
+  static getGpuRendererName(renderer) {
+    try {
+      const gl = renderer?.getContext?.();
+      const dbg = gl?.getExtension?.("WEBGL_debug_renderer_info");
+      const raw = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+      const angle = raw.match(/ANGLE\s*\([^,]+,\s*([^,(]+)/i);
+      return (angle ? angle[1] : raw).replace(/Direct3D.*|vs_\d+.*|ps_\d+.*/gi, "").trim();
+    } catch { return ""; }
+  }
+
   /** Inspects WebGL renderer string and hardware threads to pick low, medium, or high. */
   static detectRecommendedTier(renderer, isTouchMobile = false) {
     if (isTouchMobile) return "medium";
     const threads = typeof navigator !== "undefined" ? (navigator.hardwareConcurrency || 8) : 8;
-    let gpu = "";
-    try {
-      const gl = renderer?.getContext?.();
-      const dbg = gl?.getExtension?.("WEBGL_debug_renderer_info");
-      gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
-    } catch { /* silent fallback */ }
+    const gpu = this.getGpuRendererName(renderer);
     if (/swiftshader|llvmpipe|software|microsoft basic|intel\(r\) hd|intel uhd/i.test(gpu) || threads <= 4) {
       return "low";
     }

@@ -1,3 +1,4 @@
+import { VIEW_RADIUS } from "../infrastructure/PlayerView.js";
 import { applyTextureAnisotropy } from "../infrastructure/TextureAnisotropy.js";
 import * as THREE from "three";
 import { GRAPHICS_MODES, GraphicsQualityConfig, getPresetConfig } from "../domain/GraphicsQualityConfig.js";
@@ -50,15 +51,18 @@ export class GraphicsQualityController {
     this.resolvedTier = tier;
     const cfg = getPresetConfig(tier, isMob);
     if (mode === "auto" && !isMob) {
-      cfg.minDpr = tier === "high" ? 1 : tier === "medium" ? 0.8 : 0.68;
+      if (tier === "high") Object.assign(cfg, { maxDpr: 1.25, shadowExt: 48, shadowSize: 2048, shadowAutoUpdate: false, glbCullScale: 0.85, grassFade: [22, 34] });
+      cfg.minDpr = tier === "high" ? 0.84 : tier === "medium" ? 0.8 : 0.68;
       if (tier === "medium") Object.assign(cfg, { maxDpr: 1.2, shadowSize: 1024, shadowExt: 40,
         grassDensity: 0.78, grassFade: [28, 42], glbCullScale: 0.88 });
     }
     if (env.postProcessor) env.postProcessor.reduceTier = mode === "auto" && !isMob && tier !== "low"
       ? () => this.apply("auto", tier === "high" ? "medium" : "low") : null;
-    this.cameraFar = cfg.cameraFar;
+    this.viewRadius = cfg.viewRadius || VIEW_RADIUS; this.cameraFar = Math.max(cfg.cameraFar, this.viewRadius + 16); env.viewRadius = this.viewRadius;
+    env.limitHorizon = true;
     this._applyLightingAndShadows(env, cfg);
     env.postProcessor?.applyQuality?.({ maxDpr: cfg.maxDpr, minDpr: cfg.minDpr, postFx: cfg.postFx, adaptiveDpr: mode === "auto", preserveRatio: !!fallbackTier });
+    if (env.postProcessor) env.postProcessor.directDay = mode === "auto" && !isMob;
     env.postProcessor?.setAtmosphere?.(env.activePostMode || env.atmosphereMode || "day");
     this.animSystem?.grass?.setQuality?.(cfg.grassDensity, cfg.grassFade[0], cfg.grassFade[1]);
     this.animSystem?.glbCuller?.setDistanceScale?.(cfg.glbCullScale);
@@ -73,7 +77,7 @@ export class GraphicsQualityController {
     env.renderer.shadowMap.enabled = cfg.shadows;
     env.sunLight.castShadow = cfg.shadows;
     env.renderer.shadowMap.type = cfg.shadowType === "soft" ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
-    env.renderer.shadowMap.autoUpdate = cfg.shadowAutoUpdate;
+    env.renderer.shadowMap.autoUpdate = false;
     env.shadowFollowEveryFrame = cfg.shadowAutoUpdate;
     env.shadowExtent = cfg.shadowExt;
     const dynChar = Boolean(cfg.shadows && cfg.shadowAutoUpdate);

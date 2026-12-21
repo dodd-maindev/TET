@@ -1,3 +1,4 @@
+import { placeSetting } from "../interior/VietnameseFeastFactory.js";
 import * as THREE from "three";
 import { MarketTextureFactory } from "./MarketTextureFactory.js";
 import { Day23BreakfastTextureFactory } from "./Day23BreakfastTextureFactory.js";
@@ -15,7 +16,7 @@ export class Day23KitchenFoodProps {
     const xoiTex = Day23BreakfastTextureFactory.getXoiGacGrainTexture(), beanTex = Day23BreakfastTextureFactory.getMungBeanTexture();
     const xoiMat = new THREE.MeshStandardMaterial({ map: xoiTex, bumpMap: xoiTex, bumpScale: 0.012, roughness: 0.28 });
     const beanMat = new THREE.MeshStandardMaterial({ map: beanTex, bumpMap: beanTex, bumpScale: 0.008, roughness: 0.55 });
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.45 });
+
 
     const platter = new THREE.Group(); platter.position.set(7.70, 0.74, 1.80);
     const pPts = [[0, 0], [0.16, 0], [0.175, 0.014], [0.255, 0.038], [0.242, 0.044], [0.165, 0.022], [0, 0.018]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -29,13 +30,10 @@ export class Day23KitchenFoodProps {
     xoiDome.add(new THREE.Mesh(new THREE.LatheGeometry(bPts, 20), beanMat));
     platter.add(xoiDome); breakfast.add(platter);
 
-    const bPts2 = [[0, 0], [0.044, 0], [0.048, 0.012], [0.076, 0.036], [0.092, 0.068], [0.085, 0.070], [0.068, 0.038], [0.040, 0.016], [0, 0.014]].map(([x, y]) => new THREE.Vector2(x, y));
-    const bowlGeo = new THREE.LatheGeometry(bPts2, 22), stickGeo = new THREE.CylinderGeometry(0.0022, 0.0042, 0.22, 6);
     const bowlDefs = [["grandpa", "Ông", 6.95, 1.80, Math.PI / 2], ["grandma", "Bà", 8.45, 1.80, -Math.PI / 2], ["dad", "Bố", 7.25, 1.30, 0], ["mom", "Mẹ", 8.15, 1.30, 0], ["player", "Bát bạn", 7.70, 2.32, Math.PI]];
     const breakfastBowls = bowlDefs.map(([id, label, bx, bz, yaw]) => {
       const g = new THREE.Group(); g.position.set(bx, 0.74, bz); g.rotation.y = yaw;
-      g.add(new THREE.Mesh(bowlGeo, ceramicMat));
-      for (const s of [-0.012, 0.012]) { const ch = new THREE.Mesh(stickGeo, woodMat); ch.rotation.x = Math.PI / 2; ch.position.set(0.125 + s, 0.005, 0); g.add(ch); }
+      g.add(placeSetting(false).build("breakfast-bowl"));
       const scoop = new THREE.Group(); scoop.position.y = 0.036; scoop.visible = false;
       const mound = new THREE.Mesh(new THREE.SphereGeometry(0.060, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.65), xoiMat); mound.scale.set(1.05, 0.68, 1.05); scoop.add(mound);
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.015, 12), beanMat); cap.position.y = 0.035; scoop.add(cap);

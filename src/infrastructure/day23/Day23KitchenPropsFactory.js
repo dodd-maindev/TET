@@ -19,6 +19,10 @@ export class Day23KitchenPropsFactory {
 
     const { breakfast, xoiDome, breakfastBowls } = Day23KitchenFoodProps.buildBreakfastSet(gold, !day23State.breakfastDone);
     root.add(breakfast);
+    const surface=scene.getObjectByName("dining-table")?.userData.surface;
+    if (surface && breakfast.visible) for (const item of breakfast.children) {
+      surface.place(item,item.position.x,item.position.z);
+    }
 
     const greasePatches = [[7.68, -5.78], [7.94, -5.74], [7.84, -5.48], [7.62, -5.36], [7.34, -5.34], [8.00, -5.36]].map(([gx, gz]) => {
       const p = new THREE.Mesh(new THREE.CircleGeometry(0.085, 12), new THREE.MeshBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.72, depthWrite: false }));
@@ -29,9 +33,16 @@ export class Day23KitchenPropsFactory {
     const altar = Day23AltarTrayBuilder.build(gold, red);
     root.add(altar.group);
 
+    scene.getObjectByName("tea-ceremony")?.traverse(item=>{
+      item.visible=false;
+      const entity=item.userData.entity;
+      entity?.parentEntity?.meshRoot.userData.surface?.items.delete(item);
+      entity?.dispose();
+    });
     const grandmaVase = FlowerBetelBuilder.createBetelTrayOnly();
-    grandmaVase.scale.setScalar(0.95); grandmaVase.position.set(0.0, 0.63, -0.45);
+    grandmaVase.scale.setScalar(0.95); grandmaVase.position.set(0.0, 0.53, -0.15);
     grandmaVase.visible = day23State.grandmaFlowerGiven; root.add(grandmaVase);
+    scene.getObjectByName("tea-table")?.userData.surface.place(grandmaVase,0,-.15);
 
     const momDongBundle = Day23KitchenFoodProps.buildMomDongBundle();
     momDongBundle.position.set(8.66, 0.90, -5.56);

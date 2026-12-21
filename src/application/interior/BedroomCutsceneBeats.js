@@ -1,5 +1,5 @@
+import { subtitle } from "../../domain/dialogue/scene.js";
 import * as THREE from "three";
-import { i18n } from "../../infrastructure/i18n/LocalizationService.js";
 import { tetSfx } from "../../infrastructure/audio/TetSoundEffectService.js";
 
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -45,7 +45,7 @@ export class BedroomCutsceneBeats {
       }
     }
     const camP = smooth(t / 14.0); camera.position.set(-6.2 - camP * 1.5, 2.0 - camP * 0.12, 3.6 - camP * 0.4); camera.lookAt(-9.6, 1.22, 1.8);
-    setSub(t < 7.0 ? i18n.pick("Sau bữa cơm đoàn viên, cậu mang vali về phòng mở tủ gỗ cất gọn hành lý…", "After the reunion dinner, you bring your suitcase to the bedroom and open the wooden wardrobe…") : i18n.pick("Cất gọn hành lý vào tủ, cả một năm bôn ba dường như cũng vừa khép lại.", "Putting the suitcase away feels like closing the chapter on a long, busy year."));
+    setSub(t < 7.0 ? subtitle("22.room1") : subtitle("22.room2"));
   }
 
   /** Beat 2 (14.0 - 28.0s): Walk to desk, sit down (Sitting.fbx), put phone down, then stand up cleanly. */
@@ -69,7 +69,7 @@ export class BedroomCutsceneBeats {
       playerCtrl.animState?.mixer.update(dt);
     }
     const camP = smooth((t - 14.0) / 14.0); camera.position.set(-4.6 - camP * 0.5, 1.85 - camP * 0.30, 2.3 + camP * 0.75); camera.lookAt(-6.35, 1.08 - camP * 0.08, 4.15);
-    setSub(t < 20.6 ? i18n.pick("Cậu ngồi xuống bàn học quen thuộc, đặt điện thoại úp mặt xuống bàn…", "Sitting at your familiar study desk, setting your phone face-down…") : i18n.pick("Tạm gác lại hết công việc và deadline… mấy ngày tới chỉ dành trọn cho nhà mình thôi.", "Leaving all work and deadlines behind… the next few days belong wholly to family."));
+    setSub(t < 20.6 ? subtitle("22.room3") : subtitle("22.room4"));
   }
 
   /** Beat 3 (28.0 - 44.0s): Walk continuously from desk to window, then gaze at right moon showing side face. */
@@ -81,7 +81,7 @@ export class BedroomCutsceneBeats {
       playerCtrl.animState?.update(dt, p < 0.98 ? 1.55 : 0, false);
       camera.position.lerp(new THREE.Vector3(-7.4 - p * 1.75, 1.76, 1.2 - p * 4.25), Math.min(1, dt * 3.0));
       camera.lookAt(px - 0.5, 1.48, pz - 0.2);
-      setSub(i18n.pick("Cậu đứng dậy, thong thả bước ra cạnh khung cửa sổ…", "Standing up calmly, strolling over to the bedroom window…")); return;
+      setSub(subtitle("22.room5")); return;
     }
     const gaze = smooth((t - 33.2) / 3.2), dolly = smooth((t - 33.2) / 10.8);
     // Angle torso slightly & turn head right (-Y) toward right-pane moon so side-3/4 face is clearly visible
@@ -89,6 +89,6 @@ export class BedroomCutsceneBeats {
     vrm.humanoid?.getNormalizedBoneNode("head")?.rotation.set(-0.14 * gaze, -0.52 * gaze, 0.04 * gaze); vrm.expressionManager?.setValue("happy", 0.24 * gaze);
     camera.position.lerp(new THREE.Vector3(-9.15 - dolly * 0.22, 1.56, -3.05 + dolly * 0.25), Math.min(1, dt * 3.5));
     camera.lookAt(-10.55, 1.56, -1.08);
-    setSub(t < 38.0 ? i18n.pick("Ngoài hiên gió cuối năm se lạnh…", "A cool year-end breeze stirs outside the window…") : i18n.pick("Ở thành phố lâu quá, suýt quên mất cảm giác đêm quê bình yên đến nhường này.", "After so long in the city, I almost forgot how peaceful a countryside night feels."));
+    setSub(t < 38.0 ? subtitle("22.room6") : subtitle("22.room7"));
   }
 }

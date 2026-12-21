@@ -1,3 +1,6 @@
+import { fitVillagerLayers } from "./VillagerLayers.js";
+import { loadCrowdIndices } from "./CrowdIndices.js";
+import { createCrowdDetail } from "./CrowdDetail.js";
 import { GarmentCloth } from "./GarmentCloth.js";
 import { FamilyPose } from "./FamilyPose.js";
 import { FabricMaterialLibrary } from "./FabricMaterialLibrary.js";
@@ -23,17 +26,23 @@ export class CozyFamilyRig {
         throw error;
       }));
     }
-    const model = clone((await templates.get(cfg.url)).scene);
+    const crowd = npc.cozyModel && /^(shop-|d23-)/.test(npc.id);
+    const [template, indices] = await Promise.all([templates.get(cfg.url), crowd ? loadCrowdIndices() : null]);
+    const model = clone(template.scene);
+    if (crowd && npc.cozyModel === "villager_woman") fitVillagerLayers(model);
     const rig = new CozyFamilyRig(model, npc.limbs, shadows && !npc.disableShadows, cfg.role, cfg.enableCloth);
     CozyNpcPaletteHelper.applyPalette(model, npc);
     if (npc.tearsGroup) {
       const headBone = model.getObjectByName("head");
       if (headBone) { npc.tearsGroup.position.set(0, 0.125, 0.005); headBone.add(npc.tearsGroup); }
     }
+    if (crowd) rig.updateDetail = createCrowdDetail(model, indices);
     model.scale.setScalar(cfg.scale);
     npc.applyLimbPose(npc.state === "walking_task" || npc.state === "walking_indoor");
     rig.sync(npc);
     npc.stylizedRoot.visible = false;
+    // The live grip sockets are already on the GLB. Only local proxy rotations drive this rig.
+    if (crowd) npc.stylizedRoot.removeFromParent();
     npc.group.add(model);
     npc.familyRig = rig;
   }
@@ -49,7 +58,9 @@ export class CozyFamilyRig {
       FabricMaterialLibrary.applyToMesh(mesh, role);
       mesh.castShadow = shadows;
       mesh.userData.isDynamicCharacterShadow = true;
-      mesh.frustumCulled = false;
+      // Whole-body envelope includes outstretched arms, bowed poses and seated legs.
+      mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.65).applyMatrix4(mesh.matrixWorld.clone().invert());
+      mesh.frustumCulled = true;
       if (mesh.morphTargetInfluences) this.faces.push(mesh);
     });
     const rest = node => node.getWorldQuaternion(new THREE.Quaternion());
